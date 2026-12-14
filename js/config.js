@@ -1,6 +1,6 @@
 // ค่าตั้งค่าหลักของระบบ — แก้ไขที่ไฟล์นี้ได้โดยไม่ต้องแตะโค้ดส่วนอื่น
 export const CONFIG = {
-  appVersion: '1.6.0',
+  appVersion: '1.6.1',
   defaultLang: 'th',
   storageKey: 'kohkret.db.v1',
 
@@ -13,12 +13,13 @@ export const CONFIG = {
     // ขอบเขตการเลื่อนแผนที่ (ครอบคลุมเกาะและท่าเรือฝั่งปากเกร็ด)
     bounds: [[13.893, 100.455], [13.930, 100.505]],
     // ผู้ให้บริการภาพแผนที่: ใช้ตัวแรก ถ้าโหลดไม่ได้ จะเปลี่ยนไปตัวถัดไปอัตโนมัติ
-    // (OSM ต้องการ Referer จึงมักโหลดไม่ได้เมื่อเปิดไฟล์จากเครื่องโดยตรง → ใช้ CARTO ซึ่งใช้ข้อมูล OSM แทน)
+    // OSM เป็นหลัก (ต้องมี Referer จึงใช้ไม่ได้เมื่อเปิดไฟล์จากเครื่องโดยตรง → สลับไป CARTO)
+    // หมายเหตุ: CARTO ส่งภาพ "API KEY REQUIRED" ให้เว็บไซต์ที่ไม่ได้ลงทะเบียน จึงไม่ใช้เป็นตัวหลัก
     tiles: [
-      { url: 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', maxZoom: 20, subdomains: 'abcd',
-        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions" target="_blank" rel="noopener">CARTO</a>' },
       { url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png', maxZoom: 19,
         attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors' },
+      { url: 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', maxZoom: 20, subdomains: 'abcd',
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions" target="_blank" rel="noopener">CARTO</a>' },
     ],
   },
 
