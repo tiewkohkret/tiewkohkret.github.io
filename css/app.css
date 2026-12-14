@@ -927,3 +927,14 @@ body[data-route="nav"] .bottom-nav, body[data-route="nav"] .toasts { bottom: 0; 
 .quest-win p { margin: .2rem 0 0; }
 @keyframes win-pop { from { transform: scale(.3); opacity: 0; } }
 .mk-num.is-done { background: var(--ok); border-color: #fff; }
+
+/* ── เที่ยวตามหมู่บ้าน (หน้าแรก) ── */
+.vgrid { display: grid; grid-template-columns: repeat(2, 1fr); gap: .5rem; }
+@media (min-width: 760px) { .vgrid { grid-template-columns: repeat(4, 1fr); } }
+.vtile { display: flex; align-items: center; gap: .6rem; padding: .65rem .7rem; background: var(--surface); border-radius: var(--radius-sm); box-shadow: var(--shadow); color: inherit; text-decoration: none; min-height: 60px; }
+.vtile__no { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--green); color: #fff; font-weight: 600; flex: none; }
+.vtile__txt { display: flex; flex-direction: column; min-width: 0; line-height: 1.25; }
+.vtile__txt b { font-size: .92rem; font-weight: 500; }
+.vtile__txt small { color: var(--muted); font-size: .78rem; }
+.vtile:hover { box-shadow: var(--shadow-lg); }
+.vgrid .vtile:last-child:nth-child(odd) { grid-column: 1 / -1; }

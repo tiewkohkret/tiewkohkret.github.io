@@ -4,10 +4,11 @@ import { store, userPrefs } from '../data/store.js';
 import { getCategory } from '../data/categories.js';
 import { esc, on } from '../lib/dom.js';
 import { icon } from '../lib/icons.js';
-import { nearest, geoUri } from '../lib/geo.js';
+import { nearest, geoUri, distance } from '../lib/geo.js';
 import { floodsNear } from '../lib/reports.js';
 import { toast } from '../lib/toast.js';
 import { createMap, placeIcon, mapAvailable, L } from '../components/map.js';
+import { placesByVillage } from '../lib/villages.js';
 import { catBadge, placeFlags, placeThumb, placeRow, floodCard, coordBadge } from '../components/ui.js';
 
 export async function sharePlace(p) {
@@ -46,6 +47,11 @@ export function render(root, { params }) {
   const c = getCategory(p.category);
   const floods = floodsNear(p);
   const near = nearest(p, store.places().filter((x) => x.category !== 'bin'), 5, p);
+  const inVillage = p.category === 'village' && p.villageNo ? (placesByVillage()[p.id] || []) : null;
+  const villageHtml = inVillage ? `<section class="info-block village-in" id="in-village">
+      <h2 class="h-sm">${icon('house', 18)}${esc(t('village.whatsHere', { n: p.villageNo }))} <span class="muted">(${inVillage.length})</span></h2>
+      ${inVillage.length ? `<div class="place-list">${inVillage.map((x) => placeRow(x, fmtDistance(distance(p, x)))).join('')}</div>` : `<p class="muted">${esc(t('village.none'))}</p>`}
+      <p class="small muted">${icon('info', 14)} ${esc(t('village.note'))}</p></section>` : '';
   const saved = userPrefs.get().saved.includes(p.id);
   const contact = p.contact || {};
   const contactHtml = [
@@ -82,6 +88,7 @@ export function render(root, { params }) {
           <a class="btn btn--outline" href="#/edit/${esc(p.id)}">${icon('pencil', 18)}${esc(t('place.reportEdit'))}</a>
         </div>
 
+        ${villageHtml}
         ${section(t('place.history'), 'scroll-text', `<div class="history-block"><p>${esc(tl(p.history) || t('place.noData'))}</p></div>`)}
         ${p.ferry ? section(t('ferry.title'), 'ship', ferryBox(p)) : ''}
         ${section(t('place.about'), 'info', `<p>${esc(tl(p.description))}</p>`)}
@@ -107,7 +114,7 @@ export function render(root, { params }) {
             <a class="btn btn--sm btn--outline" href="${geoUri(p)}" target="_blank" rel="noopener">${icon('external-link', 16)}Google Maps</a>
           </div>
         </section>
-        ${section(t('place.nearby'), 'compass', `<div class="place-list">${near.map(({ item, d }) => placeRow(item, fmtDistance(d))).join('')}</div>`)}
+        ${inVillage ? '' : section(t('place.nearby'), 'compass', `<div class="place-list">${near.map(({ item, d }) => placeRow(item, fmtDistance(d))).join('')}</div>`)}
         <section class="meta">
           <p>${icon('file-text', 14)} <b>${esc(t('c.source'))}:</b> ${esc(tl(p.source) || '-')}</p>
           ${p.sourceLinks?.length ? `<p>${icon('external-link', 14)} <b>${esc(t('place.links'))}:</b> ${p.sourceLinks.map((l) => `<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)}</a>`).join(' · ')}</p>` : ''}
@@ -129,6 +136,10 @@ export function render(root, { params }) {
   if (mapAvailable()) {
     map = createMap(root.querySelector('#mini-map'), { center: [p.lat, p.lng], zoom: 17, interactive: false });
     L.marker([p.lat, p.lng], { icon: placeIcon(p, true), keyboard: false }).addTo(map);
+    if (inVillage?.length) {
+      inVillage.forEach((x) => L.marker([x.lat, x.lng], { icon: placeIcon(x), keyboard: false }).on('click', () => { location.hash = `#/place/${x.id}`; }).addTo(map));
+      map.fitBounds(L.latLngBounds([[p.lat, p.lng], ...inVillage.map((x) => [x.lat, x.lng])]), { padding: [24, 24], maxZoom: 17 });
+    }
   }
   return () => map?.remove();
 }

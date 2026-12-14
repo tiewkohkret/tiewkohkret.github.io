@@ -8,6 +8,7 @@ import { placeCard, sectionHead, photoCredit } from '../components/ui.js';
 import { PHOTOS } from '../data/photos.js';
 import { getFloodLevel } from '../data/categories.js';
 import { events, eventCard } from '../lib/events.js';
+import { villages, placesByVillage } from '../lib/villages.js';
 
 const quick = [
   { k: 'home.act.temple', ic: 'church', href: '#/map?cat=temple' },
@@ -37,6 +38,18 @@ function homeEvents() {
   return list.length ? `<section>${sectionHead(t('ev.title'), '#/report#events')}<div class="event-list">${list.map(eventCard).join('')}</div></section>` : '';
 }
 
+// เที่ยวตามหมู่บ้าน: กดหมู่ไหน ดูว่ามีอะไรน่าสนใจบ้าง
+function villageSection() {
+  const vs = villages();
+  if (!vs.length) return '';
+  const by = placesByVillage();
+  return `<section>${sectionHead(t('home.villages'))}
+    <div class="vgrid">${vs.map((v) => `<a class="vtile" href="#/place/${esc(v.id)}">
+      <span class="vtile__no">${esc(String(v.villageNo))}</span>
+      <span class="vtile__txt"><b>${esc(tl(v.name).replace(/\s*[(（].*$/, ''))}</b><small>${esc(t('home.villageCount', { n: by[v.id]?.length || 0 }))}</small></span></a>`).join('')}</div>
+  </section>`;
+}
+
 export function render(root) {
   const places = store.places().filter((p) => p.published !== false);
   const featured = places.filter((p) => p.featured && p.category !== 'village' && p.category !== 'pier');
@@ -64,6 +77,8 @@ export function render(root) {
       <span><b>${esc(t('home.firstTitle'))}</b><small>${esc(t('home.firstSub'))}</small></span>${icon('chevron-right', 20)}</a>
 
     ${homeEvents()}
+
+    ${villageSection()}
 
     <section>${sectionHead(t('home.featured'), '#/map')}${scroller(featured)}</section>
 
