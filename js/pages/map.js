@@ -16,6 +16,8 @@ import { sharePlace } from './place.js';
 import { tracker, startTracking, stopTracking, enableCompass } from '../lib/tracker.js';
 import { nearAlertsOn, setNearAlerts } from '../lib/nearby.js';
 
+// หมวดที่ไม่ทำปุ่มกรอง (มีสถานที่น้อยเกินไป — ยังเห็นหมุดบนแผนที่ตามปกติ)
+const NO_CHIP = new Set(['attraction']);
 const DEFAULT_LAYERS = ['places', 'services', 'bins', 'waste', 'flood', 'routes'];
 let lastView = null; // จำมุมมองแผนที่เมื่อสลับหน้า/ภาษา
 let lastUserLoc = null;
@@ -48,7 +50,7 @@ export function render(root, { query }) {
         </form>
         <div class="chips" role="group" aria-label="${esc(t('map.filter'))}">
           <button type="button" class="chip" data-cat="" aria-pressed="${state.cats.size === 0}">${esc(t('c.all'))}</button>
-          ${CATEGORIES.filter((c) => usedCats.has(c.id) || state.cats.has(c.id)).map((c) => `<button type="button" class="chip" data-cat="${c.id}" style="--c:${c.color}" aria-pressed="${state.cats.has(c.id)}">${icon(c.icon, 15)}${esc(t('cat.' + c.id))}</button>`).join('')}
+          ${CATEGORIES.filter((c) => (usedCats.has(c.id) && !NO_CHIP.has(c.id)) || state.cats.has(c.id)).map((c) => `<button type="button" class="chip" data-cat="${c.id}" style="--c:${c.color}" aria-pressed="${state.cats.has(c.id)}">${icon(c.icon, 15)}${esc(t('cat.' + c.id))}</button>`).join('')}
         </div>
       </div>
       <div class="sheet" id="sheet">
