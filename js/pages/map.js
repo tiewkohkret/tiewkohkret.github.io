@@ -26,7 +26,7 @@ let lastFollow = true; // จำว่ากำลังให้แผนที
 export function render(root, { query }) {
   const state = {
     q: query.q || '',
-    cats: new Set(query.cat ? query.cat.split(',') : []),
+    cats: new Set(query.cat ? query.cat.split(',').filter((c) => !NO_CHIP.has(c)) : []),
     // ?layers=flood → เน้นชั้นข้อมูลนั้น (ยังคงแสดงสถานที่และบริการ)
     layers: new Set(query.layers ? ['places', 'services', 'routes', ...query.layers.split(',')] : DEFAULT_LAYERS),
     selected: query.place || null,
