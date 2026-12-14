@@ -789,3 +789,12 @@ body { -webkit-tap-highlight-color: rgba(188, 87, 53, .12); }
 .near-pop__txt span { color: var(--muted); font-size: .8rem; }
 @keyframes near-in { from { opacity: 0; transform: translateY(16px); } }
 @media (min-width: 761px) { .near-pop { bottom: 1.25rem; } }
+
+/* รูปภาพสถานที่ (ผู้ดูแลอัปโหลด) */
+.pe-photos { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: .6rem; margin: .4rem 0 .6rem; }
+.pe-photo { margin: 0; border: 1px solid var(--line, #eadfd6); border-radius: 12px; overflow: hidden; background: #fff; }
+.pe-photo img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+.pe-photo--main { outline: 2px solid var(--primary, #BC5735); }
+.pe-photo__acts { display: flex; justify-content: space-between; gap: .25rem; padding: .25rem; }
+.photo-more { display: grid; grid-template-columns: repeat(3, 1fr); gap: .4rem; margin-top: .4rem; }
+.photo-more img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 10px; }

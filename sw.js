@@ -1,7 +1,7 @@
 // Service Worker — ทำให้เปิดหน้าเว็บที่เคยโหลดได้แม้ไม่มีอินเทอร์เน็ต
 // หมายเหตุ: ข้อมูลรายงานคำนวณ "ความสดใหม่" จากเวลาปัจจุบันทุกครั้งที่แสดงผล
 // จึงไม่แสดงรายงานที่หมดอายุว่าเป็นสถานการณ์ปัจจุบัน แม้เปิดแบบออฟไลน์
-const VERSION = 'kk-v1.6.1';
+const VERSION = 'kk-v1.6.2';
 const SHELL = `${VERSION}-shell`;
 const TILES = `${VERSION}-tiles`;
 const FONTS = `${VERSION}-fonts`;

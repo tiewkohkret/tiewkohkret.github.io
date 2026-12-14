@@ -15,6 +15,7 @@ import { openModal, confirmDialog } from '../components/modal.js';
 import { locationPicker } from '../components/map.js';
 import { FB_TYPES, FB_TYPE_IC, FB_STATUS, FB_FACES, fbStatusBadge } from './feedback.js';
 import { catBadge, floodLevelChip, verifyBadge, freshnessBadge, wasteStatusBadge, reqStatusBadge, voiceStatusBadge, demoBadge } from '../components/ui.js';
+import { resizeImage } from '../lib/photo.js';
 
 const TABS = [
   ['overview', 'bar-chart-3'], ['places', 'map-pin'], ['requests', 'clipboard-list'], ['flood', 'waves'], ['waste', 'trash-2'],
@@ -286,6 +287,11 @@ function placeEditor(p, done) {
       <div class="field"><label for="pe-fb">${esc(t('admin.facebook'))}</label><input id="pe-fb" name="facebook" value="${esc(c.facebook || '')}" type="url"></div>
     </div>
     ${tri(t('admin.sourceField'), 'source', p.source)}
+    <div class="field"><label>${esc(t('admin.photos'))}</label><p class="hint">${esc(t('admin.photosHint'))}</p>
+      <div class="pe-photos" id="pe-photos"></div>
+      <label class="btn btn--outline" id="pe-addph">${icon('camera', 18)}<span>${esc(t('admin.addPhotos'))}</span>
+        <input type="file" accept="image/*" multiple class="sr-only" id="pe-phin"></label></div>
+    <div class="field"><label for="pe-cr">${esc(t('admin.photoCredit'))}</label><input id="pe-cr" name="photoCredit" maxlength="120" value="${esc(p.photoCredit || '')}"></div>
     <div class="field"><label>${esc(t('c.location'))}</label><p class="hint">${esc(t('admin.pickCoord'))}</p><div id="pe-pick"></div></div>
     <div class="checks">
       ${[['published', 'admin.published', p.published], ['featured', 'admin.featured', p.featured], ['hiddenGem', 'admin.hiddenGem', p.hiddenGem],
@@ -297,6 +303,33 @@ function placeEditor(p, done) {
   const m = openModal({ title: t(isNew ? 'admin.newPlace' : 'admin.editPlace'), body: form, wide: true });
   const picker = locationPicker(form.querySelector('#pe-pick'), { initial: p.lat ? p : null, context: store.places().filter((x) => x.id !== p.id) });
   form.querySelector('[data-cancel]').onclick = () => m.close();
+  // รูปภาพ: ย่อขนาดในเครื่องแล้วเก็บในเอกสารของสถานที่ (รวมกันต้องไม่เกินขนาดเอกสารของฐานข้อมูล)
+  let photos = [...(p.photos || [])];
+  const MAX_PHOTOS = 4, MAX_CHARS = 850000;
+  const phBox = form.querySelector('#pe-photos'), phIn = form.querySelector('#pe-phin');
+  const drawPhotos = () => {
+    phBox.innerHTML = photos.map((src, i) => `<figure class="pe-photo${i === 0 ? ' pe-photo--main' : ''}"><img src="${esc(src)}" alt="">
+      <div class="pe-photo__acts">${i ? `<button type="button" class="btn btn--sm btn--ghost" data-main="${i}">${icon('star', 14)}${esc(t('admin.makeMain'))}</button>` : ''}
+      <button type="button" class="btn btn--sm btn--ghost" data-rm="${i}" aria-label="${esc(t('c.removePhoto'))}">${icon('trash-2', 14)}</button></div></figure>`).join('');
+    form.querySelector('#pe-addph').hidden = photos.length >= MAX_PHOTOS;
+  };
+  drawPhotos();
+  phBox.addEventListener('click', (e) => {
+    const rm = e.target.closest('[data-rm]'), mn = e.target.closest('[data-main]');
+    if (rm) { photos.splice(+rm.dataset.rm, 1); drawPhotos(); }
+    if (mn) { const [x] = photos.splice(+mn.dataset.main, 1); photos.unshift(x); drawPhotos(); }
+  });
+  phIn.addEventListener('change', async () => {
+    for (const f of [...phIn.files]) {
+      if (photos.length >= MAX_PHOTOS) { toast(t('admin.photosMax'), 'warn'); break; }
+      try {
+        const src = await resizeImage(f, 1000, 0.7);
+        if (photos.join('').length + src.length > MAX_CHARS) { toast(t('admin.photosTooBig'), 'warn'); break; }
+        photos.push(src);
+      } catch { toast('ไม่สามารถอ่านไฟล์รูปได้ / Could not read image', 'error'); }
+    }
+    phIn.value = ''; drawPhotos();
+  });
   form.addEventListener('submit', (e) => {
     e.preventDefault();
     const fd = new FormData(form);
@@ -312,7 +345,7 @@ function placeEditor(p, done) {
       contact: { phone: fd.get('phone').trim(), line: fd.get('line').trim(), facebook: fd.get('facebook').trim() },
       lat: loc.lat, lng: loc.lng, published: fd.get('published') === 'on', featured: fd.get('featured') === 'on', hiddenGem: fd.get('hiddenGem') === 'on',
       coordStatus: fd.get('coordVerified') === 'on' ? 'verified' : 'approx', infoStatus: fd.get('infoVerified') === 'on' ? 'verified' : 'unverified',
-      demo: fd.get('demo') === 'on', photos: p.photos || [],
+      demo: fd.get('demo') === 'on', photos, photoCredit: fd.get('photoCredit').trim(),
     });
     toast(t('c.saved'), 'ok'); m.close(); done?.();
   });

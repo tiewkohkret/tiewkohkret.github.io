@@ -63,7 +63,12 @@ export function placeThumb(p, big = false) {
     const img = `<img class="thumb${big ? ' thumb--big' : ''}" src="${ph.src}" alt="${esc(tl(p.name))}" loading="lazy">`;
     return big ? `<figure class="photo-fig">${img}<figcaption>${esc(t('c.photo'))}: ${photoCredit(ph)}</figcaption></figure>` : img;
   }
-  if (p.photos?.length) return `<img class="thumb${big ? ' thumb--big' : ''}" src="${esc(p.photos[0])}" alt="${esc(tl(p.name))}" loading="lazy">`;
+  if (p.photos?.length) {
+    const img = `<img class="thumb${big ? ' thumb--big' : ''}" src="${esc(p.photos[0])}" alt="${esc(tl(p.name))}" loading="lazy">`;
+    if (!big) return img;
+    const more = p.photos.slice(1).map((src) => `<img src="${esc(src)}" alt="${esc(tl(p.name))}" loading="lazy">`).join('');
+    return `<figure class="photo-fig">${img}${more ? `<div class="photo-more">${more}</div>` : ''}${p.photoCredit ? `<figcaption>${esc(t('c.photo'))}: ${esc(p.photoCredit)}</figcaption>` : ''}</figure>`;
+  }
   const c = getCategory(p.category);
   return `<div class="thumb thumb--ph${big ? ' thumb--big' : ''}" style="--c:${c.color}" role="img" aria-label="${esc(t('place.photoPending'))}">
     ${icon(c.icon, big ? 56 : 36)}${big ? `<small>${esc(t('place.photoPending'))}</small>` : ''}</div>`;
