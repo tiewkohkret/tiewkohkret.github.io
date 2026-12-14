@@ -33,6 +33,8 @@ export function render(root, { query }) {
     sortNear: false,
   };
 
+  // แสดงเฉพาะหมวดที่มีสถานที่จริง (หมวดว่างจะโผล่เองเมื่อผู้ดูแลเพิ่มสถานที่ในหมวดนั้น)
+  const usedCats = new Set(store.places().map((p) => p.category));
   root.innerHTML = `
   <section class="mapview" data-sheet="${state.sheet}" aria-label="${esc(t('nav.mapFull'))}">
     <div class="mapview__map" id="kk-map" role="application" aria-label="${esc(t('nav.mapFull'))}"></div>
@@ -46,7 +48,7 @@ export function render(root, { query }) {
         </form>
         <div class="chips" role="group" aria-label="${esc(t('map.filter'))}">
           <button type="button" class="chip" data-cat="" aria-pressed="${state.cats.size === 0}">${esc(t('c.all'))}</button>
-          ${CATEGORIES.map((c) => `<button type="button" class="chip" data-cat="${c.id}" style="--c:${c.color}" aria-pressed="${state.cats.has(c.id)}">${icon(c.icon, 15)}${esc(t('cat.' + c.id))}</button>`).join('')}
+          ${CATEGORIES.filter((c) => usedCats.has(c.id) || state.cats.has(c.id)).map((c) => `<button type="button" class="chip" data-cat="${c.id}" style="--c:${c.color}" aria-pressed="${state.cats.has(c.id)}">${icon(c.icon, 15)}${esc(t('cat.' + c.id))}</button>`).join('')}
         </div>
       </div>
       <div class="sheet" id="sheet">
