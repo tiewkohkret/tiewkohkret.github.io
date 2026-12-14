@@ -39,15 +39,15 @@
   --flood-orange: #E06B10;
   --flood-red: #B42318;
 
-  --font: 'Prompt', 'Noto Sans SC', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
-  --font-zh: 'Noto Sans SC', 'Prompt', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
+  --font: -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, 'Helvetica Neue', 'Sukhumvit Set', Thonburi, 'Noto Sans Thai', 'Prompt', 'PingFang SC', 'Noto Sans SC', sans-serif;
+  --font-zh: -apple-system, BlinkMacSystemFont, system-ui, 'PingFang SC', 'Noto Sans SC', 'Microsoft YaHei', sans-serif;
   --fs-base: 1rem;           /* 16px — อ่านง่ายสำหรับผู้สูงอายุ */
   --radius: 20px;
   --radius-sm: 14px;
   --shadow: 0 1px 3px rgba(150, 90, 60, .06), 0 6px 18px rgba(150, 90, 60, .07);
   --shadow-lg: 0 10px 30px rgba(150, 90, 60, .16);
   --topbar-h: 56px;
-  --bottomnav-h: 64px;
+  --bottomnav-h: 56px;
   --safe-b: env(safe-area-inset-bottom, 0px);
   --safe-t: env(safe-area-inset-top, 0px);
   --safe-l: env(safe-area-inset-left, 0px);

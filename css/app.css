@@ -903,3 +903,89 @@ body[data-route="nav"] .bottom-nav, body[data-route="nav"] .toasts { bottom: 0; 
 .near-pop--ferry .near-pop__txt { display: flex; flex-direction: column; gap: .15rem; }
 .near-pop--ferry .near-pop__txt span { display: flex; align-items: center; gap: .3rem; }
 .near-pop__btns { display: flex; gap: .4rem; margin-top: .45rem; flex-wrap: wrap; }
+
+/* ═══════════ สไตล์แบบ iPhone (iOS) — ชั้นสุดท้าย ใช้สีโทนเดิม ═══════════ */
+:root { --ios-bg: #F7F2EE; --ios-fill: rgba(118, 118, 128, .12); --ios-sep: rgba(60, 60, 67, .16); --ios-blur: saturate(180%) blur(20px); }
+body { background: var(--ios-bg); -webkit-font-smoothing: antialiased; letter-spacing: -.005em; }
+h1, h2, h3 { font-weight: 700; letter-spacing: -.02em; }
+/* แถบบน/ล่างแบบกระจกฝ้า */
+.topbar { background: rgba(255, 252, 249, .78); -webkit-backdrop-filter: var(--ios-blur); backdrop-filter: var(--ios-blur); box-shadow: 0 .5px 0 var(--ios-sep); border: 0; }
+.brand b { font-size: 1.06rem; font-weight: 700; }
+.lang-switch { background: var(--ios-fill); border: 0; padding: 2px; border-radius: 9px; }
+.lang-btn { border-radius: 7px; min-height: 30px; min-width: 38px; font-weight: 600; }
+.lang-btn.is-on { background: #fff; color: var(--ink); box-shadow: 0 1px 3px rgba(0, 0, 0, .12), 0 1px 1px rgba(0, 0, 0, .04); }
+.bottom-nav { background: rgba(255, 252, 249, .8); -webkit-backdrop-filter: var(--ios-blur); backdrop-filter: var(--ios-blur); border: 0; border-radius: 0; box-shadow: 0 -.5px 0 var(--ios-sep); }
+.bottom-nav a { font-size: .66rem; font-weight: 500; gap: 1px; color: #8E8E93; }
+.bottom-nav a.is-on { color: var(--clay); font-weight: 600; }
+.bottom-nav a.is-on .ic { background: none; padding: 0; width: 24px; height: 24px; }
+/* หัวเรื่องใหญ่แบบ Large Title */
+.page-head h1, .hero h1 { font-size: 2.05rem; font-weight: 800; letter-spacing: -.03em; line-height: 1.15; }
+.section-head h2 { font-size: 1.3rem; font-weight: 700; }
+.section-head a { color: var(--clay); font-weight: 500; text-decoration: none; }
+/* ปุ่ม */
+.btn { border-radius: 12px; font-weight: 600; letter-spacing: -.01em; }
+.btn--lg { border-radius: 14px; min-height: 50px; }
+.btn--sm { border-radius: 10px; }
+.btn--outline { background: var(--ios-fill); border-color: transparent !important; color: var(--clay-dark); }
+.btn--outline:hover { background: rgba(118, 118, 128, .18); }
+.btn--outline[aria-pressed="true"] { background: var(--clay-50); color: var(--clay-dark); }
+.btn--soft { background: var(--ios-fill); }
+.btn:active { opacity: .7; }
+/* การ์ดและรายการ (Inset grouped) */
+.card, .info-card, .place-card, .route-card, .news-card, .step-card, .village-card, .who-opt, .ferry-row, .event-card { background: #fff; border: 0 !important; box-shadow: none !important; border-radius: 14px; }
+.place-card:hover, .route-card:hover, .who-opt:hover { transform: none; box-shadow: none !important; }
+.place-list { gap: 0; background: #fff; border-radius: 12px; overflow: hidden; }
+.place-row { border: 0; border-radius: 0; min-height: 60px; padding: .55rem .8rem; position: relative; background: #fff; }
+.place-row:not(:last-child)::after { content: ''; position: absolute; left: 3.9rem; right: 0; bottom: 0; height: .5px; background: var(--ios-sep); }
+.place-row:hover { background: #F2F2F7; border: 0; }
+.place-row__ic { border-radius: 9px; width: 34px; height: 34px; }
+.sheet .place-list { background: transparent; }
+.row-link { background: #fff !important; box-shadow: none !important; border: 0; border-radius: 12px; }
+.row-link > .ic:first-child { color: var(--river); }
+.row-link > .ic:last-child { color: #C7C7CC; }
+/* ช่องค้นหาแบบ iOS */
+.search-box { background: var(--ios-fill); border: 0 !important; box-shadow: none !important; border-radius: 11px; padding: 2px 4px 2px 10px; color: #8E8E93; }
+.search-box input { min-height: 38px; font-size: 1.02rem; }
+.search-box:focus-within { box-shadow: none !important; background: rgba(118, 118, 128, .16); }
+.search-box--map { background: rgba(255, 255, 255, .92); -webkit-backdrop-filter: var(--ios-blur); backdrop-filter: var(--ios-blur); box-shadow: 0 2px 12px rgba(0, 0, 0, .1) !important; border-radius: 12px; }
+.chip { border: 0 !important; font-weight: 500; }
+.mapview .chip { background: rgba(255, 255, 255, .92); -webkit-backdrop-filter: var(--ios-blur); backdrop-filter: var(--ios-blur); box-shadow: 0 1px 6px rgba(0, 0, 0, .1); }
+.mapview .chip[aria-pressed="true"] { background: var(--c, var(--clay)); }
+.fab { border: 0; border-radius: 12px; background: rgba(255, 255, 255, .92); -webkit-backdrop-filter: var(--ios-blur); backdrop-filter: var(--ios-blur); box-shadow: 0 2px 10px rgba(0, 0, 0, .12); }
+/* ช่องกรอก */
+input:not([type="checkbox"]):not([type="radio"]):not([type="file"]), select, textarea { border: 0; background: #fff; border-radius: 10px; box-shadow: inset 0 0 0 .5px var(--ios-sep); }
+input:focus, select:focus, textarea:focus { box-shadow: inset 0 0 0 1.5px var(--clay); }
+.search-box input { box-shadow: none !important; background: none !important; }
+/* สวิตช์เปิด/ปิดแบบ iOS แทนช่องติ๊ก */
+.check { align-items: center; justify-content: space-between; flex-direction: row-reverse; gap: .8rem; }
+.check > span { flex: 1; }
+.check input[type="checkbox"] { -webkit-appearance: none; appearance: none; width: 51px; height: 31px; border-radius: 999px; background: rgba(120, 120, 128, .2); position: relative; cursor: pointer; transition: background .2s; margin: 0; flex: none; }
+.check input[type="checkbox"]::before { content: ''; position: absolute; top: 2px; left: 2px; width: 27px; height: 27px; border-radius: 50%; background: #fff; box-shadow: 0 3px 8px rgba(0, 0, 0, .15), 0 1px 1px rgba(0, 0, 0, .06); transition: transform .2s; }
+.check input[type="checkbox"]:checked { background: #34C759; }
+.check input[type="checkbox"]:checked::before { transform: translateX(20px); }
+/* ตัวเลือกแบบ Segmented control */
+.seg:not(.seg--wrap) { display: inline-flex; flex-wrap: nowrap; gap: 0; background: var(--ios-fill); border-radius: 9px; padding: 2px; }
+.seg:not(.seg--wrap) span { border: 0; border-radius: 7px; background: none; min-height: 32px; padding: .25rem .9rem; font-weight: 500; }
+.seg:not(.seg--wrap) input:checked + span { background: #fff; color: var(--ink); box-shadow: 0 3px 8px rgba(0, 0, 0, .12), 0 3px 1px rgba(0, 0, 0, .04); }
+.seg--wrap span { border: 0; background: var(--ios-fill); }
+.radio-card__in { border: 0; background: #fff; box-shadow: inset 0 0 0 .5px var(--ios-sep); }
+.radio-card input:checked + .radio-card__in { box-shadow: inset 0 0 0 2px var(--clay); }
+/* หน้าต่างแบบแผ่นเลื่อนขึ้นจากด้านล่าง (บนมือถือ) */
+@media (max-width: 759px) {
+  .modal { margin: auto 0 0; width: 100vw; max-width: 100vw; border-radius: 14px 14px 0 0; max-height: 92dvh; padding-bottom: var(--safe-b); animation: sheet-up .28s cubic-bezier(.2, .9, .3, 1); }
+  .modal__head { border-bottom: .5px solid var(--ios-sep); padding-top: 1rem; }
+  .modal__head::before { content: ''; position: absolute; top: 6px; left: 50%; width: 36px; height: 5px; margin-left: -18px; border-radius: 3px; background: #C7C7CC; }
+}
+@keyframes sheet-up { from { transform: translateY(100%); } }
+.modal::backdrop { background: rgba(0, 0, 0, .35); }
+.modal__head h2 { font-weight: 600; font-size: 1.05rem; }
+.sheet { border-radius: 14px 14px 0 0; box-shadow: 0 -2px 20px rgba(0, 0, 0, .1); }
+.sheet__handle span { width: 36px; background: #C7C7CC; }
+.toast { border-radius: 14px; background: rgba(30, 30, 30, .88); -webkit-backdrop-filter: var(--ios-blur); backdrop-filter: var(--ios-blur); }
+.near-pop { border: 0; border-radius: 16px; background: rgba(255, 255, 255, .94); -webkit-backdrop-filter: var(--ios-blur); backdrop-filter: var(--ios-blur); box-shadow: 0 8px 30px rgba(0, 0, 0, .16); }
+.near-pop__txt small { color: var(--river); }
+.nav-card { border-radius: 14px 14px 0 0; }
+.nav-step { border-radius: 14px; background: rgba(28, 28, 30, .92); -webkit-backdrop-filter: var(--ios-blur); backdrop-filter: var(--ios-blur); }
+.hero__content { background: var(--ios-bg); }
+.urgent, .notice { border-radius: 12px; }
+.badge { font-weight: 500; }
