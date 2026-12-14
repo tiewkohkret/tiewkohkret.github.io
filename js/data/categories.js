@@ -15,6 +15,7 @@ export const CATEGORIES = [
   { id: 'pier',       icon: 'ship',          color: '#1D6FA3', shape: 'square', group: 'service', layer: 'services' },
   { id: 'bike',       icon: 'bike',          color: '#0F766E', shape: 'square', group: 'service', layer: 'services' },
   { id: 'office',     icon: 'building-2',    color: '#334155', shape: 'square', group: 'service', layer: 'services' },
+  { id: 'atm',        icon: 'banknote',      color: '#1E6B52', shape: 'square', group: 'service', layer: 'services' },
   { id: 'toilet',     icon: 'toilet',        color: '#475569', shape: 'square', group: 'service', layer: 'services' },
   { id: 'bin',        icon: 'trash-2',       color: '#3F7D20', shape: 'square', group: 'service', layer: 'bins' },
 ];

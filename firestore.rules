@@ -42,6 +42,14 @@ service cloud.firestore {
     match /routes/{id} { allow read: if true; allow write: if isAdmin(); }
     match /news/{id}   { allow read: if true; allow write: if isAdmin(); }
 
+    // จำนวนผู้เข้าชมรายวัน: นับเพิ่มได้ทีละ 1 เท่านั้น ไม่มีข้อมูลส่วนตัว · ผู้ดูแลเท่านั้นที่อ่านได้
+    match /stats/{day} {
+      allow read: if isAdmin();
+      allow create: if signedIn() && day.matches('^20[0-9]{2}-[01][0-9]-[0-3][0-9]$')
+        && request.resource.data.keys().hasOnly(['v']) && request.resource.data.v == 1;
+      allow update: if signedIn() && request.resource.data.keys().hasOnly(['v']) && request.resource.data.v == resource.data.v + 1;
+    }
+
     // บัญชีผู้ดูแล
     match /admins/{uid} {
       allow read: if ownDoc(uid) || isAdmin();

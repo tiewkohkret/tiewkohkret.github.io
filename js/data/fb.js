@@ -13,6 +13,7 @@ import {
 } from 'firebase/auth';
 import {
   initializeFirestore, doc, getDoc, setDoc, deleteDoc, collection, onSnapshot, writeBatch, getDocs, connectFirestoreEmulator,
+  increment, query, where, documentId,
 } from 'firebase/firestore';
 
 let app, auth, fs, cfgSaved;
@@ -127,4 +128,14 @@ export async function fbResetPassword(email) { await sendPasswordResetEmail(auth
 export async function fbListAdmins() {
   const qs = await getDocs(collection(fs, 'admins'));
   return qs.docs.map((d) => ({ ...d.data(), id: d.id }));
+}
+
+// ── นับผู้เข้าชม: 1 ครั้งต่อเครื่องต่อวัน ไม่เก็บข้อมูลส่วนตัว (เก็บแค่ตัวเลขรวมของแต่ละวัน) ──
+export async function fbCountVisit(day) {
+  await setDoc(doc(fs, `stats/${day}`), { v: increment(1) }, { merge: true });
+}
+/** ตัวเลขผู้เข้าชมรายวันตั้งแต่วันที่ fromDay (อ่านได้เฉพาะผู้ดูแล) */
+export async function fbVisitStats(fromDay) {
+  const qs = await getDocs(query(collection(fs, 'stats'), where(documentId(), '>=', fromDay)));
+  return qs.docs.map((d) => ({ day: d.id, v: d.data().v || 0 }));
 }

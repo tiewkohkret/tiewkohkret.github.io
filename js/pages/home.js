@@ -8,6 +8,7 @@ import { placeCard, sectionHead, photoCredit } from '../components/ui.js';
 import { PHOTOS } from '../data/photos.js';
 import { mascotSvg } from '../components/mascot.js';
 import { getFloodLevel } from '../data/categories.js';
+import { events, eventCard } from '../lib/events.js';
 
 const GALLERY = [
   ['mutao', ['เจดีย์มุเตา', 'Mutao Pagoda', '慕道塔']],
@@ -78,6 +79,13 @@ function urgentBanner() {
   return `<a class="urgent" href="#/report">${icon('triangle-alert', 20)}<span><b>${esc(text)}</b><small>${esc(t('home.urgentMore'))}</small></span>${icon('chevron-right', 18)}</a>`;
 }
 
+// งานเทศกาลที่กำลังจัด หรือจะจัดภายใน 30 วัน (แสดงสูงสุด 2 งาน)
+function homeEvents() {
+  const lim = new Date(Date.now() + (7 + 30 * 24) * 3600e3).toISOString().slice(0, 10);
+  const list = events().filter((e) => e.startDate <= lim).slice(0, 2);
+  return list.length ? `<section>${sectionHead(t('ev.title'), '#/report#events')}<div class="event-list">${list.map(eventCard).join('')}</div></section>` : '';
+}
+
 export function render(root) {
   const places = store.places().filter((p) => p.published !== false);
   const notVillage = (p) => p.category !== 'village';
@@ -115,6 +123,8 @@ export function render(root) {
       <span><strong>${esc(t('home.firstTitle'))}</strong><small>${esc(t('home.firstSub'))}</small></span>
       ${icon('chevron-right', 22)}
     </a>
+
+    ${homeEvents()}
 
     <section>
       ${sectionHead(t('home.activities'))}

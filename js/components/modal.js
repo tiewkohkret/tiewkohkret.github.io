@@ -15,7 +15,12 @@ export function openModal({ title, body, wide = false, onClose }) {
   if (typeof body === 'string') bodyEl.innerHTML = body; else if (body) bodyEl.appendChild(body);
   root.appendChild(dlg);
   const close = () => { dlg.close(); };
-  dlg.addEventListener('close', () => { dlg.remove(); onClose?.(); });
+  // ปิดหน้าต่างเองเมื่อผู้ใช้ไปหน้าอื่น (เช่น กดย้อนกลับ) ไม่ให้ค้างทับหน้าใหม่
+  const pathOf = () => location.hash.split('?')[0];
+  const openedAt = pathOf();
+  const onNav = () => { if (pathOf() !== openedAt && dlg.open) close(); };
+  window.addEventListener('hashchange', onNav);
+  dlg.addEventListener('close', () => { window.removeEventListener('hashchange', onNav); dlg.remove(); onClose?.(); });
   dlg.querySelector('[data-close]').addEventListener('click', close);
   dlg.addEventListener('click', (e) => { if (e.target === dlg) close(); });
   dlg.showModal();

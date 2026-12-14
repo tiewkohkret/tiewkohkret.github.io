@@ -221,6 +221,20 @@ export const SEED_PLACES = [
     T('ร้านอาหารริมเจ้าพระยาฝั่งตะวันตกของเกาะ', 'Restaurant on the Chao Phraya, west side of the island', '岛西侧湄南河畔的餐厅'), { hiddenGem: true }),
   shop('s-baanya', 'stay', 13.90270, 100.48945, T('Baanya Homestay', 'Baanya Homestay', 'Baanya 民宿'),
     T('ที่พักแบบโฮมสเตย์ทางใต้ของเกาะ', 'Homestay in the south of the island', '岛南部的民宿'), { visitMinutes: 0 }),
+  // เพิ่มจาก OpenStreetMap (ข้อมูลดาวน์โหลด 13 ธ.ค. 2569 · ตรวจแล้วว่าอยู่บนเกาะ) — ชื่อภาษาไทยแปลจากป้ายภาษาอังกฤษใน OSM
+  { ...base, id: 'p-walkway', category: 'attraction', lat: 13.91225, lng: 100.47753, popularity: 1, hiddenGem: true, visitMinutes: 20, access: 'unknown',
+    name: T('ทางเดินกลางเกาะเกร็ด', 'New Walkway Through the Middle of Ko Kret', '格叻岛中部新步道'),
+    summary: T('ทางเดินสายใหม่ตัดผ่านกลางเกาะ ระหว่างฝั่งบ้านท่าน้ำกับวัดจันทร์', 'A newer walkway across the middle of the island, between Ban Tha Nam and Wat Chan', '横穿岛中部的新步道，连接塔南村与占寺一带'),
+    description: T('ผู้ร่วมแก้ไข OpenStreetMap บันทึกจุดเริ่มต้น กลางทาง และปลายทางของทางเดินนี้ไว้ สภาพทางและการเปิดใช้ยังไม่ได้ตรวจสอบ', 'OpenStreetMap contributors mapped the start, middle and end of this walkway. Its condition and opening have not been checked.', 'OpenStreetMap 贡献者标注了步道的起点、中段与终点，路况与开放情况尚未核实。'),
+    source: SRC_OSM_ONLY, sourceLinks: [{ label: 'OSM: Lovely New Walkway Through the Middle of Ko Kret', url: 'https://www.openstreetmap.org/node/10750262807' }] },
+  shop('s-batik', 'shop', 13.90262, 100.47588, T('บ้านผ้าบาติก', 'Batik Fabric House', '蜡染布之家'),
+    T('บ้านผ้าบาติกฝั่งใต้ของเกาะ (ชื่อตาม OpenStreetMap)', 'Batik fabric house in the south of the island (name as in OpenStreetMap)', '岛南部的蜡染布之家（名称取自 OpenStreetMap）'),
+    { visitMinutes: 15, sourceLinks: [{ label: 'OSM: Batik Fabric House', url: 'https://www.openstreetmap.org/node/4662902791' }] }),
+  { ...base, id: 'o-atm-poramai', category: 'atm', lat: 13.91297, lng: 100.49025, visitMinutes: 0, popularity: 1, access: 'unknown',
+    name: T('ตู้เอทีเอ็ม ใกล้วัดปรมัยยิกาวาส', 'ATM near Wat Poramai', '巴拉迈寺附近的自动取款机'),
+    summary: T('ตู้เอทีเอ็มที่บันทึกไว้ใน OpenStreetMap ใกล้ท่าเรือฝั่งเกาะ (ไม่ทราบธนาคาร)', 'An ATM recorded in OpenStreetMap near the island-side pier (bank unknown)', 'OpenStreetMap 记录的取款机，靠近岛侧码头（银行未知）'),
+    description: T('ยังไม่ได้ตรวจสอบว่ายังใช้งานได้ ควรพกเงินสดติดตัวมาจากฝั่งปากเกร็ด', 'Not checked whether it still works — bring cash from the Pak Kret side.', '尚未核实是否可用，建议从北革一侧带好现金。'),
+    source: SRC_OSM_ONLY, sourceLinks: [{ label: 'OSM: ATM', url: 'https://www.openstreetmap.org/node/5480804423' }] },
   { ...base, id: 'o-sao', category: 'office', lat: 13.90200, lng: 100.48115, visitMinutes: 0, popularity: 1,
     name: T('องค์การบริหารส่วนตำบลเกาะเกร็ด', 'Ko Kret Subdistrict Administrative Organization', '格叻岛区行政机构'),
     summary: T('หน่วยงานท้องถิ่นที่ดูแลตำบลเกาะเกร็ดทั้ง 7 หมู่บ้าน', 'The local authority for all 7 villages of Ko Kret', '负责格叻岛全部7个村的地方政府'),
@@ -329,7 +343,7 @@ export const SEED_NEWS = [
       '从沙南努阿寺码头（北革侧）乘渡船到岛上的波罗迈寺码头。岛上没有汽车，可步行或骑自行车游览。步行环岛约需 2 小时。') },
 ];
 
-export const SEED_VERSION = 6;
+export const SEED_VERSION = 7;
 
 export function buildSeed() {
   return {

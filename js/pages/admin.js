@@ -1,7 +1,7 @@
 // ระบบผู้ดูแล (Admin Dashboard) — อยู่ในเว็บไซต์เดียวกัน เข้าสู่ระบบด้วยบัญชีที่ได้รับสิทธิ์
 // บนเว็บไซต์สาธารณะ (Firebase) สิทธิ์บังคับที่เซิร์ฟเวอร์ด้วย firestore.rules
 import { CONFIG } from '../config.js';
-import { cloud, storageNoteKey } from '../data/cloud.js';
+import { cloud, storageNoteKey, visitStats } from '../data/cloud.js';
 import { session, authKind, needsSetup, canSetup, setupOwner, login, logout, lockedForMs, isOwnerSession, listAccounts, addAccount, setAccountActive, removeAccount, changeMyPassword, resetPassword, MIN_LEN } from '../lib/adminAuth.js';
 import { t, tl, fmtDateTime, timeAgo, LANGS } from '../i18n/index.js';
 import { STRINGS } from '../i18n/strings.js';
@@ -16,10 +16,12 @@ import { locationPicker } from '../components/map.js';
 import { FB_TYPES, FB_TYPE_IC, FB_STATUS, FB_FACES, fbStatusBadge } from './feedback.js';
 import { catBadge, floodLevelChip, verifyBadge, freshnessBadge, wasteStatusBadge, reqStatusBadge, voiceStatusBadge, demoBadge } from '../components/ui.js';
 import { resizeImage } from '../lib/photo.js';
+import qrcode from '../lib/qrcode.js';
+import { isEvent, eventStatus, fmtRange } from '../lib/events.js';
 
 const TABS = [
   ['overview', 'bar-chart-3'], ['places', 'map-pin'], ['requests', 'clipboard-list'], ['flood', 'waves'], ['waste', 'trash-2'],
-  ['voice', 'message-circle'], ['feedback', 'message-square-heart'], ['routes', 'route'], ['news', 'megaphone'], ['i18n', 'languages'], ['stats', 'chart-column'], ['system', 'settings'],
+  ['voice', 'message-circle'], ['feedback', 'message-square-heart'], ['routes', 'route'], ['news', 'megaphone'], ['i18n', 'languages'], ['stats', 'chart-column'], ['qr', 'qr-code'], ['system', 'settings'],
 ];
 // เข้าหน้าผู้ดูแลด้วยรหัสผ่านอย่างเดียว (เจ้าของเว็บตั้งไว้ เก็บเป็นค่าแฮช)
 // หมายเหตุ: บนเว็บไซต์ การ "บันทึกเข้าระบบกลาง" ยังตรวจสิทธิ์ที่เซิร์ฟเวอร์อีกชั้น — บัญชีที่มีสิทธิ์แก้ไข
@@ -687,26 +689,53 @@ function viewNews(main) {
       <button type="button" class="btn btn--primary" data-act="new">${icon('plus', 18)}${esc(t('admin.newNews'))}</button></div>
       <div class="card-grid">${store.news({ includeHidden: true }).map((n) => `<article class="admin-card">
         <div class="badges">${n.published ? `<span class="badge badge--v-verified">${esc(t('admin.published'))}</span>` : `<span class="badge badge--stale">${esc(t('admin.hidden'))}</span>`}
-          ${n.pinned ? `<span class="badge">${esc(t('admin.pinned'))}</span>` : ''}<span class="badge">${esc(t('admin.level.' + n.level))}</span></div>
-        <h3>${esc(tl(n.title))}</h3><p class="small">${esc(tl(n.body))}</p><p class="small muted">${esc(fmtDateTime(n.createdAt))}</p>
+          ${n.pinned ? `<span class="badge">${esc(t('admin.pinned'))}</span>` : ''}<span class="badge">${esc(t('admin.level.' + n.level))}</span>
+          ${isEvent(n) ? `<span class="badge">${icon('calendar', 12)}${esc(t('ev.kind.event'))}</span>${eventStatus(n) === 'past' ? `<span class="badge badge--stale">${esc(t('ev.past'))}</span>` : ''}` : ''}</div>
+        <h3>${esc(tl(n.title))}</h3>${isEvent(n) ? `<p class="small"><b>${esc(fmtRange(n))}</b></p>` : ''}<p class="small">${esc(tl(n.body))}</p><p class="small muted">${esc(fmtDateTime(n.createdAt))}</p>
         <div class="action-row"><button type="button" class="btn btn--sm btn--outline" data-nedit="${n.id}">${icon('pencil', 14)}${esc(t('c.edit'))}</button>
           <button type="button" class="btn btn--sm btn--ghost danger" data-ndel="${n.id}" aria-label="${esc(t('c.delete'))}">${icon('trash', 14)}</button></div>
       </article>`).join('') || `<p class="muted">${esc(t('c.empty'))}</p>`}</div>`;
   };
   draw();
   const editor = (n) => {
-    n = n || { level: 'info', pinned: false, published: true };
+    n = n || { level: 'info', pinned: false, published: true, kind: 'news' };
+    const places = store.places().slice().sort((a, b) => tl(a.name).localeCompare(tl(b.name), 'th'));
     const form = document.createElement('form'); form.className = 'form editor';
-    form.innerHTML = `${tri(t('voice.topic'), 'title', n.title)}${tri(t('voice.detail'), 'body', n.body, { area: true, rows: 3 })}
+    form.innerHTML = `<div class="field"><label>${esc(t('ev.kindLabel'))}</label>
+        <div class="seg">${['news', 'event'].map((k) => `<label class="seg__opt"><input type="radio" name="kind" value="${k}" ${(n.kind || 'news') === k ? 'checked' : ''}><span>${icon(k === 'event' ? 'calendar' : 'megaphone', 16)}${esc(t('ev.kind.' + k))}</span></label>`).join('')}</div></div>
+      ${tri(t('voice.topic'), 'title', n.title)}
+      <div class="ev-fields">
+        <div class="grid-2">
+          <div class="field"><label for="ne-s">${esc(t('ev.start'))} <span class="req">*</span></label><input id="ne-s" name="startDate" type="date" value="${esc(n.startDate || '')}"></div>
+          <div class="field"><label for="ne-e">${esc(t('ev.end'))}</label><input id="ne-e" name="endDate" type="date" value="${esc(n.endDate || '')}"></div>
+        </div>
+        ${tri(t('ev.time'), 'timeText', n.timeText)}
+        <div class="field"><label for="ne-p">${esc(t('ev.place'))}</label><select id="ne-p" name="placeId"><option value="">${esc(t('ev.placeNone'))}</option>
+          ${places.map((p) => `<option value="${esc(p.id)}" ${n.placeId === p.id ? 'selected' : ''}>${esc(tl(p.name))}</option>`).join('')}</select></div>
+        ${tri(t('ev.where'), 'where', n.where)}
+        <p class="hint">${esc(t('ev.hint'))}</p>
+      </div>
+      ${tri(t('voice.detail'), 'body', n.body, { area: true, rows: 3 })}
       <div class="grid-3"><div class="field"><label for="ne-l">${esc(t('c.status'))}</label><select id="ne-l" name="level">${selectOpts(['info', 'warning'], n.level, (v) => t('admin.level.' + v))}</select></div>
       <label class="check"><input type="checkbox" name="pinned" ${n.pinned ? 'checked' : ''}><span>${esc(t('admin.pinned'))}</span></label>
       <label class="check"><input type="checkbox" name="published" ${n.published ? 'checked' : ''}><span>${esc(t('admin.published'))}</span></label></div>
       <div class="form-actions"><button type="submit" class="btn btn--primary">${icon('check', 18)}${esc(t('c.save'))}</button></div>`;
     const m = openModal({ title: t(n.id ? 'c.edit' : 'admin.newNews'), body: form, wide: true });
+    const evBox = form.querySelector('.ev-fields');
+    const syncKind = () => { evBox.hidden = form.querySelector('[name=kind]:checked').value !== 'event'; };
+    form.querySelectorAll('[name=kind]').forEach((r) => r.addEventListener('change', syncKind)); syncKind();
     form.addEventListener('submit', (e) => {
       e.preventDefault(); const fd = new FormData(form); const title = readTri(fd, 'title');
       if (!title.th) { toast(t('c.requiredMsg'), 'warn'); return; }
-      store.upsertNews({ ...n, title, body: readTri(fd, 'body'), level: fd.get('level'), pinned: fd.get('pinned') === 'on', published: fd.get('published') === 'on' });
+      const kind = fd.get('kind') || 'news';
+      let ev = { kind: 'news', startDate: null, endDate: null, timeText: null, where: null, placeId: null };
+      if (kind === 'event') {
+        const startDate = fd.get('startDate'), endDate = fd.get('endDate') || null;
+        if (!startDate) { toast(t('ev.start') + ' — ' + t('c.required'), 'warn'); return; }
+        if (endDate && endDate < startDate) { toast(t('ev.badRange'), 'warn'); return; }
+        ev = { kind, startDate, endDate, timeText: nullIfEmpty(readTri(fd, 'timeText')), where: nullIfEmpty(readTri(fd, 'where')), placeId: fd.get('placeId') || null };
+      }
+      store.upsertNews({ ...n, ...ev, title, body: readTri(fd, 'body'), level: fd.get('level'), pinned: fd.get('pinned') === 'on', published: fd.get('published') === 'on' });
       m.close(); draw();
     });
   };
@@ -741,12 +770,110 @@ function viewStats(main) {
   const items = store.places({ includeHidden: true }).map((p) => ({ label: tl(p.name), value: views[p.id] || 0 })).sort((a, b) => b.value - a.value);
   const db = store.db;
   main.innerHTML = `<h1>${esc(t('admin.tab.stats'))}</h1>
+    <section class="card" id="visits"><h2 class="h-sm">${esc(t('admin.visitors'))}</h2><p class="muted">${esc(t('c.loading'))}</p></section>
     <section class="card"><h2 class="h-sm">${esc(t('admin.viewStats'))}</h2>
       <p class="notice">${icon('info', 16)} ${esc(t('admin.viewStatsNote'))}</p>${bars(items.slice(0, 15))}</section>
     <div class="two-col">
       <section class="card"><h2 class="h-sm">${esc(t('admin.tab.flood'))}</h2>${bars(['unverified', 'verified', 'rejected', 'resolved'].map((s) => ({ label: t('flood.verify.' + s), value: db.floodReports.filter((r) => r.verify === s).length })))}</section>
       <section class="card"><h2 class="h-sm">${esc(t('admin.tab.waste'))}</h2>${bars(WASTE_STATUS.map((s) => ({ label: t('waste.status.' + s), value: db.wasteReports.filter((r) => r.status === s).length })))}</section>
     </div>`;
+  drawVisits(main.querySelector('#visits'));
+}
+
+async function drawVisits(box) {
+  const head = `<h2 class="h-sm">${esc(t('admin.visitors'))}</h2>`;
+  let rows;
+  try { rows = await visitStats(30); } catch (e) { console.warn(e); rows = undefined; }
+  if (!box.isConnected) return;
+  if (rows === null) { box.innerHTML = `${head}<p class="notice">${icon('info', 16)} ${esc(t('admin.visitorsOff'))}</p>`; return; }
+  if (!rows) { box.innerHTML = `${head}<p class="notice notice--warn">${icon('triangle-alert', 16)} ${esc(t('admin.visitorsErr'))}</p>`; return; }
+  const sum = (n) => rows.slice(-n).reduce((a, r) => a + r.v, 0);
+  const max = Math.max(1, ...rows.map((r) => r.v));
+  box.innerHTML = `${head}
+    <div class="kpis kpis--3">
+      <div class="kpi">${icon('users', 22)}<b>${sum(1)}</b><span>${esc(t('admin.visToday'))}</span></div>
+      <div class="kpi">${icon('calendar', 22)}<b>${sum(7)}</b><span>${esc(t('admin.vis7'))}</span></div>
+      <div class="kpi">${icon('chart-column', 22)}<b>${sum(30)}</b><span>${esc(t('admin.vis30'))}</span></div>
+    </div>
+    <div class="vchart" role="img" aria-label="${esc(t('admin.vis30'))}">${rows.map((r) => `<div class="vchart__col" title="${esc(r.day)}: ${r.v}"><span style="height:${Math.round((r.v / max) * 100)}%"></span></div>`).join('')}</div>
+    <div class="vchart__axis"><small>${esc(rows[0].day.slice(5))}</small><small>${esc(rows.at(-1).day.slice(5))}</small></div>
+    <p class="hint">${esc(t('admin.visitorsNote'))}</p>`;
+}
+
+// ═════════ QR Code สำหรับพิมพ์ติดท่าเรือ / ร้านค้า ═════════
+/** ลิงก์หลักของเว็บไซต์ (ใช้ได้ทุกโดเมน) */
+const siteBase = () => location.origin + location.pathname.replace(/index\.html$/, '');
+
+function viewQr(main) {
+  const places = store.places().slice().sort((a, b) => tl(a.name).localeCompare(tl(b.name), 'th'));
+  main.innerHTML = `<h1>${esc(t('admin.tab.qr'))}</h1>
+    <p class="hint">${esc(t('admin.qrHint'))}</p>
+    <div class="toolbar"><label class="sr-only" for="qrt">${esc(t('admin.qrTarget'))}</label>
+      <select id="qrt"><option value="">${esc(t('admin.qrSite'))}</option>
+        ${places.map((p) => `<option value="${esc(p.id)}">${esc(tl(p.name))}</option>`).join('')}</select></div>
+    <div class="qr-wrap"><canvas id="qrc" width="1240" height="1754" class="qr-poster" aria-label="${esc(t('admin.tab.qr'))}"></canvas></div>
+    <p class="mono small" id="qru"></p>
+    <div class="action-row">
+      <button type="button" class="btn btn--primary" data-act="qr-print">${icon('printer', 18)}${esc(t('admin.qrPrint'))}</button>
+      <button type="button" class="btn btn--outline" data-act="qr-png">${icon('download', 18)}${esc(t('admin.qrDownload'))}</button></div>
+    <p class="notice">${icon('info', 16)} ${esc(t('admin.qrPermission'))}</p>`;
+  const sel = main.querySelector('#qrt'), cv = main.querySelector('#qrc');
+  const draw = () => {
+    const p = sel.value ? store.place(sel.value) : null;
+    const url = p ? `${siteBase()}#/place/${p.id}` : siteBase();
+    main.querySelector('#qru').textContent = url;
+    drawQrPoster(cv, url, p ? p.name : null);
+  };
+  sel.addEventListener('change', draw);
+  draw();
+  const fileName = () => `qr-${sel.value || 'tiewkohkret'}.png`;
+  on(main, 'click', '[data-act=qr-png]', () => {
+    const a = document.createElement('a'); a.href = cv.toDataURL('image/png'); a.download = fileName(); document.body.append(a); a.click(); a.remove();
+  });
+  on(main, 'click', '[data-act=qr-print]', () => {
+    const box = document.createElement('div'); box.className = 'qr-print';
+    box.innerHTML = `<img src="${cv.toDataURL('image/png')}" alt="">`;
+    document.body.append(box); document.body.classList.add('printing-qr');
+    const done = () => { box.remove(); document.body.classList.remove('printing-qr'); window.removeEventListener('afterprint', done); };
+    window.addEventListener('afterprint', done);
+    setTimeout(() => window.print(), 50);
+  });
+}
+
+/** วาดโปสเตอร์ A4 (1240×1754) : หัวเว็บ ชื่อสถานที่ 3 ภาษา QR ใหญ่ และลิงก์ */
+function drawQrPoster(cv, url, name) {
+  const g = cv.getContext('2d'), W = cv.width, H = cv.height;
+  const font = getComputedStyle(document.body).fontFamily || 'sans-serif';
+  const text = (s, y, size, { color = '#3B2A22', weight = 400, max = W - 160 } = {}) => {
+    let fs = size; g.font = `${weight} ${fs}px ${font}`;
+    while (g.measureText(s).width > max && fs > 18) { fs -= 2; g.font = `${weight} ${fs}px ${font}`; }
+    g.fillStyle = color; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.fillText(s, W / 2, y);
+  };
+  g.fillStyle = '#FFF8F1'; g.fillRect(0, 0, W, H);
+  g.fillStyle = '#BC5735'; g.fillRect(0, 0, W, 250);
+  text('เที่ยวเกาะเกร็ด', 135, 92, { color: '#fff', weight: 700 });
+  text('Koh Kret Travel Map · 格叻岛旅游地图', 205, 38, { color: '#FFE9DC' });
+  let y = 350;
+  if (name) {
+    text(name.th || name.en || '', y, 66, { weight: 700 }); y += 58;
+    const sub = [name.en, name.zh].filter((x) => x && x !== name.th).join(' · ');
+    if (sub) { text(sub, y, 34, { color: '#7A6255' }); y += 30; }
+  } else {
+    text('แผนที่ ท่าเรือ ร้านค้า และเส้นทางเที่ยว', y, 52, { weight: 700 }); y += 58;
+    text('Map · Ferry piers · Shops · Routes', y, 34, { color: '#7A6255' }); y += 30;
+  }
+  // QR
+  const q = qrcode(0, 'M'); q.addData(url); q.make();
+  const n = q.getModuleCount(), size = 800, quiet = 4, cell = Math.floor(size / (n + quiet * 2)), qs = cell * (n + quiet * 2);
+  const qx = Math.round((W - qs) / 2), qy = y + 40;
+  g.fillStyle = '#fff'; g.fillRect(qx, qy, qs, qs);
+  g.fillStyle = '#1F1410';
+  for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) g.fillRect(qx + (c + quiet) * cell, qy + (r + quiet) * cell, cell, cell);
+  y = qy + qs + 90;
+  text('สแกนเพื่อเปิดแผนที่และข้อมูล', y, 54, { weight: 700, color: '#BC5735' }); y += 60;
+  text('Scan for the map & info · 扫码查看地图与信息', y, 34, { color: '#5A463B' }); y += 70;
+  text(url.replace(/^https?:\/\//, ''), y, 30, { color: '#7A6255' });
+  text('ฟรี ไม่ต้องโหลดแอป · Free, no app needed · 免费，无需下载应用', H - 70, 28, { color: '#7A6255' });
 }
 
 // ═════════ ระบบ ═════════
@@ -839,4 +966,4 @@ function viewSystem(main) {
   on(main, 'click', '[data-act="reset"]', async () => { if (await confirmDialog(t('admin.reset') + '? ' + t('admin.confirmDelete'))) { store.reset(); rerender(); } });
 }
 
-const VIEWS = { overview: viewOverview, places: viewPlaces, requests: viewRequests, flood: viewFlood, waste: viewWaste, voice: viewVoice, feedback: viewFeedback, routes: viewRoutes, news: viewNews, i18n: viewI18n, stats: viewStats, system: viewSystem };
+const VIEWS = { overview: viewOverview, places: viewPlaces, requests: viewRequests, flood: viewFlood, waste: viewWaste, voice: viewVoice, feedback: viewFeedback, routes: viewRoutes, news: viewNews, i18n: viewI18n, stats: viewStats, qr: viewQr, system: viewSystem };

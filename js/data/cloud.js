@@ -212,6 +212,7 @@ async function initFirebase(cfg) {
     emit();
   };
   await refresh();
+  countVisit();
   for (const coll of COLLS) listen(coll);
   setRemoteHooks(hooksFor());
   let first = true;
@@ -277,4 +278,25 @@ export async function getConfigDoc(name) {
 export async function setConfigDoc(name, data) {
   if (!db) throw new Error('no db');
   await queued(`config/${name}`, () => db.doc(`config/${name}`).set(data));
+}
+
+// ── สถิติผู้เข้าชม (Firebase เท่านั้น) ──
+/** วันที่ตามเวลาประเทศไทย รูปแบบ YYYY-MM-DD */
+export function bkkDay(d = new Date()) {
+  return new Date(d.getTime() + 7 * 3600e3).toISOString().slice(0, 10);
+}
+function countVisit() {
+  if (cloud.backend !== 'firebase' || cloud.isAdmin || navigator.webdriver) return;
+  const day = bkkDay(), KEY = 'kohkret.visit';
+  try { if (localStorage.getItem(KEY) === day) return; } catch { return; }
+  fb.fbCountVisit(day).then(() => { try { localStorage.setItem(KEY, day); } catch { /* ignore */ } })
+    .catch((e) => console.warn('visit count', e?.code || e));
+}
+/** ผู้เข้าชมย้อนหลัง n วัน → [{ day, v }] ครบทุกวัน (วันที่ไม่มีข้อมูล = 0) หรือ null ถ้าไม่มีระบบ */
+export async function visitStats(n = 30) {
+  if (cloud.backend !== 'firebase' || !cloud.isAdmin) return null;
+  const days = [...Array(n)].map((_, i) => bkkDay(new Date(Date.now() - (n - 1 - i) * 86400e3)));
+  const rows = await fb.fbVisitStats(days[0]);
+  const m = new Map(rows.map((r) => [r.day, r.v]));
+  return days.map((day) => ({ day, v: m.get(day) || 0 }));
 }

@@ -10,6 +10,7 @@ import { toast } from '../lib/toast.js';
 import { fmtDistance } from '../i18n/index.js';
 import { pageHead, floodCard, wasteCard, floodLevelChip, placeRow } from '../components/ui.js';
 import { mascotBubble, randomEcoKey } from '../components/mascot.js';
+import { events, notices, eventCard } from '../lib/events.js';
 import { locationPicker } from '../components/map.js';
 import { field, radioCards, roleSelect, photoInput, nowLocalInput, successPanel, validate } from '../components/forms.js';
 
@@ -24,9 +25,18 @@ function renderHub(root, { query }) {
   const floods = visibleFloods({ includeExpired: showExpired });
   const waste = openWaste({ includeResolved: showExpired }).slice(0, 6);
   const tile = (href, ic, title, sub, cls = '') => `<a class="big-tile ${cls}" href="${href}"><span class="big-tile__ic">${icon(ic, 28)}</span><span><strong>${esc(title)}</strong><small>${esc(sub)}</small></span>${icon('chevron-right', 20, 'muted')}</a>`;
-  const news = store.news();
+  const news = notices();
+  const showPast = query.past === '1';
+  const evs = events({ includePast: showPast });
   root.innerHTML = `<div class="page">
     ${pageHead(t('report.title'), t('report.sub'))}
+
+    <section class="anchor" id="events">
+      <div class="section-head"><h2>${icon('calendar', 20)} ${esc(t('ev.title'))}</h2>
+        <a class="link-more" href="#/report${showPast ? '' : '?past=1'}#events">${esc(showPast ? t('ev.hidePast') : t('ev.showPast'))}</a></div>
+      ${evs.length ? `<div class="event-list">${evs.map(eventCard).join('')}</div>`
+        : `<p class="empty-soft">${icon('calendar', 18)} ${esc(t('ev.none'))}</p>`}
+    </section>
 
     <section class="anchor" id="news">
       <div class="section-head"><h2>${icon('megaphone', 20)} ${esc(t('report.news'))}</h2></div>
