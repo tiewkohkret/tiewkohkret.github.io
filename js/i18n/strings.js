@@ -254,7 +254,7 @@ export const STRINGS = {
   'home.planTrip': ['วางแผนเส้นทาง', 'Plan a route', '规划路线'],
   'home.hidden': ['มุมที่ยังไม่ค่อยมีคนไป', 'Lesser-known corners', '鲜为人知的角落'],
   'home.hiddenSub': ['ช่วยกระจายนักท่องเที่ยว และช่วยร้านเล็ก ๆ ในชุมชน', 'Spread the visits and support small local shops', '分散人流，支持社区小店'],
-  'home.featured': ['ที่ควรไป', 'Worth a visit', '值得一去'],
+  'home.featured': ['น่าสนใจ', 'Worth a look', '值得一看'],
   'home.checkins': ['จุดเช็กอินที่ไม่ควรพลาด', 'Photo spots not to miss', '不可错过的打卡点'],
   'home.shops': ['ร้านค้าท้องถิ่น', 'Local shops', '本地店铺'],
   'home.activities': ['หาตามประเภท', 'Browse by type', '按类别浏览'],
