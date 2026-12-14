@@ -2,7 +2,7 @@
 import { t, tl, fmtDistance } from '../i18n/index.js';
 import { store, userPrefs } from '../data/store.js';
 import { getCategory } from '../data/categories.js';
-import { distance } from './geo.js';
+import { distance, islandSide } from './geo.js';
 import { esc } from './dom.js';
 import { icon } from './icons.js';
 import { tracker } from './tracker.js';
@@ -14,6 +14,8 @@ const GAP_MS = 20e3;         // เว้นระยะระหว่างก
 const MAX_ACC = 80;          // ตำแหน่งคลาดเคลื่อนเกินนี้ ไม่เตือน (กันเตือนผิด)
 
 const seen = new Map();
+const sideCache = new Map();
+const placeSide = (p) => { const k = p.id + ':' + p.lat + ',' + p.lng; if (!sideCache.has(k)) sideCache.set(k, islandSide(p)); return sideCache.get(k); };
 let lastAlert = 0;
 let pop = null;
 
@@ -46,7 +48,10 @@ function check(s) {
   if (/^#\/nav\//.test(location.hash)) return; // ระหว่างนำทาง ไม่เด้งเตือนสถานที่ใกล้ ๆ
   const here = location.hash.match(/^#\/place\/([^?#/]+)/)?.[1];
   let best = null;
+  // อยู่คนละฝั่งแม่น้ำ → ไม่เตือน (เช่น ยืนฝั่งปากเกร็ด จะไม่เด้งร้านบนเกาะ แม้ระยะตรงจะใกล้)
+  const side = islandSide(s.loc);
   for (const p of store.places()) {
+    if (side !== 'edge') { const ps = placeSide(p); if (ps !== 'edge' && ps !== side) continue; }
     const r = RADIUS[p.category];
     if (!r || p.id === here || !Number.isFinite(p.lat)) continue;
     if (now - (seen.get(p.id) || 0) < REPEAT_MS) continue;
