@@ -4,7 +4,7 @@ import { store, userPrefs } from '../data/store.js';
 import { getCategory } from '../data/categories.js';
 import { esc, on } from '../lib/dom.js';
 import { icon } from '../lib/icons.js';
-import { nearest, directionsUrl, geoUri } from '../lib/geo.js';
+import { nearest, geoUri } from '../lib/geo.js';
 import { floodsNear } from '../lib/reports.js';
 import { toast } from '../lib/toast.js';
 import { createMap, placeIcon, mapAvailable, L } from '../components/map.js';
@@ -76,7 +76,7 @@ export function render(root, { params }) {
         </header>
 
         <div class="action-bar">
-          <a class="btn btn--primary" href="${geoUri(p)}" target="_blank" rel="noopener">${icon('navigation', 18)}${esc(t('place.navigate'))}</a>
+          <a class="btn btn--primary" href="#/nav/${esc(p.id)}">${icon('navigation', 18)}${esc(t('place.navigate'))}</a>
           <button type="button" class="btn btn--outline" data-act="save" aria-pressed="${saved}">${icon(saved ? 'bookmark-check' : 'bookmark', 18)}<span>${esc(t(saved ? 'place.saved' : 'place.save'))}</span></button>
           <button type="button" class="btn btn--outline" data-act="share">${icon('share-2', 18)}${esc(t('place.share'))}</button>
           <a class="btn btn--outline" href="#/edit/${esc(p.id)}">${icon('pencil', 18)}${esc(t('place.reportEdit'))}</a>
@@ -104,7 +104,7 @@ export function render(root, { params }) {
           ${p.coordStatus !== 'verified' ? `<p class="small muted">${esc(t(p.coordStatus === 'osm' ? 'place.coordNoteOsm' : p.coordStatus === 'osm-approx' ? 'place.coordNoteOsmApprox' : 'place.coordNote'))}</p>` : ''}
           <div class="action-row">
             <a class="btn btn--sm btn--outline" href="#/map?place=${esc(p.id)}">${icon('map', 16)}${esc(t('c.viewOnMap'))}</a>
-            <a class="btn btn--sm btn--outline" href="${directionsUrl(p)}" target="_blank" rel="noopener">${icon('external-link', 16)}OpenStreetMap</a>
+            <a class="btn btn--sm btn--outline" href="${geoUri(p)}" target="_blank" rel="noopener">${icon('external-link', 16)}Google Maps</a>
           </div>
         </section>
         ${section(t('place.nearby'), 'compass', `<div class="place-list">${near.map(({ item, d }) => placeRow(item, fmtDistance(d))).join('')}</div>`)}

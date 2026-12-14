@@ -19,6 +19,7 @@ import * as about from './pages/about.js';
 import * as guide from './pages/guide.js';
 import * as admin from './pages/admin.js';
 import * as feedback from './pages/feedback.js';
+import * as navPage from './pages/nav.js';
 
 // เส้นทาง → โมดูลหน้า (แต่ละโมดูล export render(root, ctx) และอาจคืนฟังก์ชัน cleanup)
 const ROUTES = {
@@ -36,6 +37,7 @@ const ROUTES = {
   guide: guide.render,
   feedback: feedback.render,
   admin: admin.render,
+  nav: navPage.render,
 };
 
 const main = document.getElementById('main');
@@ -88,7 +90,7 @@ window.addEventListener('store:quota', () => toast(t('c.quota'), 'error', 6000))
 render();
 
 // ── ฐานข้อมูลกลาง: เมื่อมีข้อมูลใหม่จากเซิร์ฟเวอร์ วาดหน้าใหม่ (ยกเว้นตอนผู้ใช้กำลังกรอกแบบฟอร์ม) ──
-const FORM_ROUTES = new Set(['edit', 'add']);
+const FORM_ROUTES = new Set(['edit', 'add', 'nav']); // nav: ไม่วาดใหม่ระหว่างนำทาง
 let remoteTimer = null;
 store.subscribeRemote(() => {
   clearTimeout(remoteTimer);

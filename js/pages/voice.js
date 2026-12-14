@@ -7,7 +7,6 @@ import { esc, on } from '../lib/dom.js';
 import { icon } from '../lib/icons.js';
 import { toast } from '../lib/toast.js';
 import { demoBadge, voiceStatusBadge } from '../components/ui.js';
-import { mascotSvg } from '../components/mascot.js';
 import { locationPicker } from '../components/map.js';
 import { field, roleSelect, photoInput, successPanel, validate } from '../components/forms.js';
 
@@ -35,7 +34,6 @@ function voiceCard(v, agreed) {
 export function render(root) {
   root.innerHTML = `<div class="page">
     <header class="voice-hero">
-      ${mascotSvg(96, 'wow')}
       <div><h1>${esc(t('voice.title'))}</h1><p class="lead">${esc(t('voice.lead'))}</p><p>${esc(t('mascot.voice'))}</p>
         <a class="btn btn--primary" href="#/voice#voice-form">${icon('message-circle', 18)}${esc(t('voice.formTitle'))}</a></div>
     </header>

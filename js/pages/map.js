@@ -176,8 +176,8 @@ export function render(root, { query }) {
         ${p.price ? `<p class="kv">${icon('wallet', 16)}<span>${esc(tl(p.price))}</span></p>` : ''}
         ${lastUserLoc ? `<p class="kv">${icon('navigation', 16)}<span class="dist-you" data-id="${esc(p.id)}">${esc(t('map.distanceFromYou', { d: fmtDistance(distance(lastUserLoc, p)) }))}</span></p>` : ''}
         <div class="action-row">
-          <a class="btn btn--primary" href="#/place/${esc(p.id)}">${icon('file-text', 18)}${esc(t('c.details'))}</a>
-          <a class="btn btn--outline" href="${geoUri(p)}" target="_blank" rel="noopener">${icon('navigation', 18)}${esc(t('place.navigate'))}</a>
+          <a class="btn btn--primary" href="#/nav/${esc(p.id)}">${icon('navigation', 18)}${esc(t('place.navigate'))}</a>
+          <a class="btn btn--outline" href="#/place/${esc(p.id)}">${icon('file-text', 18)}${esc(t('c.details'))}</a>
           <button type="button" class="btn btn--outline btn--icon" data-act="save" aria-pressed="${saved}" title="${esc(t(saved ? 'place.saved' : 'place.save'))}">${icon(saved ? 'bookmark-check' : 'bookmark', 18)}<span class="sr-only">${esc(t('place.save'))}</span></button>
           <button type="button" class="btn btn--outline btn--icon" data-act="share" title="${esc(t('place.share'))}">${icon('share-2', 18)}<span class="sr-only">${esc(t('place.share'))}</span></button>
         </div>

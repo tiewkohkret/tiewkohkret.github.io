@@ -1,32 +1,32 @@
 /* ค่าการออกแบบหลัก (Design tokens) — แก้สี/ฟอนต์/ระยะทั้งเว็บได้ที่ไฟล์นี้ */
 :root {
-  /* สีหลัก: ส้มอิฐ / ดินเผา */
-  --clay: #BC5735;
-  --clay-dark: #9A4527;
-  --clay-50: #FFF3EC;
-  --clay-100: #FFDFCF;
+  /* ธีมขาวมินิมอล: พื้นขาว ตัวอักษรเทาเข้ม ใช้สีดินเผาเฉพาะปุ่มหลัก/จุดที่เลือก */
+  --clay: #B4532F;
+  --clay-dark: #8E3F22;
+  --clay-50: #FBF4F1;
+  --clay-100: #F2DDD3;
   /* พื้นหลังครีม */
-  --cream: #FFFAF6;
-  --cream-2: #FBF1E9;
+  --cream: #FFFFFF;
+  --cream-2: #F5F5F5;
   --surface: #FFFFFF;
   /* สีรอง: เขียวธรรมชาติ */
   --green: #3E7A55;
-  --green-50: #E6F5EC;
+  --green-50: #EEF6F1;
   /* สีแม่น้ำ */
   --river: #2C6E99;
-  --river-50: #E3F1FA;
-  /* สีพาสเทล (ไทล์และพื้นหลังน่ารัก ๆ) */
-  --peach: #FFE9DE;
-  --butter: #FFF3CC;
-  --pink: #FFE4EA;
-  --mint: #DFF4E8;
-  --sky: #DEEFFA;
-  --lilac: #EEE6FB;
+  --river-50: #EEF4F8;
+  /* พื้นรองสีเทาอ่อน (เดิมเป็นพาสเทล) */
+  --peach: #F5F5F5;
+  --butter: #F5F5F5;
+  --pink: #F5F5F5;
+  --mint: #F5F5F5;
+  --sky: #F5F5F5;
+  --lilac: #F5F5F5;
   /* ตัวอักษร */
-  --ink: #3B3030;
-  --ink-2: #5A4A44;
-  --muted: #7A6A62;
-  --line: #F1E5DC;
+  --ink: #1C1C1E;
+  --ink-2: #3F3F46;
+  --muted: #6E6E73;
+  --line: #E8E8EB;
   --focus: #1D6FA3;
   /* สถานะ */
   --ok: #2F7D4F;
@@ -42,10 +42,10 @@
   --font: 'Prompt', 'Noto Sans SC', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
   --font-zh: 'Noto Sans SC', 'Prompt', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
   --fs-base: 1rem;           /* 16px — อ่านง่ายสำหรับผู้สูงอายุ */
-  --radius: 20px;
-  --radius-sm: 14px;
-  --shadow: 0 1px 3px rgba(150, 90, 60, .06), 0 6px 18px rgba(150, 90, 60, .07);
-  --shadow-lg: 0 10px 30px rgba(150, 90, 60, .16);
+  --radius: 16px;
+  --radius-sm: 12px;
+  --shadow: 0 1px 2px rgba(0, 0, 0, .05);
+  --shadow-lg: 0 8px 24px rgba(0, 0, 0, .10);
   --topbar-h: 56px;
   --bottomnav-h: 64px;
   --safe-b: env(safe-area-inset-bottom, 0px);

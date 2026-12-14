@@ -9,7 +9,7 @@ import { visibleFloods, openWaste } from '../lib/reports.js';
 import { toast } from '../lib/toast.js';
 import { fmtDistance } from '../i18n/index.js';
 import { pageHead, floodCard, wasteCard, floodLevelChip, placeRow } from '../components/ui.js';
-import { mascotBubble, randomEcoKey } from '../components/mascot.js';
+import { mascotBubble } from '../components/mascot.js';
 import { events, notices, eventCard } from '../lib/events.js';
 import { locationPicker } from '../components/map.js';
 import { field, radioCards, roleSelect, photoInput, nowLocalInput, successPanel, validate } from '../components/forms.js';
@@ -68,7 +68,6 @@ function renderHub(root, { query }) {
         ${tile('#/my', 'clipboard-list', t('report.track'), t('my.submissions'))}
       </div>
     </section>
-    ${mascotBubble(randomEcoKey(), { size: 64 })}
   </div>`;
 }
 
@@ -168,7 +167,6 @@ function renderFlood(root, { query }) {
 function renderWaste(root, { query }) {
   root.innerHTML = `<div class="page narrow">
     ${pageHead(t('waste.title'), t('waste.lead'), '#/report')}
-    ${mascotBubble('mascot.m2', { size: 60 })}
     <form id="waste-form" class="form" novalidate>
       ${field(t('c.location'), '<div id="picker"></div>', { required: true })}
       <fieldset><legend>${esc(t('waste.type'))} <span class="req">*</span></legend>

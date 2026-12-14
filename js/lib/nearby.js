@@ -43,6 +43,7 @@ function check(s) {
   if ((s.loc.acc || 999) > MAX_ACC) return;
   const now = Date.now();
   if (now - lastAlert < GAP_MS) return;
+  if (/^#\/nav\//.test(location.hash)) return; // ระหว่างนำทาง ไม่เด้งเตือนสถานที่ใกล้ ๆ
   const here = location.hash.match(/^#\/place\/([^?#/]+)/)?.[1];
   let best = null;
   for (const p of store.places()) {

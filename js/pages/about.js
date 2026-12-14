@@ -2,7 +2,6 @@ import { t } from '../i18n/index.js';
 import { esc } from '../lib/dom.js';
 import { icon } from '../lib/icons.js';
 import { pageHead } from '../components/ui.js';
-import { mascotBubble } from '../components/mascot.js';
 import { CONFIG } from '../config.js';
 
 const list = (keys, ic) => `<ul class="check-list">${keys.map((k) => `<li>${icon(ic, 18)}${esc(t(k))}</li>`).join('')}</ul>`;
@@ -10,7 +9,6 @@ const list = (keys, ic) => `<ul class="check-list">${keys.map((k) => `<li>${icon
 export function render(root) {
   root.innerHTML = `<div class="page narrow about">
     ${pageHead(t('about.title'))}
-    ${mascotBubble('mascot.hello', { size: 80 })}
     <p class="lead">${esc(t('about.p1'))}</p>
     <section><h2>${esc(t('about.problems'))}</h2>${list(['about.pr1', 'about.pr2', 'about.pr3', 'about.pr4'], 'message-circle')}</section>
     <section><h2>${esc(t('about.goals'))}</h2>${list(['about.g1', 'about.g2', 'about.g3', 'about.g4'], 'circle-check')}</section>

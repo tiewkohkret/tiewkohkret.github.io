@@ -49,12 +49,12 @@ const pickIcon = () => L.divIcon({ className: 'mk-wrap', iconSize: [34, 40], ico
   html: markerHtml({ color: '#B5532A', ic: 'map-pin', shape: 'pin', extraClass: 'is-sel' }) });
 
 const BASE_STYLE = {
-  water: { stroke: false, fillColor: '#A9CFE6', fillOpacity: 1 },
-  island: { color: '#C9B79A', weight: 1.5, fillColor: '#F7F1E3', fillOpacity: 1 },
-  green: { stroke: false, fillColor: '#D5E6C0', fillOpacity: 1 },
-  bldg: { color: '#D9C8AF', weight: 0.5, fillColor: '#E8DBC7', fillOpacity: 1 },
-  canal: { color: '#A9CFE6', weight: 3, lineCap: 'round' },
-  path: { color: '#B79A7A', weight: 1.6, dashArray: '3 4' },
+  water: { stroke: false, fillColor: '#BFDDF0', fillOpacity: 1 },
+  island: { color: '#D4D4D0', weight: 1.5, fillColor: '#F6F6F3', fillOpacity: 1 },
+  green: { stroke: false, fillColor: '#DCEBD3', fillOpacity: 1 },
+  bldg: { color: '#DADAD6', weight: 0.5, fillColor: '#E9E9E5', fillOpacity: 1 },
+  canal: { color: '#BFDDF0', weight: 3, lineCap: 'round' },
+  path: { color: '#B5B5B0', weight: 1.6, dashArray: '3 4' },
   minor: { color: '#FFFFFF', weight: 3.5, lineCap: 'round', lineJoin: 'round' },
   major: { color: '#FFFFFF', weight: 6, lineCap: 'round', lineJoin: 'round' },
 };
@@ -78,7 +78,7 @@ function addBasemap(map) {
   const layers = [];
   for (const k of ['water', 'island', 'green', 'bldg']) for (const poly of d[k]) layers.push(L.polygon(poly, opts(k)));
   for (const k of ['canal', 'path', 'minor', 'major']) for (const ln of d[k]) layers.push(L.polyline(ln, opts(k)));
-  const casing = d.major.map((ln) => L.polyline(ln, { color: '#D8C7AE', weight: 8, renderer, pane: 'basePane', interactive: false }));
+  const casing = d.major.map((ln) => L.polyline(ln, { color: '#DCDCD8', weight: 8, renderer, pane: 'basePane', interactive: false }));
   const group = L.layerGroup([...layers.slice(0, -d.major.length), ...casing, ...layers.slice(-d.major.length)]);
   group.addTo(map);
   map.attributionControl.addAttribution('© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors');

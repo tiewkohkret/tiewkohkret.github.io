@@ -31,20 +31,21 @@ export function routeCard(r) {
     </span>${icon('chevron-right', 20, 'muted')}</a>`;
 }
 
-const collection = (id, titleKey, items) => `<section id="${id}" class="anchor">
-  ${sectionHead(t(titleKey))}
-  ${items.length ? `<div class="h-scroll" role="list">${items.map((p) => `<div role="listitem">${placeCard(p)}</div>`).join('')}</div>` : `<p class="muted">${esc(t('c.empty'))}</p>`}
-</section>`;
 
 export function render(root) {
-  const places = store.places();
   const routes = store.routes();
   const s = plannerState;
   root.innerHTML = `<div class="page">
     ${pageHead(t('explore.title'), t('explore.sub'))}
 
+    <section id="routes" class="anchor">
+      ${sectionHead(t('explore.routes'))}
+      <div class="route-list">${routes.map(routeCard).join('')}</div>
+    </section>
+
+
     <section id="planner" class="planner anchor">
-      <div class="planner__head"><h2>${icon('sparkles', 22)}${esc(t('explore.planner'))}</h2><p class="muted">${esc(t('explore.plannerSub'))}</p></div>
+      <div class="planner__head"><h2>${esc(t('explore.planner'))}</h2><p class="muted">${esc(t('explore.plannerSub'))}</p></div>
       <form class="planner__form" id="plan-form">
         <fieldset><legend>${esc(t('explore.duration'))}</legend><div class="seg">
           ${[60, 180, 420].map((m) => `<label><input type="radio" name="minutes" value="${m}" ${s.minutes === m ? 'checked' : ''}><span>${esc(t('explore.d' + m))}</span></label>`).join('')}
@@ -62,14 +63,6 @@ export function render(root) {
       <div id="plan-result" aria-live="polite"></div>
     </section>
 
-    <section id="routes" class="anchor">
-      ${sectionHead(t('explore.routes'))}
-      <div class="route-list">${routes.map(routeCard).join('')}</div>
-    </section>
-
-    ${collection('checkin', 'explore.c.checkin', places.filter((p) => ['checkin', 'viewpoint'].includes(p.category)))}
-    ${collection('hidden', 'explore.c.hidden', places.filter((p) => p.hiddenGem))}
-    ${collection('community', 'explore.c.community', places.filter((p) => ['shop', 'workshop', 'pottery', 'attraction'].includes(p.category)))}
   </div>`;
 
   const form = root.querySelector('#plan-form');

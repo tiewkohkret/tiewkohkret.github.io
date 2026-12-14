@@ -21,7 +21,7 @@ export function mascotSvg(size = 72, mood = 'smile') {
 }
 
 export function mascotBubble(key, { size = 64, mood } = {}) {
-  return `<div class="mascot-bubble">${mascotSvg(size, mood)}<p class="bubble">${esc(t(key))}</p></div>`;
+  return `<p class="note-plain">${esc(t(key))}</p>`; // แบบเรียบ: ข้อความอย่างเดียว ไม่มีตัวการ์ตูน
 }
 
 export const ECO_KEYS = ['mascot.m1', 'mascot.m2', 'mascot.m3', 'mascot.m4'];
