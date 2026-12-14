@@ -903,3 +903,27 @@ body[data-route="nav"] .bottom-nav, body[data-route="nav"] .toasts { bottom: 0; 
 .near-pop--ferry .near-pop__txt { display: flex; flex-direction: column; gap: .15rem; }
 .near-pop--ferry .near-pop__txt span { display: flex; align-items: center; gap: .3rem; }
 .near-pop__btns { display: flex; gap: .4rem; margin-top: .45rem; flex-wrap: wrap; }
+
+/* ── ภารกิจเดินตามเส้นทาง ── */
+.quest-box { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin: .25rem 0 1rem; }
+.quest-box .btn--lg { flex: 1 1 220px; }
+.quest-box p { flex-basis: 100%; margin: 0; }
+.stop.is-done .stop__n { background: var(--ok); color: #fff; }
+.stop.is-done strong { color: var(--muted); }
+.stop.is-cur .stop__n { box-shadow: 0 0 0 3px var(--clay-100); }
+.quest-bar { background: var(--clay-50); border-radius: 12px; padding: .5rem .7rem; display: grid; gap: .35rem; }
+.quest-bar__t { display: flex; align-items: center; gap: .35rem; font-size: .85rem; font-weight: 600; color: var(--clay-dark); }
+.quest-bar__t span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.qdots { display: flex; gap: 4px; }
+.qdot { flex: 1; height: 6px; border-radius: 3px; background: var(--clay-100); }
+.qdot.is-cur { background: var(--clay); }
+.qdot.is-done { background: var(--ok); }
+.quest-bar__acts { display: flex; justify-content: space-between; }
+.linkish { border: 0; background: none; font: inherit; font-size: .85rem; color: var(--clay-dark); display: inline-flex; align-items: center; gap: .25rem; padding: .2rem 0; cursor: pointer; min-height: 32px; }
+.nav-card__more { display: inline-flex; align-items: center; gap: .2rem; justify-self: center; font-size: .9rem; }
+.quest-win { text-align: center; }
+.quest-win__ic { display: inline-grid; place-items: center; width: 68px; height: 68px; border-radius: 50%; background: var(--ok); color: #fff; margin-bottom: .4rem; animation: win-pop .5s cubic-bezier(.2, 1.6, .4, 1); }
+.quest-win h2 { margin: 0; font-size: 1.5rem; color: var(--ok); }
+.quest-win p { margin: .2rem 0 0; }
+@keyframes win-pop { from { transform: scale(.3); opacity: 0; } }
+.mk-num.is-done { background: var(--ok); border-color: #fff; }

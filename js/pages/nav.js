@@ -11,6 +11,7 @@ import { distance, geoUri } from '../lib/geo.js';
 import { createMap, placeIcon, liveUserIcon, mapAvailable, L } from '../components/map.js';
 import { tracker, startTracking, stopTracking, enableCompass } from '../lib/tracker.js';
 import { loadPaths, findRoute, progressOn } from '../lib/router.js';
+import { getQuest, questStops, completeStop } from '../lib/quest.js';
 
 const START_PIER = 'p-pier-sanam'; // ท่าเรือหลักฝั่งปากเกร็ด (ใช้แสดงเส้นทางตัวอย่างเมื่อยังไม่รู้ตำแหน่ง)
 const FAR_M = 1500; // ห่างทางเดินบนเกาะเกินนี้ = ยังไม่ถึงเกาะ
@@ -57,7 +58,13 @@ export function render(root, { params, query }) {
     route: null, fromPier: true, k: 0, offCount: 0, lastReroute: 0,
     follow: true, said: new Set(), weStarted: false, farM: 0,
   };
-  const back = `#/place/${encodeURIComponent(dest.id)}`;
+  // โหมดภารกิจ: มาจาก "เริ่มเดินทาง" ในหน้าเส้นทาง และปลายทางคือจุดปัจจุบันของภารกิจ
+  let quest = query.quest ? getQuest() : null;
+  let qStops = questStops(quest);
+  if (quest && qStops[quest.i]?.id !== dest.id) quest = null;
+  const qRoute = quest ? store.route(quest.routeId) : null;
+  const back = quest ? `#/route/${encodeURIComponent(quest.routeId)}` : `#/place/${encodeURIComponent(dest.id)}`;
+  const prevStop = quest && quest.i > 0 ? qStops[quest.i - 1] : null;
 
   root.innerHTML = `
   <section class="navview" aria-label="${esc(t('go.title'))}">
@@ -83,6 +90,13 @@ export function render(root, { params, query }) {
   if (mapAvailable()) {
     map = createMap(root.querySelector('#nav-map'), { zoom: 17, center: [dest.lat, dest.lng] });
     L.marker([dest.lat, dest.lng], { icon: placeIcon(dest, true), keyboard: false, interactive: false, zIndexOffset: 1000 }).addTo(map);
+    // จุดอื่น ๆ ของภารกิจ: หมุดตัวเลข (จุดที่ผ่านแล้วเป็นเครื่องหมายถูก)
+    if (quest) qStops.forEach((p, i) => {
+      if (p.id === dest.id) return;
+      const ok = quest.done.includes(p.id);
+      L.marker([p.lat, p.lng], { interactive: false, keyboard: false, zIndexOffset: 500,
+        icon: L.divIcon({ className: 'mk-wrap', iconSize: [26, 26], iconAnchor: [13, 13], html: `<div class="mk-num ${ok ? 'is-done' : ''}">${ok ? '✓' : i + 1}</div>` }) }).addTo(map);
+    });
     map.on('dragstart', () => { if (S.phase === 'go' || S.phase === 'far') { S.follow = false; recenterBtn.hidden = false; } });
   }
 
@@ -158,6 +172,14 @@ export function render(root, { params, query }) {
     </div>`;
   const summary = () => S.route ? `<span class="nav-sum"><b>${esc(fmtMin(S.route.sec))}</b> · ${esc(fmtDistance(S.route.meters))}${S.route.ferries ? ' · ' + esc(t('go.withFerry')) : ''}</span>` : '';
 
+  function questBar() {
+    if (!quest) return '';
+    const dots = qStops.map((p, i) => `<span class="qdot ${quest.done.includes(p.id) ? 'is-done' : ''} ${i === quest.i ? 'is-cur' : ''}"></span>`).join('');
+    return `<div class="quest-bar"><div class="quest-bar__t">${icon('flag', 14)}<span>${esc(t('quest.label', { r: tl(qRoute.name), n: quest.i + 1, t: qStops.length }))}</span></div>
+      <div class="qdots" aria-hidden="true">${dots}</div>
+      ${S.phase === 'arrived' || S.phase === 'finished' ? '' : `<div class="quest-bar__acts"><button type="button" class="linkish" data-act="q-here">${icon('circle-check', 14)}${esc(t('quest.here'))}</button><button type="button" class="linkish" data-act="q-skip">${esc(t('quest.skip'))} ${icon('chevron-right', 14)}</button></div>`}</div>`;
+  }
+
   function drawCard() {
     const name = esc(tl(dest.name));
     const voiceBtn = 'speechSynthesis' in window
@@ -165,13 +187,27 @@ export function render(root, { params, query }) {
     if (S.phase === 'go') {
       const left = Math.max(0, S.route.meters - (S.done || 0));
       const leftSec = S.route.sec * (S.route.meters ? left / S.route.meters : 0);
-      card.innerHTML = `<div class="nav-card__row">
+      card.innerHTML = `${questBar()}<div class="nav-card__row">
           <div class="nav-card__main"><b class="nav-eta">${esc(fmtMin(leftSec))}</b><small>${esc(fmtDistance(left))} · ${esc(t('go.arriveAt', { t: clock(leftSec) }))}</small></div>
           ${voiceBtn}
           <button type="button" class="btn btn--outline" data-act="overview">${icon('route', 18)}<span class="sr-only">${esc(t('go.overview'))}</span></button>
           <button type="button" class="btn btn--danger" data-act="stop">${esc(t('go.stop'))}</button>
         </div>
         <p class="nav-card__to">${icon('map-pin', 14)}${name}</p>`;
+      return;
+    }
+    if (S.phase === 'finished') {
+      card.innerHTML = `<div class="quest-win"><div class="quest-win__ic">${icon('flag', 34)}</div>
+          <h2>${esc(t('quest.finished'))}</h2><p>${esc(tl(qRoute.name))}</p>
+          <p class="muted">${esc(t('quest.finishedSub', { v: S.win.done.length, t: S.win.total, m: fmtDuration(Math.max(1, Math.round((Date.now() - S.win.startedAt) / 60000))) }))}</p></div>
+        <div class="nav-card__btns"><a class="btn btn--primary" href="${back}">${esc(t('quest.backRoute'))}</a><a class="btn btn--outline" href="#/explore#routes">${esc(t('quest.otherRoutes'))}</a></div>`;
+      return;
+    }
+    if (S.phase === 'arrived' && quest) {
+      const next = qStops[quest.i + 1];
+      card.innerHTML = `${questBar()}<div class="nav-done">${icon('circle-check', 28)}<div><b>${esc(t('quest.reached', { n: quest.i + 1 }))}</b><small>${name}</small></div></div>
+        <div class="nav-card__btns"><button type="button" class="btn btn--primary" data-act="q-next">${icon('navigation', 18)}${esc(next ? t('quest.next', { p: tl(next.name) }) : t('quest.finished'))}</button></div>
+        <a class="nav-card__more" href="#/place/${esc(dest.id)}">${esc(t('go.seePlace'))} ${icon('chevron-right', 14)}</a>`;
       return;
     }
     if (S.phase === 'arrived') {
@@ -184,9 +220,9 @@ export function render(root, { params, query }) {
       note = `<div class="nav-note">${esc(t('go.far', { d: fmtDistance(S.farM) }))}
         <a href="${geoUri(store.place(START_PIER) || dest)}" target="_blank" rel="noopener">${esc(t('go.farLink'))} ${icon('external-link', 14)}</a></div>`;
     } else if (S.phase === 'error') note = `<div class="nav-note nav-note--warn">${esc(S.err)}</div>`;
-    else if (S.route && S.fromPier) note = `<p class="nav-hint">${esc(t('go.previewFrom', { p: tl(store.place(START_PIER)?.name) || '' }))}</p>`;
+    else if (S.route && S.fromPier) note = `<p class="nav-hint">${esc(t('go.previewFrom', { p: tl((prevStop || store.place(START_PIER))?.name) || '' }))}</p>`;
     const busy = S.phase === 'locating';
-    card.innerHTML = `<div class="nav-card__head"><a class="btn btn--icon btn--ghost" href="${back}" aria-label="${esc(t('c.back'))}">${icon('chevron-left', 22)}</a>
+    card.innerHTML = `${questBar()}<div class="nav-card__head"><a class="btn btn--icon btn--ghost" href="${back}" aria-label="${esc(t('c.back'))}">${icon('chevron-left', 22)}</a>
         <div><small class="muted">${esc(t('go.to'))}</small><h1 class="nav-card__title">${name}</h1></div></div>
       <div class="nav-card__row">${modeSeg()}${summary()}</div>
       ${note}
@@ -229,9 +265,10 @@ export function render(root, { params, query }) {
   }
 
   function preview() {
-    const pier = store.place(START_PIER);
+    const from = prevStop || store.place(START_PIER);
     S.phase = 'preview';
-    if (pier && pier.id !== dest.id && compute(pier, true)) { drawRoute(); fitRoute(); }
+    if (from && from.id !== dest.id && compute(from, true)) { drawRoute(); fitRoute(); }
+    else if (map) map.setView([dest.lat, dest.lng], 17);
     drawCard(); drawTop();
   }
 
@@ -268,9 +305,7 @@ export function render(root, { params, query }) {
     } else S.offCount = 0;
     // ถึงแล้ว
     if (distance(loc, dest) < ARRIVE_M || S.route.meters - S.done < 15) {
-      S.phase = 'arrived'; say(t('go.arrived'));
-      lock?.release?.(); top.hidden = true;
-      drawCard(); return;
+      arrive(); return;
     }
     S.next = S.route.steps.find((s) => s.k > S.k && s.type !== 'start') || S.route.steps[S.route.steps.length - 1];
     const dist = S.next.at - S.done;
@@ -284,6 +319,30 @@ export function render(root, { params, query }) {
     const fromPt = { lat: S.route.line[S.k].lat, lng: S.route.line[S.k].lng };
     drawRoute(S.k, pr.off < 60 ? projectPt(S.route, S.k, S.done) : fromPt);
     drawTop(); drawCard();
+  }
+
+  function arrive() {
+    S.phase = 'arrived'; top.hidden = true;
+    if (quest) {
+      say(t('quest.voiceStop', { n: quest.i + 1 }));
+      if (!quest.done.includes(dest.id)) quest.done.push(dest.id);
+      try { navigator.vibrate?.([80, 60, 80]); } catch { /* */ }
+    } else { say(t('go.arrived')); lock?.release?.(); }
+    drawCard();
+  }
+
+  // ไปจุดถัดไปของภารกิจ (หรือจบภารกิจ)
+  function questNext({ skipped = false } = {}) {
+    const startedAt = quest.startedAt;
+    if (skipped) quest.done = quest.done.filter((x) => x !== dest.id);
+    const r = completeStop(quest, { skipped });
+    if (r.finished) {
+      S.win = { done: r.done, total: r.total, startedAt }; S.phase = 'finished'; top.hidden = true;
+      lock?.release?.(); say(t('quest.voiceDone'));
+      try { navigator.vibrate?.([100, 60, 100, 60, 200]); } catch { /* */ }
+      drawCard(); return;
+    }
+    location.hash = `#/nav/${encodeURIComponent(qStops[r.i].id)}?quest=1`;
   }
 
   function projectPt(route, k, done) {
@@ -332,7 +391,7 @@ export function render(root, { params, query }) {
     if (b.dataset.mode) {
       S.mode = b.dataset.mode; lsSet(MODE_KEY, S.mode);
       if (S.route) {
-        const from = S.fromPier ? store.place(START_PIER) : (tracker.loc || S.route.line[0]);
+        const from = S.fromPier ? (prevStop || store.place(START_PIER)) : (tracker.loc || S.route.line[0]);
         compute(from, S.fromPier); drawRoute();
       }
       drawCard(); return;
@@ -342,6 +401,9 @@ export function render(root, { params, query }) {
     else if (act === 'voice') { S.voice = !S.voice; lsSet(VOICE_KEY, S.voice ? '1' : '0'); if (!S.voice) speechSynthesis.cancel(); drawCard(); }
     else if (act === 'recenter') { S.follow = true; recenterBtn.hidden = true; if (tracker.loc && map) map.setView([tracker.loc.lat, tracker.loc.lng], Math.max(map.getZoom(), 17)); }
     else if (act === 'overview') { S.follow = false; recenterBtn.hidden = false; fitRoute(); }
+    else if (act === 'q-next') questNext();
+    else if (act === 'q-skip') questNext({ skipped: true });
+    else if (act === 'q-here') arrive();
     else if (act === 'stop') {
       S.phase = 'preview'; lock?.release?.(); try { speechSynthesis.cancel(); } catch { /* */ }
       if (S.weStarted) stopTracking();

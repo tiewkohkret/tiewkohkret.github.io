@@ -5,6 +5,7 @@ import { esc, on } from '../lib/dom.js';
 import { icon } from '../lib/icons.js';
 import { planRoute, routeStats } from '../lib/planner.js';
 import { floodsNear } from '../lib/reports.js';
+import { getQuest, startQuest, questDone } from '../lib/quest.js';
 import { placeCard, pageHead, sectionHead, catBadge, placeFlags } from '../components/ui.js';
 import { createMap, routeLayer, placeIcon, mapAvailable, L } from '../components/map.js';
 
@@ -108,24 +109,37 @@ export function renderRoute(root, { params }) {
   if (!r) { root.innerHTML = `<section class="page narrow center"><h1>${esc(t('c.notFound'))}</h1><a class="btn btn--primary" href="#/explore">${esc(t('nav.explore'))}</a></section>`; return; }
   const stops = r.stops.map((id) => store.place(id)).filter(Boolean);
   const st = routeStats(stops, r.mode);
+  const q = getQuest(r.id), done = questDone(r.id);
   root.innerHTML = `<div class="page">
     ${pageHead(tl(r.name), tl(r.summary), '#/explore#routes')}
     <div class="route-page">
       <div>
+        <div class="quest-box">
+          ${q ? `<a class="btn btn--primary btn--lg" href="#/nav/${esc(stops[q.i]?.id || '')}?quest=1" data-act="q-resume">${icon('navigation', 20)}${esc(t('quest.resume', { n: q.i + 1 }))}</a>
+              <button type="button" class="btn btn--outline" data-act="q-start">${icon('refresh-cw', 18)}${esc(t('quest.restart'))}</button>`
+            : `<button type="button" class="btn btn--primary btn--lg" data-act="q-start">${icon('flag', 20)}${esc(t('quest.start'))}</button>`}
+          ${done ? `<span class="badge badge--v-verified">${icon('circle-check', 12)}${esc(t('quest.completed'))}</span>` : ''}
+          <p class="small muted">${esc(t('quest.how'))}</p>
+        </div>
         <p class="plan-total">${icon('clock', 18)} ${esc(t('explore.total', { t: fmtDuration(st.minutes), d: fmtDistance(st.meters) }))}
           · ${icon(r.mode === 'bike' ? 'bike' : 'footprints', 18)} ${esc(t(r.mode === 'bike' ? 'explore.bikeMode' : 'explore.walk'))}</p>
         <ol class="stops">${stops.map((p, i) => {
           const fl = floodsNear(p);
-          return `<li class="stop"><span class="stop__n">${i + 1}</span><a href="#/place/${esc(p.id)}">
+          const ok = q && q.done.includes(p.id);
+          return `<li class="stop ${ok ? 'is-done' : ''} ${q && q.i === i ? 'is-cur' : ''}"><span class="stop__n">${ok ? icon('check', 16) : i + 1}</span><a href="#/place/${esc(p.id)}">
             <strong>${esc(tl(p.name))}</strong><small>${esc(tl(p.summary))}</small>
             <span class="badges">${catBadge(p.category)}${placeFlags(p)}${fl.length ? `<span class="badge badge--stale">${icon('waves', 12)}${esc(t('access.floodNearby'))}</span>` : ''}</span></a></li>`;
         }).join('')}</ol>
         <p class="small muted">${esc(t('explore.disclaimer'))}</p>
-        <a class="btn btn--primary" href="#/map?route=${esc(r.id)}">${icon('map', 18)}${esc(t('explore.showOnMap'))}</a>
+        <a class="btn btn--outline" href="#/map?route=${esc(r.id)}">${icon('map', 18)}${esc(t('explore.showOnMap'))}</a>
       </div>
       <div class="mini-map mini-map--tall" id="route-map"></div>
     </div>
   </div>`;
+  root.querySelector('[data-act="q-start"]')?.addEventListener('click', () => {
+    startQuest(r.id);
+    location.hash = `#/nav/${encodeURIComponent(stops[0].id)}?quest=1`;
+  });
   let map;
   if (mapAvailable() && stops.length) {
     map = createMap(root.querySelector('#route-map'));
