@@ -1,0 +1,69 @@
+rules_version = '2';
+// กฎความปลอดภัยของฐานข้อมูล "เที่ยวเกาะเกร็ด" — บังคับที่เซิร์ฟเวอร์ ไม่ว่าหน้าเว็บจะถูกแก้อย่างไร
+// • ทุกคนอ่านข้อมูลสาธารณะได้ (สถานที่ ประกาศ รายงานที่ไม่มีข้อมูลส่วนตัว)
+// • ผู้ใช้แต่ละคน (รวมนักท่องเที่ยวแบบไม่ระบุตัวตน) เขียนได้เฉพาะเอกสารของตัวเอง
+// • เฉพาะผู้ดูแลที่มีเอกสาร admins/{uid} และ active == true เท่านั้นที่แก้สถานที่ ประกาศ และสถานะรายงานได้
+// • เฉพาะเจ้าของระบบ (role == 'owner') ที่เพิ่ม/ปิดบัญชีเจ้าหน้าที่ได้
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function adminDoc() { return get(/databases/$(database)/documents/admins/$(request.auth.uid)); }
+    function isAdmin() {
+      return signedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)) && adminDoc().data.active == true;
+    }
+    function isOwner() { return isAdmin() && adminDoc().data.role == 'owner'; }
+    function ownDoc(uid) { return signedIn() && request.auth.uid == uid; }
+    function smallList() { return request.resource.data.keys().hasOnly(['items']) && request.resource.data.items.size() <= 40; }
+
+    // รายงาน/คำขอ/ความคิดเห็นของแต่ละคน
+    match /flood/{uid} { allow read: if true; allow write: if ownDoc(uid) && smallList(); }
+    match /waste/{uid} { allow read: if true; allow write: if ownDoc(uid) && smallList(); }
+    match /voice/{uid} { allow read: if true; allow write: if ownDoc(uid) && smallList(); }
+    match /edit/{uid}  { allow read: if true; allow write: if ownDoc(uid) && smallList(); }
+    match /add/{uid}   { allow read: if true; allow write: if ownDoc(uid) && smallList(); }
+    match /agree/{uid} {
+      allow read: if true;
+      allow write: if ownDoc(uid) && request.resource.data.keys().hasOnly(['ids']) && request.resource.data.ids.size() <= 500;
+    }
+    // ความคิดเห็นต่อเว็บไซต์: ไม่เป็นสาธารณะ — เจ้าตัวกับผู้ดูแลเท่านั้น
+    match /feedback/{uid} {
+      allow read: if ownDoc(uid) || isAdmin();
+      allow write: if ownDoc(uid) && smallList();
+    }
+    // ชื่อ/เบอร์ติดต่อผู้แจ้ง: เจ้าตัวกับผู้ดูแลเท่านั้น
+    match /contacts/{uid} {
+      allow read: if ownDoc(uid) || isAdmin();
+      allow write: if ownDoc(uid) && request.resource.data.keys().hasOnly(['items']);
+    }
+
+    // ผลการตรวจสอบ และเนื้อหาที่ผู้ดูแลแก้
+    match /mod/{id}    { allow read: if true; allow write: if isAdmin(); }
+    match /places/{id} { allow read: if true; allow write: if isAdmin(); }
+    match /routes/{id} { allow read: if true; allow write: if isAdmin(); }
+    match /news/{id}   { allow read: if true; allow write: if isAdmin(); }
+
+    // บัญชีผู้ดูแล
+    match /admins/{uid} {
+      allow read: if ownDoc(uid) || isAdmin();
+      // เจ้าของระบบเพิ่มเจ้าหน้าที่ (role staff เท่านั้น)
+      allow create: if (isOwner() && request.resource.data.role == 'staff')
+        // ตั้งค่าครั้งแรก: สร้างเจ้าของระบบได้ครั้งเดียว พร้อมกับ config/owner ในชุดคำสั่งเดียวกัน
+        || (ownDoc(uid) && request.resource.data.role == 'owner' && request.resource.data.active == true
+            && !exists(/databases/$(database)/documents/config/owner)
+            && getAfter(/databases/$(database)/documents/config/owner).data.uid == uid);
+      allow update: if isOwner() && resource.data.role == 'staff' && request.resource.data.role == 'staff';
+      allow delete: if isOwner() && resource.data.role == 'staff';
+    }
+    match /config/owner {
+      allow read: if true;
+      allow create: if signedIn() && request.resource.data.uid == request.auth.uid
+        && !exists(/databases/$(database)/documents/config/owner)
+        && getAfter(/databases/$(database)/documents/admins/$(request.auth.uid)).data.role == 'owner';
+      allow update, delete: if false;
+    }
+    match /config/{name} { allow read: if true; allow write: if isOwner(); }
+
+    // อย่างอื่นทั้งหมด: ปิด
+    match /{path=**} { allow read, write: if false; }
+  }
+}

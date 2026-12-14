@@ -1,0 +1,56 @@
+/* ค่าการออกแบบหลัก (Design tokens) — แก้สี/ฟอนต์/ระยะทั้งเว็บได้ที่ไฟล์นี้ */
+:root {
+  /* สีหลัก: ส้มอิฐ / ดินเผา */
+  --clay: #BC5735;
+  --clay-dark: #9A4527;
+  --clay-50: #FFF3EC;
+  --clay-100: #FFDFCF;
+  /* พื้นหลังครีม */
+  --cream: #FFFAF6;
+  --cream-2: #FBF1E9;
+  --surface: #FFFFFF;
+  /* สีรอง: เขียวธรรมชาติ */
+  --green: #3E7A55;
+  --green-50: #E6F5EC;
+  /* สีแม่น้ำ */
+  --river: #2C6E99;
+  --river-50: #E3F1FA;
+  /* สีพาสเทล (ไทล์และพื้นหลังน่ารัก ๆ) */
+  --peach: #FFE9DE;
+  --butter: #FFF3CC;
+  --pink: #FFE4EA;
+  --mint: #DFF4E8;
+  --sky: #DEEFFA;
+  --lilac: #EEE6FB;
+  /* ตัวอักษร */
+  --ink: #3B3030;
+  --ink-2: #5A4A44;
+  --muted: #7A6A62;
+  --line: #F1E5DC;
+  --focus: #1D6FA3;
+  /* สถานะ */
+  --ok: #2F7D4F;
+  --warn: #A15C00;
+  --warn-50: #FFF4DE;
+  --danger: #B42318;
+  --danger-50: #FDECEA;
+  --flood-green: #2F7D4F;
+  --flood-yellow: #E0B100;
+  --flood-orange: #E06B10;
+  --flood-red: #B42318;
+
+  --font: 'Prompt', 'Noto Sans SC', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  --font-zh: 'Noto Sans SC', 'Prompt', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
+  --fs-base: 1rem;           /* 16px — อ่านง่ายสำหรับผู้สูงอายุ */
+  --radius: 20px;
+  --radius-sm: 14px;
+  --shadow: 0 1px 3px rgba(150, 90, 60, .06), 0 6px 18px rgba(150, 90, 60, .07);
+  --shadow-lg: 0 10px 30px rgba(150, 90, 60, .16);
+  --topbar-h: 56px;
+  --bottomnav-h: 64px;
+  --safe-b: env(safe-area-inset-bottom, 0px);
+  --safe-t: env(safe-area-inset-top, 0px);
+  --safe-l: env(safe-area-inset-left, 0px);
+  --safe-r: env(safe-area-inset-right, 0px);
+  --tap: 44px;               /* ขนาดปุ่มขั้นต่ำสำหรับการสัมผัส */
+}

@@ -1,0 +1,37 @@
+# สร้างเว็บไซต์จากโค้ดในสาขา source แล้วส่งผลลัพธ์ขึ้นสาขา main
+# GitHub Pages เผยแพร่สาขา main ของที่เก็บ tiewkohkret.github.io ให้อัตโนมัติ
+# ลิงก์เว็บ: https://tiewkohkret.github.io/
+name: เผยแพร่เว็บไซต์ (GitHub Pages)
+on:
+  push:
+    branches: [source]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - name: สร้างเว็บไซต์
+        run: |
+          OWNER="${{ github.repository_owner }}"
+          REPO="${{ github.event.repository.name }}"
+          if [ "${REPO,,}" = "${OWNER,,}.github.io" ]; then SITE_URL="https://${OWNER,,}.github.io"; else SITE_URL="https://${OWNER,,}.github.io/${REPO}"; fi
+          SITE_URL="$SITE_URL" node tools/build.mjs
+      - name: ส่งขึ้นสาขา main
+        run: |
+          cd dist
+          touch .nojekyll
+          git init -q -b main
+          git add -A
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -q -m "เผยแพร่จาก ${GITHUB_SHA::7}"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" main
