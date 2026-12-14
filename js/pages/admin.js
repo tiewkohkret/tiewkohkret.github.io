@@ -786,7 +786,7 @@ async function drawVisits(box) {
   try { rows = await visitStats(30); } catch (e) { console.warn(e); rows = undefined; }
   if (!box.isConnected) return;
   if (rows === null) { box.innerHTML = `${head}<p class="notice">${icon('info', 16)} ${esc(t('admin.visitorsOff'))}</p>`; return; }
-  if (!rows) { box.innerHTML = `${head}<p class="notice notice--warn">${icon('triangle-alert', 16)} ${esc(t('admin.visitorsErr'))}</p>`; return; }
+  if (!rows) { box.remove(); return; } // อ่านยอดไม่ได้ (เช่น ยังไม่ได้อัปเดตกฎ Firebase) → ซ่อนกล่องนี้ไปเลย
   const sum = (n) => rows.slice(-n).reduce((a, r) => a + r.v, 0);
   const max = Math.max(1, ...rows.map((r) => r.v));
   box.innerHTML = `${head}
