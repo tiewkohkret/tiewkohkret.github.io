@@ -40,8 +40,52 @@ function showPop(p, d) {
   try { navigator.vibrate?.([60, 40, 60]); } catch { /* ignore */ }
 }
 
+// ── มาถึงฝั่งปากเกร็ดแล้ว → บอกว่าขึ้นเรือข้ามไปเกาะได้ที่ท่าไหน ──
+const FERRY_KEY = 'kohkret.ferryHint';
+const FERRY_NEAR_M = 1500;       // อยู่ฝั่งตรงข้ามเกาะในระยะนี้ = มาถึงย่านปากเกร็ดแล้ว
+const FERRY_REPEAT_MS = 3 * 3600e3;
+const MAIN_PIER = 'p-pier-sanam';
+const weekendBkk = () => { const d = new Date(Date.now() + 7 * 3600e3).getUTCDay(); return d === 0 || d === 6; };
+function ferryHint(s) {
+  if (s.loc.acc > 150 || /^#\/nav\//.test(location.hash)) return false;
+  if (islandSide(s.loc, 15) !== 'main') return false;
+  let last = 0; try { last = +localStorage.getItem(FERRY_KEY) || 0; } catch { /* */ }
+  if (Date.now() - last < FERRY_REPEAT_MS) return false;
+  // ท่าเรือข้ามฟากฝั่งปากเกร็ดที่ใกล้ที่สุด (ไม่นับท่าเรือด่วน)
+  let best = null;
+  for (const p of store.places()) {
+    if (p.category !== 'pier' || !p.ferry?.to || placeSide(p) === 'island') continue;
+    if (p.id === 'p-pier-lopchai' && !weekendBkk()) continue; // ท่าลพชัยเปิดเฉพาะเสาร์–อาทิตย์/วันหยุด
+    const d = distance(s.loc, p);
+    const score = d - (p.id === MAIN_PIER ? 300 : 0); // ท่าหลัก เรือถี่ที่สุด เปิดทุกวัน → ให้น้ำหนักก่อน
+    if (d < FERRY_NEAR_M && (!best || score < best.score)) best = { p, d, score };
+  }
+  if (!best) return false;
+  try { localStorage.setItem(FERRY_KEY, String(Date.now())); } catch { /* */ }
+  const to = store.place(best.p.ferry.to);
+  pop?.remove();
+  pop = document.createElement('div');
+  pop.className = 'near-pop near-pop--ferry';
+  pop.setAttribute('role', 'status');
+  pop.innerHTML = `<span class="near-pop__ic" style="--c:#2C6E99">${icon('ship', 22)}</span>
+    <div class="near-pop__txt"><small>${esc(t('ferryHint.title'))}</small>
+      <b>${esc(t('ferryHint.board', { p: tl(best.p.name) }))}</b>
+      <span>${esc(t('track.away', { d: fmtDistance(best.d) }))}${to ? ' · ' + esc(t('ferryHint.to', { p: tl(to.name) })) : ''}</span>
+      ${best.p.hours ? `<span>${icon('clock', 13)} ${esc(tl(best.p.hours))}</span>` : ''}
+      <span class="near-pop__btns"><a class="btn btn--sm btn--primary" href="#/nav/${esc(best.p.id)}">${icon('navigation', 16)}${esc(t('ferryHint.go'))}</a>
+      <a class="btn btn--sm btn--outline" href="#/place/${esc(best.p.id)}">${esc(t('c.details'))}</a></span></div>
+    <button type="button" class="btn btn--ghost btn--icon" aria-label="${esc(t('c.close'))}">${icon('x', 18)}</button>`;
+  pop.querySelector('button').addEventListener('click', () => pop?.remove());
+  pop.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => pop?.remove()));
+  document.body.appendChild(pop);
+  try { navigator.vibrate?.([60, 40, 60]); } catch { /* */ }
+  lastAlert = Date.now();
+  return true;
+}
+
 function check(s) {
   if (!s.active || !s.loc || !nearAlertsOn()) return;
+  if (ferryHint(s)) return;
   if ((s.loc.acc || 999) > MAX_ACC) return;
   const now = Date.now();
   if (now - lastAlert < GAP_MS) return;

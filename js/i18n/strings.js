@@ -316,6 +316,10 @@ export const STRINGS = {
   'place.access': ['การเข้าถึงพื้นที่', 'Access', '通行情况'],
   'place.nearby': ['ใกล้เคียง', 'Nearby', '附近'],
   'place.noData': ['ยังไม่มีข้อมูล', 'No information yet', '暂无信息'],
+  'ferryHint.title': ['มาถึงปากเกร็ดแล้ว ไปเกาะเกร็ดต้องนั่งเรือข้ามฟาก', 'You\'re in Pak Kret — Koh Kret is a short ferry ride away', '您已到北革，去格叻岛需乘渡船'],
+  'ferryHint.board': ['ขึ้นเรือที่{p}', 'Take the ferry at {p}', '在{p}上船'],
+  'ferryHint.to': ['ข้ามไป{p}', 'to {p}', '前往{p}'],
+  'ferryHint.go': ['พาไปท่าเรือ', 'Take me to the pier', '带我去码头'],
   // ── นำทางในเว็บ ──
   'go.title': ['นำทาง', 'Directions', '导航'],
   'go.to': ['ไปที่', 'To', '前往'],

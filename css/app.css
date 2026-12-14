@@ -899,3 +899,7 @@ body[data-route="nav"] .bottom-nav, body[data-route="nav"] .toasts { bottom: 0; 
 .home-foot { text-align: center; font-size: .85rem; color: var(--muted); margin: 2.5rem 0 1rem; }
 .home-foot a { color: var(--ink-2); }
 .home-foot p { margin: .4rem 0 0; font-size: .78rem; }
+.near-pop--ferry { align-items: flex-start; }
+.near-pop--ferry .near-pop__txt { display: flex; flex-direction: column; gap: .15rem; }
+.near-pop--ferry .near-pop__txt span { display: flex; align-items: center; gap: .3rem; }
+.near-pop__btns { display: flex; gap: .4rem; margin-top: .45rem; flex-wrap: wrap; }
