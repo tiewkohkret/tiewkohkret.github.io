@@ -17,7 +17,8 @@ export const CONFIG = {
     // หมายเหตุ: CARTO ส่งภาพ "API KEY REQUIRED" ให้เว็บไซต์ที่ไม่ได้ลงทะเบียน จึงไม่ใช้เป็นตัวหลัก
     tiles: [
       { url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png', maxZoom: 19,
-        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors' },
+        // ข้อความเดียวกับแผนที่ฝัง เพื่อไม่ให้ขึ้นซ้ำสองครั้ง
+        attribution: '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors' },
       { url: 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', maxZoom: 20, subdomains: 'abcd',
         attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions" target="_blank" rel="noopener">CARTO</a>' },
     ],
