@@ -1,5 +1,5 @@
 // รายงานสถานการณ์: หน้ารวม / แจ้งน้ำท่วม (7 ขั้นตอน) / แจ้งขยะ
-import { t, tl, fmtDateTime } from '../i18n/index.js';
+import { t, tl, fmtDateTime, getLang } from '../i18n/index.js';
 import { store, userPrefs } from '../data/store.js';
 import { FLOOD_LEVELS, PASSABILITY, WASTE_TYPES, WASTE_AMOUNTS } from '../data/categories.js';
 import { esc, on } from '../lib/dom.js';
@@ -10,13 +10,37 @@ import { toast } from '../lib/toast.js';
 import { fmtDistance } from '../i18n/index.js';
 import { pageHead, floodCard, wasteCard, floodLevelChip, placeRow } from '../components/ui.js';
 import { mascotBubble } from '../components/mascot.js';
-import { events, notices, eventCard } from '../lib/events.js';
+import { events, notices, eventCard, todayBkk } from '../lib/events.js';
+
+// ประกาศพร้อมรูป (ทำในหน้า "สไลด์หน้าแรก" ของผู้ดูแล) ที่ยังอยู่ในช่วงวันที่โชว์
+const liveSlides = () => { const d = todayBkk(); return store.slides().filter((n) => n.photo && !(n.startDate && n.startDate > d) && !(n.endDate && n.endDate < d)); };
+const fmtDay = (d) => new Date(d + 'T12:00:00+07:00').toLocaleDateString({ th: 'th-TH', en: 'en-GB', zh: 'zh-CN' }[getLang()] || 'th-TH', { day: 'numeric', month: 'short', year: 'numeric' });
+
+function renderNewsDetail(root, id) {
+  const n = store.slides().find((x) => x.id === id);
+  if (!n) { root.innerHTML = `<div class="page narrow"><a class="btn btn--ghost btn--sm back-link" href="#/report#news">${icon('chevron-left', 18)}${esc(t('nd.back'))}</a><p class="empty-soft">${icon('info', 18)} ${esc(t('nd.notFound'))}</p></div>`; return; }
+  const pl = n.placeId && store.place(n.placeId);
+  const body = tl(n.body);
+  root.innerHTML = `<div class="page narrow news-detail">
+    <a class="btn btn--ghost btn--sm back-link" href="#/report#news">${icon('chevron-left', 18)}${esc(t('nd.back'))}</a>
+    <figure class="news-detail__photo"><img src="${esc(n.photo)}" alt="">${n.photoCredit ? `<figcaption>${esc(t('c.photo'))}: ${esc(n.photoCredit)}</figcaption>` : ''}</figure>
+    ${tl(n.tag) ? `<span class="hs__tag hs__tag--promo">${esc(tl(n.tag))}</span>` : ''}
+    <h1>${esc(tl(n.title))}</h1>
+    ${tl(n.sub) ? `<p class="news-detail__sub">${esc(tl(n.sub))}</p>` : ''}
+    ${n.endDate ? `<p class="small muted">${icon('calendar', 14)} ${esc(t('nd.showing', { d: fmtDay(n.endDate) }))}</p>` : ''}
+    ${body ? `<div class="news-detail__body">${body.split(/\n+/).map((x) => `<p>${esc(x)}</p>`).join('')}</div>` : ''}
+    ${pl || n.link ? `<div class="action-row">
+      ${pl ? `<a class="btn btn--primary" href="#/place/${esc(pl.id)}">${icon('map-pin', 18)}${esc(tl(pl.name))}</a>` : ''}
+      ${n.link ? `<a class="btn btn--outline" href="${esc(n.link)}" ${/^https?:/.test(n.link) ? 'target="_blank" rel="noopener"' : ''}>${icon('external-link', 18)}${esc(t('nd.open'))}</a>` : ''}</div>` : ''}
+  </div>`;
+}
 import { locationPicker } from '../components/map.js';
 import { field, radioCards, roleSelect, photoInput, nowLocalInput, successPanel, validate } from '../components/forms.js';
 
 export function render(root, ctx) {
   if (ctx.params[0] === 'flood') return renderFlood(root, ctx);
   if (ctx.params[0] === 'waste') return renderWaste(root, ctx);
+  if (ctx.params[0] === 'news' && ctx.params[1]) return renderNewsDetail(root, ctx.params[1]);
   return renderHub(root, ctx);
 }
 
@@ -40,10 +64,12 @@ function renderHub(root, { query }) {
 
     <section class="anchor" id="news">
       <div class="section-head"><h2>${icon('megaphone', 20)} ${esc(t('report.news'))}</h2></div>
-      ${news.length ? `<div class="card-grid">${news.map((n) => `<article class="news-card ${n.level === 'warning' ? 'is-warn' : ''}">
+      ${liveSlides().length ? `<div class="photo-news">${liveSlides().map((n) => `<a class="photo-news__card" href="#/report/news/${esc(n.id)}">
+        <img src="${esc(n.photo)}" alt="" loading="lazy"><span>${tl(n.tag) ? `<small>${esc(tl(n.tag))}</small>` : ''}<b>${esc(tl(n.title))}</b>${tl(n.sub) ? `<em>${esc(tl(n.sub))}</em>` : ''}</span></a>`).join('')}</div>` : ''}
+      ${news.length || liveSlides().length ? '' : `<p class="muted">${esc(t('c.empty'))}</p>`}
+      ${!news.length ? '' :  `<div class="card-grid">${news.map((n) => `<article class="news-card ${n.level === 'warning' ? 'is-warn' : ''}">
         <span class="news-card__ic">${icon(n.level === 'warning' ? 'triangle-alert' : 'megaphone', 20)}</span>
-        <div><h3>${esc(tl(n.title))}</h3><p>${esc(tl(n.body))}</p><small class="muted">${esc(fmtDateTime(n.createdAt))}</small></div></article>`).join('')}</div>`
-        : `<p class="muted">${esc(t('c.empty'))}</p>`}
+        <div><h3>${esc(tl(n.title))}</h3><p>${esc(tl(n.body))}</p><small class="muted">${esc(fmtDateTime(n.createdAt))}</small></div></article>`).join('')}</div>`}
     </section>
 
     <section class="anchor" id="flood">

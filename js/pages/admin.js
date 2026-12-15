@@ -16,6 +16,7 @@ import { locationPicker } from '../components/map.js';
 import { FB_TYPES, FB_TYPE_IC, FB_STATUS, FB_FACES, fbStatusBadge } from './feedback.js';
 import { catBadge, floodLevelChip, verifyBadge, freshnessBadge, wasteStatusBadge, reqStatusBadge, voiceStatusBadge, demoBadge } from '../components/ui.js';
 import { resizeImage } from '../lib/photo.js';
+import { openCropper } from '../components/cropper.js';
 import qrcode from '../lib/qrcode.js';
 import { isEvent, eventStatus, fmtRange } from '../lib/events.js';
 
@@ -779,6 +780,7 @@ function viewSlides(main) {
       ${tri(t('sl.title'), 'title', n.title)}
       ${tri(t('sl.sub'), 'sub', n.sub)}
       ${tri(t('sl.tag'), 'tag', n.tag)}
+      ${tri(t('sl.body'), 'body', n.body, { area: true, rows: 4 })}
       <div class="field"><label for="sl-p">${esc(t('sl.place'))}</label><select id="sl-p" name="placeId"><option value="">${esc(t('sl.placeNone'))}</option>
         ${places.map((p) => `<option value="${esc(p.id)}" ${n.placeId === p.id ? 'selected' : ''}>${esc(tl(p.name))}</option>`).join('')}</select></div>
       <div class="field"><label for="sl-l">${esc(t('sl.link'))}</label><input id="sl-l" name="link" inputmode="url" placeholder="https://… หรือ #/report" value="${esc(n.link || '')}"></div>
@@ -792,14 +794,19 @@ function viewSlides(main) {
     let photo = n.photo || null;
     const phBox = form.querySelector('#sl-photo');
     const drawPh = () => {
-      phBox.innerHTML = photo ? `<figure class="pe-photo pe-photo--main"><img src="${esc(photo)}" alt=""><div class="pe-photo__acts"><button type="button" class="btn btn--sm btn--ghost danger" data-rmph>${icon('trash', 14)}${esc(t('c.removePhoto'))}</button></div></figure>` : '';
+      phBox.innerHTML = photo ? `<figure class="pe-photo pe-photo--main sl-prev"><img src="${esc(photo)}" alt=""><div class="pe-photo__acts"><button type="button" class="btn btn--sm btn--outline" data-crop>${icon('pencil', 14)}${esc(t('crop.adjust'))}</button><button type="button" class="btn btn--sm btn--ghost danger" data-rmph>${icon('trash', 14)}${esc(t('c.removePhoto'))}</button></div></figure>` : '';
       form.querySelector('#sl-addph').hidden = !!photo;
     };
     drawPh();
-    phBox.addEventListener('click', (e) => { if (e.target.closest('[data-rmph]')) { photo = null; drawPh(); } });
+    phBox.addEventListener('click', async (e) => {
+      if (e.target.closest('[data-rmph]')) { photo = null; drawPh(); }
+      if (e.target.closest('[data-crop]')) { const c = await openCropper(srcFull || photo); if (c) { photo = c; drawPh(); } }
+    });
+    let srcFull = null; // รูปเต็มก่อนตัด เก็บไว้ให้กลับมาปรับใหม่ได้ระหว่างที่ยังเปิดหน้านี้อยู่
     form.querySelector('#sl-phin').addEventListener('change', async (e) => {
       const f = e.target.files[0]; e.target.value = '';
-      try { photo = await resizeImage(f, 1280, 0.72); drawPh(); } catch { toast('ไม่สามารถอ่านไฟล์รูปได้ / Could not read image', 'error'); }
+      try { srcFull = await resizeImage(f, 2400, 0.9); const c = await openCropper(srcFull); if (c) { photo = c; drawPh(); } }
+      catch { toast('ไม่สามารถอ่านไฟล์รูปได้ / Could not read image', 'error'); }
     });
     form.addEventListener('submit', (e) => {
       e.preventDefault(); const fd = new FormData(form); const title = readTri(fd, 'title');
@@ -810,7 +817,7 @@ function viewSlides(main) {
       let link = (fd.get('link') || '').trim();
       if (link && !/^(#\/|https?:\/\/)/.test(link)) link = 'https://' + link;
       const order = n.order ?? (store.slides({ includeHidden: true }).length);
-      store.upsertNews({ ...n, kind: 'slide', photo, title, sub: readTri(fd, 'sub'), tag: readTri(fd, 'tag'), placeId: fd.get('placeId') || null, link: link || null,
+      store.upsertNews({ ...n, kind: 'slide', photo, title, sub: readTri(fd, 'sub'), tag: readTri(fd, 'tag'), body: readTri(fd, 'body'), placeId: fd.get('placeId') || null, link: link || null,
         startDate, endDate, photoCredit: (fd.get('photoCredit') || '').trim(), published: fd.get('published') === 'on', pinned: false, level: 'info', order });
       m.close(); draw();
     });

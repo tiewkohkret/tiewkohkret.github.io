@@ -23,9 +23,8 @@ function slides() {
   const today = todayBkk();
   for (const n of store.slides()) {
     if (!n.photo || (n.startDate && n.startDate > today) || (n.endDate && n.endDate < today)) continue;
-    const pl = n.placeId && store.place(n.placeId);
     out.push({ src: n.photo, tag: tl(n.tag) || t('hero.tag.news'), title: tl(n.title), sub: tl(n.sub) || '',
-      href: pl ? `#/place/${pl.id}` : (n.link || '#/report'), credit: n.photoCredit ? esc(n.photoCredit) : '', promo: true });
+      href: `#/report/news/${n.id}`, credit: n.photoCredit ? esc(n.photoCredit) : '', promo: true });
   }
   // 2) ร้าน/สถานที่ที่ผู้ดูแลใส่รูปเองและติดดาวแนะนำ
   for (const p of store.places()) {
