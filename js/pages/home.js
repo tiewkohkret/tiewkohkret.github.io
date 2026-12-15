@@ -8,6 +8,7 @@ import { placeCard, sectionHead } from '../components/ui.js';
 import { getFloodLevel } from '../data/categories.js';
 import { events, eventCard } from '../lib/events.js';
 import { villages, placesByVillage } from '../lib/villages.js';
+import { PHOTOS } from '../data/photos.js';
 import { heroSlider, mountHeroSlider } from '../components/heroSlider.js';
 
 const quick = [
@@ -50,12 +51,14 @@ function villageSection() {
   </section>`;
 }
 
+const hasPic = (p) => !!(p.photos?.length || (p.photoKey && PHOTOS[p.photoKey]));
+
 export function render(root) {
   const places = store.places().filter((p) => p.published !== false);
   // น่าสนใจ: ที่แนะนำขึ้นก่อน ตามด้วยวัด จุดถ่ายรูป ร้านเครื่องปั้น ร้านอาหาร คาเฟ่ ฯลฯ (ไม่รวมท่าเรือ/บริการ)
   const FUN = ['temple', 'attraction', 'checkin', 'viewpoint', 'pottery', 'workshop', 'shop', 'restaurant', 'cafe', 'stay'];
   const featured = places.filter((p) => FUN.includes(p.category))
-    .sort((a, b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0) || (b.popularity || 2) - (a.popularity || 2) || FUN.indexOf(a.category) - FUN.indexOf(b.category))
+    .sort((a, b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0) || (hasPic(b) ? 1 : 0) - (hasPic(a) ? 1 : 0) || (b.popularity || 2) - (a.popularity || 2) || FUN.indexOf(a.category) - FUN.indexOf(b.category))
     .slice(0, 16);
   const routes = store.routes().filter((r) => r.published !== false).slice(0, 3);
 

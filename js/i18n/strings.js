@@ -18,7 +18,7 @@ export const STRINGS = {
   'guide.toc': ['หัวข้อในหน้านี้', 'On this page', '本页内容'],
   'guide.go': ['ไปยังไง (3 ขั้นตอน)', 'Getting there (3 steps)', '如何前往（3步）'],
   'guide.seeOnMap': ['ดูจุดนี้', 'See this place', '查看此地'],
-  'guide.startRoute': ['เริ่มเส้นทาง "มาครั้งแรก"', 'Start the "First visit" route', '开始“首次到访”路线'],
+  'guide.startRoute': ['เดินเส้นทางแนะนำ', 'Start the suggested route', '开始推荐路线'],
   'guide.history': ['ความเป็นมาของเกาะเกร็ด', 'History of Koh Kret', '格叻岛的历史'],
   'guide.h1': ['เกาะเกร็ดเกิดจากการขุด "คลองลัดเกร็ด" เมื่อ พ.ศ. 2265 ในสมัยพระเจ้าท้ายสระ เพื่อลัดทางน้ำเจ้าพระยาที่ไหลอ้อมเป็นโค้งใหญ่ พื้นที่ในโค้งแม่น้ำจึงถูกตัดขาดกลายเป็นเกาะ เกาะนี้เคยถูกเรียกว่า "เกาะศาลากุน"', 'Koh Kret was created in 1722, under King Thai Sa, when the "Lat Kret" canal was dug as a shortcut across a big bend of the Chao Phraya. The land inside the bend was cut off and became an island, once known as "Ko Sala Kun".', '1722年泰沙王时期，为截弯取直开凿了“叻格运河”，河湾内的陆地被切开成为岛屿，即格叻岛，旧称“萨拉昆岛”。'],
   'guide.h2': ['ชาวมอญเข้ามาตั้งถิ่นฐานบนเกาะตั้งแต่สมัยกรุงธนบุรีถึงต้นกรุงรัตนโกสินทร์ และในสมัยรัชกาลที่ 2 (พ.ศ. 2358) มีชาวมอญอพยพมาอยู่ที่ปากเกร็ดอีกระลอกใหญ่ ชาวมอญนำภาษา ศาสนา ประเพณี และภูมิปัญญาการปั้นดินเผามาด้วย', 'Mon people settled here from the Thonburi period into early Rattanakosin, and a large wave of Mon refugees arrived at Pak Kret under King Rama II (1815), bringing their language, faith, customs and pottery skills.', '孟族人自吞武里时期至曲克里王朝初期定居于此；拉玛二世时期（1815年）又有大批孟族难民来到北革，带来了语言、信仰、习俗与制陶技艺。'],

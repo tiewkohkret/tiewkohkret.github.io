@@ -1059,3 +1059,64 @@ body[data-route="nav"] .bottom-nav, body[data-route="nav"] .toasts { bottom: 0; 
 .news-card__link { color: inherit; text-decoration: none; }
 .news-card__link::after { content: ' ›'; color: var(--clay); }
 .slide-row__link { display: flex; align-items: center; gap: .25rem; color: var(--clay-dark); font-size: .8rem; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+
+/* ── v1.18 มินิมอล: เงาเบา ขอบบาง ระยะห่างเท่ากัน ข้อความว่างไม่ตะโกน (คงโทนสีเดิม) ── */
+:root {
+  --shadow: 0 1px 2px rgba(120, 80, 50, .05);
+  --shadow-lg: 0 4px 14px rgba(120, 80, 50, .09);
+  --radius: 16px; --radius-sm: 12px;
+}
+.card, .place-card, .route-card, .step-card, .village-card, .who-opt, .big-tile, .news-card, .village-chip, .info-card,
+.event-card, .ferry-row, .vtile, .amenu__item, .slide-row { border: 1px solid var(--line) !important; box-shadow: var(--shadow) !important; }
+.place-card:hover, .route-card:hover, .village-card:hover, .who-opt:hover, .big-tile:hover, .amenu__item:hover, .vtile:hover { transform: none; box-shadow: var(--shadow-lg) !important; }
+.row-link, .first-card, .urgent { box-shadow: none; }
+.search-box { border: 1px solid var(--line); box-shadow: none; }
+.search-box:focus-within { box-shadow: 0 0 0 3px var(--clay-100); }
+.chip { box-shadow: none; border-width: 1px; }
+
+/* ระยะห่างระหว่างหัวข้อให้เท่ากันทุกหน้า */
+.page > section, .page > .anchor { margin: 0 0 2rem; }
+.page > section:last-child { margin-bottom: 1rem; }
+.section-head { align-items: center; margin-bottom: .7rem; flex-wrap: nowrap; }
+.section-head h2 { font-size: 1.12rem; font-weight: 600; gap: .45rem; min-width: 0; }
+.section-head h2 .ic { color: var(--clay); flex-shrink: 0; }
+.link-more { white-space: nowrap; font-size: .88rem; min-height: 32px; flex-shrink: 0; }
+.page-head { margin-bottom: 1.4rem; }
+
+/* สถานะว่าง / หมายเหตุ: เป็นข้อความเรียบ ๆ */
+.empty-soft { background: transparent; color: var(--muted); padding: .15rem 0; font-weight: 400; font-size: .92rem; }
+.empty-soft .ic { color: var(--green); }
+.notice { background: var(--cream-2); color: var(--ink-2); font-size: .86rem; padding: .6rem .8rem; }
+.notice .ic { color: var(--clay); }
+.notice--demo { background: #FFF6DA; }
+
+/* หน้าสถานที่ */
+.history-block { background: transparent; border-left: 2px solid var(--clay-100); border-radius: 0; padding: .1rem 0 .1rem .9rem; }
+.place-head .badge { background: transparent; border-color: var(--line); color: var(--muted); }
+.place-head .badge .ic { color: var(--clay); }
+.info-block { margin: 1.6rem 0; }
+.info-block .h-sm { font-size: 1rem; }
+.action-bar { gap: .5rem; }
+
+/* การ์ดเหตุการณ์/ข่าว */
+.news-card__ic { opacity: .85; }
+/* หัวข้อทุกหน้าใช้แบบเดียวกัน: ตัวหนังสือสีเข้ม ไอคอนสีส้มอิฐ */
+.guide-block { margin: 0 0 2rem; }
+.guide-block .h-sm, .info-block .h-sm { color: var(--ink); font-size: 1.12rem; font-weight: 600; }
+.guide-block .h-sm .ic, .info-block .h-sm .ic, .h-xs .ic { color: var(--clay); }
+.guide-block .h-xs { display: flex; align-items: center; gap: .4rem; }
+/* ขั้นตอนไปเกาะ: การ์ดกระชับขึ้น */
+.steps { display: grid; gap: .6rem; }
+.step-card { padding: .8rem .9rem; gap: .7rem; }
+.step-card__ic { width: 40px; height: 40px; border-radius: 10px; }
+.step-card h3 { font-size: 1rem; }
+.step-card p { font-size: .9rem; line-height: 1.55; }
+.step-card .link-more { min-height: 28px; }
+/* ปุ่มคู่ให้อยู่แถวเดียวกัน แบ่งครึ่ง */
+.guide-block .action-row { flex-wrap: nowrap; }
+.guide-block .action-row .btn { flex: 1 1 0; min-width: 0; justify-content: center; font-size: .92rem; padding-left: .6rem; padding-right: .6rem; }
+.guide-block .action-row .btn--lg { min-height: 46px; }
+/* ภาพแทนตอนยังไม่มีรูป: พื้นเรียบ ไม่มีลายทาง */
+.thumb--ph { background-image: none !important; background-color: color-mix(in srgb, var(--c) 9%, #FBF6EE) !important; }
+/* จอคอม: "น่าสนใจ" โชว์ 8 ที่ ไม่ยาวเกิน */
+@media (min-width: 1024px) { .h-scroll > :nth-child(n+9) { display: none; } }
