@@ -762,7 +762,8 @@ function viewSlides(main) {
       <div class="slide-list">${list.map((n, i) => `<article class="slide-row">
         <img src="${esc(n.photo || '')}" alt="">
         <div class="slide-row__txt"><b>${esc(tl(n.title) || '-')}</b>
-          <small class="muted">${esc(state(n))}${n.startDate || n.endDate ? ` · ${esc(n.startDate || '…')} – ${esc(n.endDate || '…')}` : ''}</small></div>
+          <small class="muted">${esc(state(n))}${n.startDate || n.endDate ? ` · ${esc(n.startDate || '…')} – ${esc(n.endDate || '…')}` : ''}</small>
+          ${n.newsId ? `<small class="slide-row__link">${icon('megaphone', 12)} ${esc(tl(store.db.news.find((x) => x.id === n.newsId)?.title) || t('nd.notFound'))}</small>` : ''}</div>
         <div class="slide-row__acts">
           <button type="button" class="btn btn--sm btn--ghost" data-up="${n.id}" ${i ? '' : 'disabled'} aria-label="${esc(t('sl.up'))}">${icon('arrow-up', 16)}</button>
           <button type="button" class="btn btn--sm btn--outline" data-sedit="${n.id}">${icon('pencil', 14)}${esc(t('c.edit'))}</button>
@@ -780,7 +781,10 @@ function viewSlides(main) {
       ${tri(t('sl.title'), 'title', n.title)}
       ${tri(t('sl.sub'), 'sub', n.sub)}
       ${tri(t('sl.tag'), 'tag', n.tag)}
-      ${tri(t('sl.body'), 'body', n.body, { area: true, rows: 4 })}
+      <div class="field"><label for="sl-n">${esc(t('sl.news'))}</label><p class="hint">${esc(t('sl.newsHint'))}</p>
+        <select id="sl-n" name="newsId"><option value="">${esc(t('sl.newsNone'))}</option>
+        ${store.news({ includeHidden: true }).map((x) => `<option value="${esc(x.id)}" ${n.newsId === x.id ? 'selected' : ''}>${esc((isEvent(x) ? '📅 ' : '📢 ') + tl(x.title))}${x.published ? '' : ' (' + esc(t('sl.hidden')) + ')'}</option>`).join('')}</select></div>
+      <div class="sl-own">${tri(t('sl.body'), 'body', n.body, { area: true, rows: 4 })}</div>
       <div class="field"><label for="sl-p">${esc(t('sl.place'))}</label><select id="sl-p" name="placeId"><option value="">${esc(t('sl.placeNone'))}</option>
         ${places.map((p) => `<option value="${esc(p.id)}" ${n.placeId === p.id ? 'selected' : ''}>${esc(tl(p.name))}</option>`).join('')}</select></div>
       <div class="field"><label for="sl-l">${esc(t('sl.link'))}</label><input id="sl-l" name="link" inputmode="url" placeholder="https://… หรือ #/report" value="${esc(n.link || '')}"></div>
@@ -793,6 +797,8 @@ function viewSlides(main) {
     const m = openModal({ title: t(n.id ? 'c.edit' : 'sl.new'), body: form, wide: true });
     let photo = n.photo || null;
     const phBox = form.querySelector('#sl-photo');
+    const syncNews = () => { form.querySelector('.sl-own').hidden = !!form.querySelector('#sl-n').value; };
+    form.querySelector('#sl-n').addEventListener('change', syncNews); syncNews();
     const drawPh = () => {
       phBox.innerHTML = photo ? `<figure class="pe-photo pe-photo--main sl-prev"><img src="${esc(photo)}" alt=""><div class="pe-photo__acts"><button type="button" class="btn btn--sm btn--outline" data-crop>${icon('pencil', 14)}${esc(t('crop.adjust'))}</button><button type="button" class="btn btn--sm btn--ghost danger" data-rmph>${icon('trash', 14)}${esc(t('c.removePhoto'))}</button></div></figure>` : '';
       form.querySelector('#sl-addph').hidden = !!photo;
@@ -820,7 +826,7 @@ function viewSlides(main) {
       let link = (fd.get('link') || '').trim();
       if (link && !/^(#\/|https?:\/\/)/.test(link)) link = 'https://' + link;
       const order = n.order ?? (store.slides({ includeHidden: true }).length);
-      store.upsertNews({ ...n, kind: 'slide', photo, title, sub: readTri(fd, 'sub'), tag: readTri(fd, 'tag'), body: readTri(fd, 'body'), placeId: fd.get('placeId') || null, link: link || null,
+      store.upsertNews({ ...n, kind: 'slide', photo, title, sub: readTri(fd, 'sub'), tag: readTri(fd, 'tag'), body: readTri(fd, 'body'), newsId: fd.get('newsId') || null, placeId: fd.get('placeId') || null, link: link || null,
         startDate, endDate, photoCredit: (fd.get('photoCredit') || '').trim(), published: fd.get('published') === 'on', pinned: false, level: 'info', order });
       m.close(); draw();
     });

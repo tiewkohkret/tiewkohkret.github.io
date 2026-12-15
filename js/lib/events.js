@@ -52,7 +52,7 @@ export function eventCard(e) {
     <div class="event-card__date" aria-hidden="true"><b>${d.toLocaleDateString(LOC(), { day: 'numeric' })}</b><span>${esc(d.toLocaleDateString(LOC(), { month: 'short' }))}</span></div>
     <div class="event-card__body">
       <div class="badges">${statusBadge(e)}</div>
-      <h3>${esc(tl(e.title))}</h3>
+      <h3><a class="news-card__link" href="#/report/news/${esc(e.id)}">${esc(tl(e.title))}</a></h3>
       <p class="event-card__when">${icon('clock', 14)} ${esc(fmtRange(e))}${e.timeText && tl(e.timeText) ? ` · ${esc(tl(e.timeText))}` : ''}</p>
       ${place ? `<p class="event-card__where"><a href="#/place/${esc(place.id)}">${icon('map-pin', 14)} ${esc(tl(place.name))}</a></p>`
         : (e.where && tl(e.where) ? `<p class="event-card__where">${icon('map-pin', 14)} ${esc(tl(e.where))}</p>` : '')}

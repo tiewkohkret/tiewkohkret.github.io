@@ -24,7 +24,7 @@ function slides() {
   for (const n of store.slides()) {
     if (!n.photo || (n.startDate && n.startDate > today) || (n.endDate && n.endDate < today)) continue;
     out.push({ src: n.photo, tag: tl(n.tag) || t('hero.tag.news'), title: tl(n.title), sub: tl(n.sub) || '',
-      href: `#/report/news/${n.id}`, credit: n.photoCredit ? esc(n.photoCredit) : '', promo: true });
+      href: n.newsId && store.news().some((x) => x.id === n.newsId) ? `#/report/news/${n.newsId}` : `#/report/news/${n.id}`, credit: n.photoCredit ? esc(n.photoCredit) : '', promo: true });
   }
   // 2) ร้าน/สถานที่ที่ผู้ดูแลใส่รูปเองและติดดาวแนะนำ
   for (const p of store.places()) {

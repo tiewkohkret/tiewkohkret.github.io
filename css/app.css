@@ -1056,3 +1056,6 @@ body[data-route="nav"] .bottom-nav, body[data-route="nav"] .toasts { bottom: 0; 
 .news-detail__sub { color: var(--ink-2); margin: 0 0 .4rem; }
 .news-detail__body { margin: .9rem 0 1.1rem; line-height: 1.75; }
 .news-detail__body p { margin: 0 0 .7rem; }
+.news-card__link { color: inherit; text-decoration: none; }
+.news-card__link::after { content: ' ›'; color: var(--clay); }
+.slide-row__link { display: flex; align-items: center; gap: .25rem; color: var(--clay-dark); font-size: .8rem; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
