@@ -255,7 +255,7 @@ export const STRINGS = {
   // ── หน้าแรก ──
   'home.act.pier': ['ท่าเรือ', 'Piers', '码头'],
   'home.heroTitle': ['เที่ยวเกาะเกร็ด', 'Koh Kret', '格叻岛'],
-  'home.heroSub': ['เกาะเล็กกลางเจ้าพระยา ที่ยังมีกลิ่นอายมอญ ไหว้พระเก่า ดูเขาปั้นหม้อ ชิมของอร่อยริมน้ำ เลือกที่ที่ชอบ แล้วให้เราพาไป', 'A small island in the Chao Phraya with Mon roots. Old temples, potters at work and riverside snacks. Pick a spot and we will walk you there.', '湄南河中的小岛，保留着孟族风情。拜古寺、看制陶、尝河边小吃。选好地方，我们带你去。'],
+  'home.heroSub': ['เกาะเล็กกลางเจ้าพระยา ที่ยังมีกลิ่นอายมอญ ไหว้พระเก่า ชมเครื่องปั้นดินเผา ชิมของอร่อยริมน้ำ เลือกที่ที่ชอบ แล้วให้เราพาไป', 'A small island in the Chao Phraya with Mon roots. Old temples, local pottery and riverside snacks. Pick a spot and we will walk you there.', '湄南河中的小岛，保留着孟族风情。拜古寺、赏陶器、尝河边小吃。选好地方，我们带你去。'],
   'home.searchPh': ['ค้นหาวัด ร้าน ของกิน…', 'Search temples, shops, food…', '搜索寺庙、店铺、美食…'],
   'home.openMap': ['เปิดแผนที่', 'Open the map', '打开地图'],
   'home.planTrip': ['วางแผนเส้นทาง', 'Plan a route', '规划路线'],
