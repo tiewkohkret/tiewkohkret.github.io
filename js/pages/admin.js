@@ -766,7 +766,7 @@ function viewSlides(main) {
         <div class="slide-row__acts">
           <button type="button" class="btn btn--sm btn--ghost" data-up="${n.id}" ${i ? '' : 'disabled'} aria-label="${esc(t('sl.up'))}">${icon('arrow-up', 16)}</button>
           <button type="button" class="btn btn--sm btn--outline" data-sedit="${n.id}">${icon('pencil', 14)}${esc(t('c.edit'))}</button>
-          <button type="button" class="btn btn--sm btn--ghost danger" data-sdel="${n.id}" aria-label="${esc(t('c.delete'))}">${icon('trash', 14)}</button></div>
+          <button type="button" class="btn btn--sm btn--outline danger" data-sdel="${n.id}">${icon('trash', 14)}${esc(t('sl.delete'))}</button></div>
       </article>`).join('') || `<p class="muted">${esc(t('sl.empty'))}</p>`}</div>`;
   };
   draw();
@@ -789,7 +789,7 @@ function viewSlides(main) {
         <div class="field"><label for="sl-e">${esc(t('sl.end'))}</label><input id="sl-e" name="endDate" type="date" value="${esc(n.endDate || '')}"></div></div>
       <div class="field"><label for="sl-cr">${esc(t('admin.photoCredit'))}</label><input id="sl-cr" name="photoCredit" maxlength="120" value="${esc(n.photoCredit || '')}"></div>
       <label class="check"><input type="checkbox" name="published" ${n.published !== false ? 'checked' : ''}><span>${esc(t('sl.show'))}</span></label>
-      <div class="form-actions"><button type="submit" class="btn btn--primary">${icon('check', 18)}${esc(t('c.save'))}</button></div>`;
+      <div class="form-actions">${n.id ? `<button type="button" class="btn btn--outline danger" data-sdel-in>${icon('trash', 16)}${esc(t('sl.delete'))}</button>` : ''}<button type="submit" class="btn btn--primary">${icon('check', 18)}${esc(t('c.save'))}</button></div>`;
     const m = openModal({ title: t(n.id ? 'c.edit' : 'sl.new'), body: form, wide: true });
     let photo = n.photo || null;
     const phBox = form.querySelector('#sl-photo');
@@ -808,6 +808,9 @@ function viewSlides(main) {
       try { srcFull = await resizeImage(f, 2400, 0.9); const c = await openCropper(srcFull); if (c) { photo = c; drawPh(); } }
       catch { toast('ไม่สามารถอ่านไฟล์รูปได้ / Could not read image', 'error'); }
     });
+    form.querySelector('[data-sdel-in]')?.addEventListener('click', async () => {
+      if (await confirmDialog(t('sl.confirmDel'))) { store.deleteNews(n.id); m.close(); draw(); toast(t('sl.deleted'), 'ok'); }
+    });
     form.addEventListener('submit', (e) => {
       e.preventDefault(); const fd = new FormData(form); const title = readTri(fd, 'title');
       if (!photo) { toast(t('sl.needPhoto'), 'warn'); return; }
@@ -824,7 +827,7 @@ function viewSlides(main) {
   };
   on(main, 'click', '[data-act="new"]', () => editor(null));
   on(main, 'click', '[data-sedit]', (e, b) => editor(store.db.news.find((n) => n.id === b.dataset.sedit)));
-  on(main, 'click', '[data-sdel]', async (e, b) => { if (await confirmDialog(t('admin.confirmDelete'))) { store.deleteNews(b.dataset.sdel); draw(); } });
+  on(main, 'click', '[data-sdel]', async (e, b) => { if (await confirmDialog(t('sl.confirmDel'))) { store.deleteNews(b.dataset.sdel); draw(); toast(t('sl.deleted'), 'ok'); } });
   on(main, 'click', '[data-up]', (e, b) => {
     const list = store.slides({ includeHidden: true }); const i = list.findIndex((n) => n.id === b.dataset.up); if (i < 1) return;
     [list[i - 1], list[i]] = [list[i], list[i - 1]];
