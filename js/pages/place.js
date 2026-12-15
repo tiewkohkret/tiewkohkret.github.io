@@ -97,13 +97,13 @@ export function render(root, { params }) {
       </div>
 
       <aside class="place-page__side">
-        ${p.category === 'village' ? '' : `<section class="info-card">
+        ${p.category === 'village' ? '' : (p.hours || p.price || contactHtml) ? `<section class="info-card">
           <dl class="facts">
-            <dt>${icon('clock', 16)}${esc(t('place.hours'))}</dt><dd>${p.hours ? esc(tl(p.hours)) : esc(t('place.noData'))}</dd>
-            <dt>${icon('wallet', 16)}${esc(t('place.price'))}</dt><dd>${p.price ? esc(tl(p.price)) : esc(t('place.noData'))}</dd>
-            <dt>${icon('phone', 16)}${esc(t('place.contact'))}</dt><dd>${contactHtml ? `<ul class="plain">${contactHtml}</ul>` : esc(t('place.noData'))}</dd>
+            ${p.hours ? `<dt>${icon('clock', 16)}${esc(t('place.hours'))}</dt><dd>${esc(tl(p.hours))}</dd>` : ''}
+            ${p.price ? `<dt>${icon('wallet', 16)}${esc(t('place.price'))}</dt><dd>${esc(tl(p.price))}</dd>` : ''}
+            ${contactHtml ? `<dt>${icon('phone', 16)}${esc(t('place.contact'))}</dt><dd><ul class="plain">${contactHtml}</ul></dd>` : ''}
           </dl>
-        </section>`}
+        </section>` : `<p class="info-none">${icon('info', 16)}${esc(t('place.noFacts'))}</p>`}
         ${section(t('place.access'), 'footprints', accessHtml)}
         <section class="info-block">
           <h2 class="h-sm">${icon('map-pin', 18)}${esc(t('c.location'))}</h2>

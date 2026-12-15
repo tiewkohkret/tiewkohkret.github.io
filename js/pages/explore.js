@@ -16,19 +16,17 @@ export function routeCard(r) {
   const stops = r.stops.map((id) => store.place(id)).filter(Boolean);
   const st = routeStats(stops, r.mode);
   const floodHit = stops.some((p) => floodsNear(p).length);
-  const gems = stops.filter((p) => p.hiddenGem).length;
   return `<a class="route-card" href="#/route/${esc(r.id)}">
     <span class="route-card__ic">${icon(THEME_ICON[r.theme] || 'route', 26)}</span>
     <span class="route-card__body">
       <strong>${esc(tl(r.name))}</strong>
       <small>${esc(tl(r.summary))}</small>
-      <span class="badges">
-        <span class="badge">${icon('clock', 12)}${esc(fmtDuration(st.minutes))}</span>
-        <span class="badge">${icon(r.mode === 'bike' ? 'bike' : 'footprints', 12)}${esc(t(r.mode === 'bike' ? 'explore.bikeMode' : 'explore.walk'))}</span>
-        <span class="badge">${icon('map-pin', 12)}${esc(t('explore.stops', { n: stops.length }))}</span>
-        ${gems ? `<span class="badge badge--gem">${icon('sparkles', 12)}${gems}</span>` : ''}
-        ${floodHit ? `<span class="badge badge--stale">${icon('waves', 12)}${esc(t('explore.floodWarn'))}</span>` : ''}
+      <span class="route-card__meta">
+        <span>${icon('clock', 14)}${esc(fmtDuration(st.minutes))}</span>
+        <span>${icon(r.mode === 'bike' ? 'bike' : 'footprints', 14)}${esc(t(r.mode === 'bike' ? 'explore.bikeMode' : 'explore.walk'))}</span>
+        <span>${icon('map-pin', 14)}${esc(t('explore.stops', { n: stops.length }))}</span>
       </span>
+      ${floodHit ? `<span class="badge badge--stale">${icon('waves', 12)}${esc(t('explore.floodWarn'))}</span>` : ''}
     </span>${icon('chevron-right', 20, 'muted')}</a>`;
 }
 

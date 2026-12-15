@@ -938,3 +938,18 @@ body[data-route="nav"] .bottom-nav, body[data-route="nav"] .toasts { bottom: 0; 
 .vtile__txt small { color: var(--muted); font-size: .78rem; }
 .vtile:hover { box-shadow: var(--shadow-lg); }
 .vgrid .vtile:last-child:nth-child(odd) { grid-column: 1 / -1; }
+
+/* ── v1.13 จัดเลย์เอาต์ให้เป็นระเบียบ ── */
+.route-card { align-items: flex-start; }
+.route-card > .ic:last-child { align-self: center; }
+.route-card__ic { width: 44px; height: 44px; border-radius: 12px; }
+.route-card__body strong { margin-bottom: .15rem; line-height: 1.35; }
+.route-card__body small { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.45; }
+.route-card__meta { display: flex; flex-wrap: wrap; gap: .2rem .85rem; margin-top: .45rem; font-size: .85rem; color: var(--ink); }
+.route-card__meta > span { display: inline-flex; align-items: center; gap: .3rem; white-space: nowrap; }
+.route-card__meta .ic { color: var(--clay); }
+.route-card .badge--stale { margin-top: .4rem; }
+.info-none { display: flex; gap: .45rem; align-items: flex-start; margin: 0; padding: .75rem .9rem; border-radius: var(--radius); background: var(--surface-2, rgba(0,0,0,.035)); color: var(--muted); font-size: .9rem; }
+.info-none .ic { flex-shrink: 0; margin-top: .2rem; }
+.place-page__main > :last-child { margin-bottom: 0; }
+.place-page__side > :first-child { margin-top: 0; }

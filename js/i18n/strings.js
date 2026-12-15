@@ -322,6 +322,7 @@ export const STRINGS = {
   'place.contact': ['ติดต่อ', 'Contact', '联系方式'],
   'place.access': ['การเข้าถึงพื้นที่', 'Access', '通行情况'],
   'place.nearby': ['ใกล้เคียง', 'Nearby', '附近'],
+  'place.noFacts': ['ยังไม่มีข้อมูลเวลาเปิด ค่าใช้จ่าย และช่องทางติดต่อ', 'No opening hours, prices or contacts yet', '暂无营业时间、费用与联系方式'],
   'place.noData': ['ยังไม่มีข้อมูล', 'No information yet', '暂无信息'],
   'ferryHint.title': ['มาถึงปากเกร็ดแล้ว ไปเกาะเกร็ดต้องนั่งเรือข้ามฟาก', 'You\'re in Pak Kret — Koh Kret is a short ferry ride away', '您已到北革，去格叻岛需乘渡船'],
   'ferryHint.board': ['ขึ้นเรือที่{p}', 'Take the ferry at {p}', '在{p}上船'],
