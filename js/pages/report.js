@@ -11,6 +11,8 @@ import { fmtDistance } from '../i18n/index.js';
 import { pageHead, floodCard, wasteCard, floodLevelChip, placeRow } from '../components/ui.js';
 import { mascotBubble } from '../components/mascot.js';
 import { events, notices, eventCard, todayBkk, isEvent, fmtRange } from '../lib/events.js';
+import { locationPicker } from '../components/map.js';
+import { field, radioCards, roleSelect, photoInput, nowLocalInput, successPanel, validate } from '../components/forms.js';
 
 // ประกาศพร้อมรูป (ทำในหน้า "สไลด์หน้าแรก" ของผู้ดูแล) ที่ยังอยู่ในช่วงวันที่โชว์
 const liveSlides = () => { const d = todayBkk(); return store.slides().filter((n) => n.photo && !(n.startDate && n.startDate > d) && !(n.endDate && n.endDate < d)); };
