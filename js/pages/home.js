@@ -95,7 +95,7 @@ export function render(root) {
     </section>
 
     <footer class="home-foot">
-      <a href="#/feedback?from=home">${esc(t('fb.ctaTitle'))}</a> · <a href="#/about">${esc(t('nav.about'))}</a>
+      <a href="#/about">${esc(t('nav.about'))}</a>
       <p>${esc(t('home.prototypeNote'))}</p>
     </footer>
   </div>`;

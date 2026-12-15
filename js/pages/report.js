@@ -104,7 +104,7 @@ function renderHub(root, { query }) {
         ${tile('#/voice', 'message-circle', t('nav.voice'), t('report.voiceSub'), 'big-tile--clay')}
         ${tile('#/add', 'store', t('report.addPlace'), t('report.addPlaceSub'))}
         ${tile('#/feedback?from=report', 'message-square-heart', t('nav.feedback'), t('fb.ctaSub'))}
-        ${tile('#/my', 'clipboard-list', t('report.track'), t('my.submissions'))}
+        ${userPrefs.get().mine?.length ? tile('#/my', 'clipboard-list', t('report.track'), t('my.submissions')) : ''}
       </div>
     </section>
   </div>`;
