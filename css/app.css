@@ -975,12 +975,14 @@ body[data-route="nav"] .bottom-nav, body[data-route="nav"] .toasts { bottom: 0; 
 .hs__dots button[aria-selected="true"] { width: 22px; background: #fff; }
 .hs__dots button::before { content: ''; position: absolute; inset: -9px -3px; }
 .hs__dots button { position: relative; }
-/* ขอบล่างเป็นคลื่นน้ำที่ขยับตลอด */
-.hs__wave { position: absolute; left: 0; bottom: -1px; z-index: 3; width: 200%; height: 26px; pointer-events: none; animation: hs-flow 9s linear infinite; }
-.hs__wave .w1 { fill: var(--cream); opacity: .55; }
-.hs__wave .w2 { fill: var(--cream); animation: hs-bob 4.5s ease-in-out infinite alternate; }
-@keyframes hs-flow { to { transform: translateX(-50%); } }
-@keyframes hs-bob { to { transform: translateY(3px); } }
+/* ขอบล่างเป็นคลื่นน้ำ 2 ชั้น ไหลสวนกันแบบวนต่อเนื่อง */
+.hs__wave { position: absolute; left: 0; right: 0; bottom: -1px; z-index: 3; height: 28px; overflow: hidden; pointer-events: none; }
+.hs__wave svg { position: absolute; left: 0; bottom: 0; width: 200%; max-width: none; height: 100%; will-change: transform; backface-visibility: hidden; }
+.hs__wave path { fill: var(--cream); }
+.hs__wave .wv1 { opacity: .5; animation: hs-flow 11s linear infinite; }
+.hs__wave .wv2 { animation: hs-flow-back 16s linear infinite; }
+@keyframes hs-flow { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(-50%, 0, 0); } }
+@keyframes hs-flow-back { from { transform: translate3d(-50%, 0, 0); } to { transform: translate3d(0, 0, 0); } }
 .hero:has(.hs) .hero__content { margin-top: 0; border-radius: 0; padding-top: .6rem; }
 @media (min-width: 640px) { .hs { height: 320px; } }
 @media (min-width: 960px) {
@@ -988,5 +990,5 @@ body[data-route="nav"] .bottom-nav, body[data-route="nav"] .toasts { bottom: 0; 
   .hs__wave { display: none; }
   .hero:has(.hs) .hero__content { padding-top: 0; }
 }
-@media (prefers-reduced-motion: reduce) { .hs__wave, .hs__wave .w2 { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .hs__wave svg { animation: none !important; } }
 .ne-photo .pe-photo { max-width: 320px; }

@@ -54,14 +54,18 @@ export function heroSlider() {
     </div>
     <span class="hs__credit">${list[0].credit}</span>
     ${list.length > 1 ? `<div class="hs__dots" role="tablist">${list.map((_, i) => `<button type="button" role="tab" aria-selected="${!i}" aria-label="${esc(t('hero.goto', { n: i + 1 }))}" data-go="${i}"></button>`).join('')}</div>` : ''}
-    <svg class="hs__wave" viewBox="0 0 1200 40" preserveAspectRatio="none" aria-hidden="true">
-      <path class="w1" d="M0 22 Q75 8 150 22 T300 22 T450 22 T600 22 T750 22 T900 22 T1050 22 T1200 22 V40 H0Z"/>
-      <path class="w2" d="M0 26 Q100 14 200 26 T400 26 T600 26 T800 26 T1000 26 T1200 26 V40 H0Z"/>
-    </svg>
+    <div class="hs__wave" aria-hidden="true">${wave(1200, 300, 9, 20, 'wv1')}${wave(1600, 400, 7, 25, 'wv2')}</div>
     <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="hs-water" x="-5%" y="-5%" width="110%" height="110%">
       <feTurbulence type="fractalNoise" baseFrequency="0.008 0.03" numOctaves="2" seed="3" result="n"/>
       <feDisplacementMap in="SourceGraphic" in2="n" scale="0" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
   </div>`;
+}
+
+// คลื่นไซน์ที่วนต่อกันพอดี: ความกว้างครึ่งหนึ่งเป็นจำนวนเต็มรอบ เลื่อนไป 50% แล้วภาพเหมือนเดิมเป๊ะ
+function wave(w, period, amp, mid, cls) {
+  let d = `M0 ${mid}`;
+  for (let x = 8; x <= w; x += 8) d += ` L${x} ${(mid - amp * Math.sin((x / period) * Math.PI * 2)).toFixed(2)}`;
+  return `<svg class="${cls}" viewBox="0 0 ${w} 40" preserveAspectRatio="none"><path d="${d} V40 H0Z"/></svg>`;
 }
 
 const ease = (x) => x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
