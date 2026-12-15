@@ -167,8 +167,13 @@ export const store = {
 
   // ── ประกาศ ──
   news({ includeHidden = false } = {}) {
-    return db.news.filter((n) => includeHidden || n.published)
+    return db.news.filter((n) => n.kind !== 'slide' && (includeHidden || n.published))
       .sort((a, b) => (b.pinned - a.pinned) || b.createdAt.localeCompare(a.createdAt));
+  },
+  // สไลด์หน้าแรก: เก็บรวมใน news (kind = 'slide') เพื่อใช้สิทธิ์เดิมบนเซิร์ฟเวอร์
+  slides({ includeHidden = false } = {}) {
+    return db.news.filter((n) => n.kind === 'slide' && (includeHidden || n.published))
+      .sort((a, b) => (a.order ?? 99) - (b.order ?? 99) || b.createdAt.localeCompare(a.createdAt));
   },
   upsertNews(data) {
     const existing = data.id && findIn('news', data.id);

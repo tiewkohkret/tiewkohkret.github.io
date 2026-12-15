@@ -21,7 +21,7 @@ import { isEvent, eventStatus, fmtRange } from '../lib/events.js';
 
 const TABS = [
   ['overview', 'bar-chart-3'], ['places', 'map-pin'], ['requests', 'clipboard-list'], ['flood', 'waves'], ['waste', 'trash-2'],
-  ['voice', 'message-circle'], ['feedback', 'message-square-heart'], ['routes', 'route'], ['news', 'megaphone'], ['i18n', 'languages'], ['stats', 'chart-column'], ['qr', 'qr-code'], ['system', 'settings'],
+  ['voice', 'message-circle'], ['feedback', 'message-square-heart'], ['routes', 'route'], ['news', 'megaphone'], ['slides', 'image'], ['i18n', 'languages'], ['stats', 'chart-column'], ['qr', 'qr-code'], ['system', 'settings'],
 ];
 // เข้าหน้าผู้ดูแลด้วยรหัสผ่านอย่างเดียว (เจ้าของเว็บตั้งไว้ เก็บเป็นค่าแฮช)
 // หมายเหตุ: บนเว็บไซต์ การ "บันทึกเข้าระบบกลาง" ยังตรวจสิทธิ์ที่เซิร์ฟเวอร์อีกชั้น — บัญชีที่มีสิทธิ์แก้ไข
@@ -79,7 +79,7 @@ export function render(root, { params, query }) {
       <nav>${TABS.map(([k, ic]) => `<a href="#/admin/${k}" class="${k === tab ? 'is-on' : ''}" ${k === tab ? 'aria-current="page"' : ''}>${icon(ic, 18)}<span>${esc(t('admin.tab.' + k))}</span>${badgeCount(k)}</a>`).join('')}</nav>
       <button type="button" class="btn btn--ghost btn--sm" data-act="logout">${icon('log-out', 16)}${esc(t('admin.signOut'))}</button>
     </aside>
-    <section class="admin__main"><div id="admin-ro"></div><div id="admin-main"></div></section>
+    <section class="admin__main">${tab !== 'overview' ? `<a class="admin-back" href="#/admin">${icon('chevron-left', 18)}${esc(t('admin.menuTitle'))}</a>` : ''}<div id="admin-ro"></div><div id="admin-main"></div></section>
   </div>`;
   if (readOnlyCloud()) root.querySelector('#admin-ro').innerHTML = `<p class="notice notice--demo">${icon('info', 16)} ${esc(t('admin.readOnly'))}</p>`;
   on(root, 'click', '[data-act="logout"]', async () => { await logout(); toast(t('admin.signedOut'), 'ok'); location.hash = '#/'; });
@@ -209,19 +209,24 @@ function viewOverview(main) {
     ['voice', db.voices.filter((v) => v.moderation === 'pending').length, 'admin.tab.voice'],
     ['feedback', store.feedback().filter((f) => f.status === 'received').length, 'admin.tab.feedback'],
   ];
-  main.innerHTML = `<h1>${esc(t('admin.tab.overview'))}</h1>
-    <div class="kpis">
+  const MENU = [
+    ['menu.g.work', [['requests', 'clipboard-list', 'clay'], ['flood', 'waves', 'river'], ['waste', 'trash-2', 'green'], ['voice', 'message-circle', 'clay'], ['feedback', 'message-square-heart', 'clay']]],
+    ['menu.g.site', [['slides', 'image', 'river'], ['news', 'megaphone', 'clay'], ['places', 'map-pin', 'clay'], ['routes', 'route', 'green'], ['i18n', 'languages', 'clay']]],
+    ['menu.g.tools', [['stats', 'chart-column', 'clay'], ['qr', 'qr-code', 'clay'], ['system', 'settings', 'clay']]],
+  ];
+  main.innerHTML = `<h1>${esc(t('admin.menuTitle'))}</h1>
+    <div class="kpis kpis--sm">
       ${kpi(store.places().length, 'admin.countPlaces', '#/admin/places', 'map-pin')}
       ${kpi(pendReq, 'admin.countReq', '#/admin/requests', 'clipboard-list')}
       ${kpi(openReports, 'admin.countReports', '#/admin/flood', 'triangle-alert')}
       ${kpi(db.voices.length, 'admin.countVoice', '#/admin/voice', 'message-circle')}
     </div>
-    <div class="two-col">
-      <section class="card"><h2 class="h-sm">${esc(t('admin.pendingWork'))}</h2>
-        <ul class="work-list">${work.map(([k, n, lab]) => `<li><a href="#/admin/${k}"><span>${esc(t(lab))}</span><b class="${n ? 'count' : 'muted'}">${n}</b></a></li>`).join('')}</ul></section>
-      <section class="card"><h2 class="h-sm">${esc(t('admin.recent'))}</h2>
-        <ul class="audit">${db.audit.slice(0, 10).map((a) => `<li><small class="muted">${esc(timeAgo(a.at))}</small> ${esc(a.action)}</li>`).join('') || `<li class="muted">${esc(t('c.empty'))}</li>`}</ul></section>
-    </div>
+    ${MENU.map(([g, items]) => `<section class="amenu"><h2 class="amenu__h">${esc(t(g))}</h2>
+      ${items.map(([k, ic, tone]) => `<a class="amenu__item" href="#/admin/${k}"><span class="amenu__ic amenu__ic--${tone}">${icon(ic, 22)}</span>
+        <span class="amenu__txt"><strong>${esc(t('admin.tab.' + k))}</strong><small>${esc(t('menu.d.' + k))}</small></span>${badgeCount(k)}${icon('chevron-right', 18, 'muted')}</a>`).join('')}
+    </section>`).join('')}
+    <details class="card amenu__recent"><summary>${esc(t('admin.recent'))}</summary>
+      <ul class="audit">${db.audit.slice(0, 10).map((a) => `<li><small class="muted">${esc(timeAgo(a.at))}</small> ${esc(a.action)}</li>`).join('') || `<li class="muted">${esc(t('c.empty'))}</li>`}</ul></details>
     <p class="notice">${icon('info', 16)} ${esc(t(storageNoteKey()))}</p>`;
 }
 
@@ -716,11 +721,6 @@ function viewNews(main) {
         <p class="hint">${esc(t('ev.hint'))}</p>
       </div>
       ${tri(t('voice.detail'), 'body', n.body, { area: true, rows: 3 })}
-      <div class="field"><label>${esc(t('admin.newsPhoto'))}</label><p class="hint">${esc(t('admin.newsPhotoHint'))}</p>
-        <div class="ne-photo" id="ne-photo"></div>
-        <label class="btn btn--sm btn--outline" id="ne-addph">${icon('image', 16)}${esc(t('c.attachPhoto'))}<input type="file" accept="image/*" class="sr-only" id="ne-phin"></label></div>
-      <div class="grid-2"><div class="field"><label for="ne-cr">${esc(t('admin.photoCredit'))}</label><input id="ne-cr" name="photoCredit" maxlength="120" value="${esc(n.photoCredit || '')}"></div>
-        <label class="check"><input type="checkbox" name="onHome" ${n.onHome !== false ? 'checked' : ''}><span>${esc(t('admin.newsOnHome'))}</span></label></div>
       <div class="grid-3"><div class="field"><label for="ne-l">${esc(t('c.status'))}</label><select id="ne-l" name="level">${selectOpts(['info', 'warning'], n.level, (v) => t('admin.level.' + v))}</select></div>
       <label class="check"><input type="checkbox" name="pinned" ${n.pinned ? 'checked' : ''}><span>${esc(t('admin.pinned'))}</span></label>
       <label class="check"><input type="checkbox" name="published" ${n.published ? 'checked' : ''}><span>${esc(t('admin.published'))}</span></label></div>
@@ -729,18 +729,6 @@ function viewNews(main) {
     const evBox = form.querySelector('.ev-fields');
     const syncKind = () => { evBox.hidden = form.querySelector('[name=kind]:checked').value !== 'event'; };
     form.querySelectorAll('[name=kind]').forEach((r) => r.addEventListener('change', syncKind)); syncKind();
-    let photo = n.photo || null;
-    const phBox = form.querySelector('#ne-photo');
-    const drawPh = () => {
-      phBox.innerHTML = photo ? `<figure class="pe-photo pe-photo--main"><img src="${esc(photo)}" alt=""><div class="pe-photo__acts"><button type="button" class="btn btn--sm btn--ghost danger" data-rmph>${icon('trash', 14)}${esc(t('c.removePhoto'))}</button></div></figure>` : '';
-      form.querySelector('#ne-addph').hidden = !!photo;
-    };
-    drawPh();
-    phBox.addEventListener('click', (e) => { if (e.target.closest('[data-rmph]')) { photo = null; drawPh(); } });
-    form.querySelector('#ne-phin').addEventListener('change', async (e) => {
-      const f = e.target.files[0]; e.target.value = '';
-      try { photo = await resizeImage(f, 1280, 0.72); drawPh(); } catch { toast('ไม่สามารถอ่านไฟล์รูปได้ / Could not read image', 'error'); }
-    });
     form.addEventListener('submit', (e) => {
       e.preventDefault(); const fd = new FormData(form); const title = readTri(fd, 'title');
       if (!title.th) { toast(t('c.requiredMsg'), 'warn'); return; }
@@ -752,13 +740,90 @@ function viewNews(main) {
         if (endDate && endDate < startDate) { toast(t('ev.badRange'), 'warn'); return; }
         ev = { kind, startDate, endDate, timeText: nullIfEmpty(readTri(fd, 'timeText')), where: nullIfEmpty(readTri(fd, 'where')), placeId: fd.get('placeId') || null };
       }
-      store.upsertNews({ ...n, ...ev, title, body: readTri(fd, 'body'), photo, photoCredit: (fd.get('photoCredit') || '').trim(), onHome: fd.get('onHome') === 'on', level: fd.get('level'), pinned: fd.get('pinned') === 'on', published: fd.get('published') === 'on' });
+      store.upsertNews({ ...n, ...ev, title, body: readTri(fd, 'body'), level: fd.get('level'), pinned: fd.get('pinned') === 'on', published: fd.get('published') === 'on' });
       m.close(); draw();
     });
   };
   on(main, 'click', '[data-act="new"]', () => editor(null));
   on(main, 'click', '[data-nedit]', (e, b) => editor(store.db.news.find((n) => n.id === b.dataset.nedit)));
   on(main, 'click', '[data-ndel]', async (e, b) => { if (await confirmDialog(t('admin.confirmDelete'))) { store.deleteNews(b.dataset.ndel); draw(); } });
+}
+
+// ═════════ สไลด์หน้าแรก (รูปประชาสัมพันธ์) ═════════
+function viewSlides(main) {
+  const draw = () => {
+    const list = store.slides({ includeHidden: true });
+    const today = new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10);
+    const state = (n) => !n.published ? t('sl.hidden') : (n.endDate && n.endDate < today) ? t('sl.ended') : (n.startDate && n.startDate > today) ? t('sl.waiting') : t('sl.showing');
+    main.innerHTML = `<div class="admin-head"><h1>${esc(t('admin.tab.slides'))}</h1>
+      <button type="button" class="btn btn--primary" data-act="new">${icon('plus', 18)}${esc(t('sl.new'))}</button></div>
+      <p class="hint">${esc(t('sl.intro'))}</p>
+      <div class="slide-list">${list.map((n, i) => `<article class="slide-row">
+        <img src="${esc(n.photo || '')}" alt="">
+        <div class="slide-row__txt"><b>${esc(tl(n.title) || '-')}</b>
+          <small class="muted">${esc(state(n))}${n.startDate || n.endDate ? ` · ${esc(n.startDate || '…')} – ${esc(n.endDate || '…')}` : ''}</small></div>
+        <div class="slide-row__acts">
+          <button type="button" class="btn btn--sm btn--ghost" data-up="${n.id}" ${i ? '' : 'disabled'} aria-label="${esc(t('sl.up'))}">${icon('arrow-up', 16)}</button>
+          <button type="button" class="btn btn--sm btn--outline" data-sedit="${n.id}">${icon('pencil', 14)}${esc(t('c.edit'))}</button>
+          <button type="button" class="btn btn--sm btn--ghost danger" data-sdel="${n.id}" aria-label="${esc(t('c.delete'))}">${icon('trash', 14)}</button></div>
+      </article>`).join('') || `<p class="muted">${esc(t('sl.empty'))}</p>`}</div>`;
+  };
+  draw();
+  const editor = (n) => {
+    n = n || { kind: 'slide', published: true };
+    const places = store.places().slice().sort((a, b) => tl(a.name).localeCompare(tl(b.name), 'th'));
+    const form = document.createElement('form'); form.className = 'form editor';
+    form.innerHTML = `<div class="field"><label>${esc(t('sl.photo'))} <span class="req">*</span></label><p class="hint">${esc(t('sl.photoHint'))}</p>
+        <div class="ne-photo" id="sl-photo"></div>
+        <label class="btn btn--outline" id="sl-addph">${icon('image', 18)}${esc(t('c.attachPhoto'))}<input type="file" accept="image/*" class="sr-only" id="sl-phin"></label></div>
+      ${tri(t('sl.title'), 'title', n.title)}
+      ${tri(t('sl.sub'), 'sub', n.sub)}
+      ${tri(t('sl.tag'), 'tag', n.tag)}
+      <div class="field"><label for="sl-p">${esc(t('sl.place'))}</label><select id="sl-p" name="placeId"><option value="">${esc(t('sl.placeNone'))}</option>
+        ${places.map((p) => `<option value="${esc(p.id)}" ${n.placeId === p.id ? 'selected' : ''}>${esc(tl(p.name))}</option>`).join('')}</select></div>
+      <div class="field"><label for="sl-l">${esc(t('sl.link'))}</label><input id="sl-l" name="link" inputmode="url" placeholder="https://… หรือ #/report" value="${esc(n.link || '')}"></div>
+      <div class="grid-2">
+        <div class="field"><label for="sl-s">${esc(t('sl.start'))}</label><input id="sl-s" name="startDate" type="date" value="${esc(n.startDate || '')}"></div>
+        <div class="field"><label for="sl-e">${esc(t('sl.end'))}</label><input id="sl-e" name="endDate" type="date" value="${esc(n.endDate || '')}"></div></div>
+      <div class="field"><label for="sl-cr">${esc(t('admin.photoCredit'))}</label><input id="sl-cr" name="photoCredit" maxlength="120" value="${esc(n.photoCredit || '')}"></div>
+      <label class="check"><input type="checkbox" name="published" ${n.published !== false ? 'checked' : ''}><span>${esc(t('sl.show'))}</span></label>
+      <div class="form-actions"><button type="submit" class="btn btn--primary">${icon('check', 18)}${esc(t('c.save'))}</button></div>`;
+    const m = openModal({ title: t(n.id ? 'c.edit' : 'sl.new'), body: form, wide: true });
+    let photo = n.photo || null;
+    const phBox = form.querySelector('#sl-photo');
+    const drawPh = () => {
+      phBox.innerHTML = photo ? `<figure class="pe-photo pe-photo--main"><img src="${esc(photo)}" alt=""><div class="pe-photo__acts"><button type="button" class="btn btn--sm btn--ghost danger" data-rmph>${icon('trash', 14)}${esc(t('c.removePhoto'))}</button></div></figure>` : '';
+      form.querySelector('#sl-addph').hidden = !!photo;
+    };
+    drawPh();
+    phBox.addEventListener('click', (e) => { if (e.target.closest('[data-rmph]')) { photo = null; drawPh(); } });
+    form.querySelector('#sl-phin').addEventListener('change', async (e) => {
+      const f = e.target.files[0]; e.target.value = '';
+      try { photo = await resizeImage(f, 1280, 0.72); drawPh(); } catch { toast('ไม่สามารถอ่านไฟล์รูปได้ / Could not read image', 'error'); }
+    });
+    form.addEventListener('submit', (e) => {
+      e.preventDefault(); const fd = new FormData(form); const title = readTri(fd, 'title');
+      if (!photo) { toast(t('sl.needPhoto'), 'warn'); return; }
+      if (!title.th) { toast(t('c.requiredMsg'), 'warn'); return; }
+      const startDate = fd.get('startDate') || null, endDate = fd.get('endDate') || null;
+      if (startDate && endDate && endDate < startDate) { toast(t('ev.badRange'), 'warn'); return; }
+      let link = (fd.get('link') || '').trim();
+      if (link && !/^(#\/|https?:\/\/)/.test(link)) link = 'https://' + link;
+      const order = n.order ?? (store.slides({ includeHidden: true }).length);
+      store.upsertNews({ ...n, kind: 'slide', photo, title, sub: readTri(fd, 'sub'), tag: readTri(fd, 'tag'), placeId: fd.get('placeId') || null, link: link || null,
+        startDate, endDate, photoCredit: (fd.get('photoCredit') || '').trim(), published: fd.get('published') === 'on', pinned: false, level: 'info', order });
+      m.close(); draw();
+    });
+  };
+  on(main, 'click', '[data-act="new"]', () => editor(null));
+  on(main, 'click', '[data-sedit]', (e, b) => editor(store.db.news.find((n) => n.id === b.dataset.sedit)));
+  on(main, 'click', '[data-sdel]', async (e, b) => { if (await confirmDialog(t('admin.confirmDelete'))) { store.deleteNews(b.dataset.sdel); draw(); } });
+  on(main, 'click', '[data-up]', (e, b) => {
+    const list = store.slides({ includeHidden: true }); const i = list.findIndex((n) => n.id === b.dataset.up); if (i < 1) return;
+    [list[i - 1], list[i]] = [list[i], list[i - 1]];
+    list.forEach((n, k) => { if (n.order !== k) store.upsertNews({ ...n, order: k }); });
+    draw();
+  });
 }
 
 // ═════════ ข้อมูล 3 ภาษา ═════════
@@ -983,4 +1048,4 @@ function viewSystem(main) {
   on(main, 'click', '[data-act="reset"]', async () => { if (await confirmDialog(t('admin.reset') + '? ' + t('admin.confirmDelete'))) { store.reset(); rerender(); } });
 }
 
-const VIEWS = { overview: viewOverview, places: viewPlaces, requests: viewRequests, flood: viewFlood, waste: viewWaste, voice: viewVoice, feedback: viewFeedback, routes: viewRoutes, news: viewNews, i18n: viewI18n, stats: viewStats, qr: viewQr, system: viewSystem };
+const VIEWS = { overview: viewOverview, places: viewPlaces, requests: viewRequests, flood: viewFlood, waste: viewWaste, voice: viewVoice, feedback: viewFeedback, routes: viewRoutes, news: viewNews, slides: viewSlides, i18n: viewI18n, stats: viewStats, qr: viewQr, system: viewSystem };
