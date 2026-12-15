@@ -1,14 +1,14 @@
 // Service Worker — ทำให้เปิดหน้าเว็บที่เคยโหลดได้แม้ไม่มีอินเทอร์เน็ต
 // หมายเหตุ: ข้อมูลรายงานคำนวณ "ความสดใหม่" จากเวลาปัจจุบันทุกครั้งที่แสดงผล
 // จึงไม่แสดงรายงานที่หมดอายุว่าเป็นสถานการณ์ปัจจุบัน แม้เปิดแบบออฟไลน์
-const VERSION = 'kk-v2.0';
+const VERSION = 'kk-v1.14.1-r';
 const SHELL = `${VERSION}-shell`;
 const TILES = `${VERSION}-tiles`;
 const FONTS = `${VERSION}-fonts`;
 const MAX_TILES = 400;
 
 const SHELL_FILES = [
-  './', 'index.html', 'manifest.webmanifest', 'css/tokens.css', 'css/app.css', 'css/v2.css',
+  './', 'index.html', 'manifest.webmanifest', 'css/tokens.css', 'css/app.css',
   'vendor/leaflet/leaflet.js', 'vendor/leaflet/leaflet.css',
   'assets/icons/icon.svg', 'assets/icons/icon-192.png', 'assets/icons/icon-512.png',
   'js/app.js', 'js/config.js',
@@ -17,7 +17,7 @@ const SHELL_FILES = [
   'js/lib/dom.js', 'js/lib/geo.js', 'js/lib/icons.js', 'js/lib/photo.js', 'js/lib/planner.js', 'js/lib/reports.js', 'js/lib/toast.js',
   'js/components/forms.js', 'js/components/map.js', 'js/components/mascot.js', 'js/components/modal.js', 'js/components/shell.js', 'js/components/ui.js',
   'js/pages/about.js', 'js/pages/guide.js', 'js/pages/admin.js', 'js/pages/contribute.js', 'js/pages/explore.js', 'js/pages/home.js', 'js/pages/map.js',
-  'js/pages/my.js', 'js/pages/place.js', 'js/pages/report.js', 'js/pages/voice.js', 'js/pages/feedback.js', 'js/lib/tracker.js', 'js/lib/nearby.js', 'js/lib/events.js', 'js/lib/qrcode.js', 'js/lib/router.js', 'js/pages/nav.js', 'js/lib/quest.js', 'js/lib/villages.js', 'js/components/heroSlider.js', 'js/components/cropper.js', 'assets/data/paths.json',
+  'js/pages/my.js', 'js/pages/place.js', 'js/pages/report.js', 'js/pages/voice.js', 'js/pages/feedback.js', 'js/lib/tracker.js', 'js/lib/nearby.js', 'js/lib/events.js', 'js/lib/qrcode.js', 'js/lib/router.js', 'js/pages/nav.js', 'js/lib/quest.js', 'js/lib/villages.js', 'js/components/heroSlider.js', 'assets/data/paths.json',
 ];
 
 self.addEventListener('install', (e) => {

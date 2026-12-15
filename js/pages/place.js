@@ -83,8 +83,9 @@ export function render(root, { params }) {
 
         <div class="action-bar">
           <a class="btn btn--primary" href="#/nav/${esc(p.id)}">${icon('navigation', 18)}${esc(t('place.navigate'))}</a>
-          <button type="button" class="btn btn--outline btn--icon${saved ? ' is-on' : ''}" data-act="save" aria-pressed="${saved}" aria-label="${esc(t(saved ? 'place.saved' : 'place.save'))}" title="${esc(t(saved ? 'place.saved' : 'place.save'))}">${icon(saved ? 'bookmark-check' : 'bookmark', 20)}</button>
-          <button type="button" class="btn btn--outline btn--icon" data-act="share" aria-label="${esc(t('place.share'))}" title="${esc(t('place.share'))}">${icon('share-2', 20)}</button>
+          <button type="button" class="btn btn--outline" data-act="save" aria-pressed="${saved}">${icon(saved ? 'bookmark-check' : 'bookmark', 18)}<span>${esc(t(saved ? 'place.saved' : 'place.save'))}</span></button>
+          <button type="button" class="btn btn--outline" data-act="share">${icon('share-2', 18)}${esc(t('place.share'))}</button>
+          <a class="btn btn--outline" href="#/edit/${esc(p.id)}">${icon('pencil', 18)}${esc(t('place.reportEdit'))}</a>
         </div>
 
         ${villageHtml}
@@ -106,16 +107,18 @@ export function render(root, { params }) {
         ${section(t('place.access'), 'footprints', accessHtml)}
         <section class="info-block">
           <h2 class="h-sm">${icon('map-pin', 18)}${esc(t('c.location'))}</h2>
-          <a class="mini-map-link" href="#/map?place=${esc(p.id)}" aria-label="${esc(t('c.viewOnMap'))}"><div class="mini-map" id="mini-map"></div><span class="mini-map__cta">${icon('map', 14)}${esc(t('c.viewOnMap'))}</span></a>
+          <div class="mini-map" id="mini-map"></div>
           ${p.coordStatus !== 'verified' ? `<p class="small muted">${esc(t(p.coordStatus === 'osm' ? 'place.coordNoteOsm' : p.coordStatus === 'osm-approx' ? 'place.coordNoteOsmApprox' : 'place.coordNote'))}</p>` : ''}
-          <p class="small"><a href="${geoUri(p)}" target="_blank" rel="noopener">${icon('external-link', 14)} Google Maps</a></p>
+          <div class="action-row">
+            <a class="btn btn--sm btn--outline" href="#/map?place=${esc(p.id)}">${icon('map', 16)}${esc(t('c.viewOnMap'))}</a>
+            <a class="btn btn--sm btn--outline" href="${geoUri(p)}" target="_blank" rel="noopener">${icon('external-link', 16)}Google Maps</a>
+          </div>
         </section>
         ${inVillage ? '' : section(t('place.nearby'), 'compass', `<div class="place-list">${near.map(({ item, d }) => placeRow(item, fmtDistance(d))).join('')}</div>`)}
         <section class="meta">
           <p>${icon('file-text', 14)} <b>${esc(t('c.source'))}:</b> ${esc(tl(p.source) || '-')}</p>
           ${p.sourceLinks?.length ? `<p>${icon('external-link', 14)} <b>${esc(t('place.links'))}:</b> ${p.sourceLinks.map((l) => `<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)}</a>`).join(' · ')}</p>` : ''}
           <p>${icon('calendar', 14)} <b>${esc(t('c.updated'))}:</b> ${esc(fmtDate(p.updatedAt))}</p>
-          <p><a class="link-edit" href="#/edit/${esc(p.id)}">${icon('pencil', 14)} ${esc(t('place.reportEdit'))}</a></p>
         </section>
       </aside>
     </div>

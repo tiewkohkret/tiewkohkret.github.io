@@ -69,10 +69,12 @@ const SOURCES = [
 const FERRIES = [['p-pier-sanam', 'p-pier-poramai', true], ['p-pier-klangkret', 'p-pier-pafai'], ['p-pier-bangchak', 'p-pier-saothong'], ['p-pier-lopchai', 'p-pier-ongang'], ['p-pier-pakkret', null]];
 const ASK = { th: 'สอบถามค่าโดยสารที่ท่าเรือ', en: 'Ask the fare at the pier', zh: '票价请在码头询问' };
 
+const VILLAGE_IDS = ['v-latkret', 'v-salakun-nok', 'v-salakun-nai', 'v-khlongsa', 'v-thanam', 'v-saothong', 'p-ongang'];
 
 const block = (id, ic, title, body) => `<section class="guide-block" id="${id}"><h2 class="h-sm">${icon(ic, 20)}${esc(title)}</h2>${body}</section>`;
 
 export function render(root) {
+  const villages = VILLAGE_IDS.map((id) => store.place(id)).filter(Boolean);
   const ph = PHOTOS.walkStreet;
   root.innerHTML = `
   <article class="page narrow guide">
@@ -81,7 +83,7 @@ export function render(root) {
       <h1>${esc(t('guide.title'))}</h1>
       <p class="lead">${esc(t('guide.sub'))}</p>
       <nav class="guide-toc" aria-label="${esc(t('guide.toc'))}">
-        ${[['go', 'guide.go'], ['history', 'guide.history'], ['food', 'guide.food'], ['manners', 'guide.manners']]
+        ${[['go', 'guide.go'], ['history', 'guide.history'], ['villages', 'guide.villages'], ['food', 'guide.food'], ['manners', 'guide.manners']]
           .map(([a, k]) => `<a class="chip" href="#/guide#${a}">${esc(t(k))}</a>`).join('')}
       </nav>
     </header>
@@ -90,12 +92,12 @@ export function render(root) {
       <div><h3>${esc(tl(s.title))}</h3><p>${esc(tl(s.body))}</p><a class="link-more" href="${s.link}">${esc(t('guide.seeOnMap'))}${icon('chevron-right', 16)}</a></div></li>`).join('')}</ol>
       <div class="action-row"><a class="btn btn--primary btn--lg" href="#/route/r-first">${icon('footprints', 20)}${esc(t('guide.startRoute'))}</a>
       <a class="btn btn--outline btn--lg" href="#/map">${icon('map', 20)}${esc(t('home.openMap'))}</a></div>
-      <details class="fold" id="ferries"><summary>${icon('ship', 18)} ${esc(t('guide.crossings'))}</summary>
+      <h3 class="h-xs" id="ferries">${icon('ship', 18)} ${esc(t('guide.crossings'))}</h3>
       <p class="small muted">${esc(t('guide.crossingsSub'))}</p>
       <div class="ferry-list">${FERRIES.map(([a, b, main]) => { const A = store.place(a); const B = b && store.place(b); if (!A) return '';
         return `<a class="ferry-row${main ? ' is-main' : ''}" href="#/place/${esc(a)}"><span class="ferry-row__ic">${icon('ship', 20)}</span>
           <span><b>${esc(tl(A.name).replace(/\s*\(.*\)$/, ''))}${B ? ` ⇄ ${esc(tl(B.name).replace(/\s*\(.*\)$/, ''))}` : ''}</b>
-          <small>${icon('clock', 12)} ${esc(tl(A.hours) || '')}${A.price && tl(A.price) !== tl(ASK) ? ` · ${esc(tl(A.price))}` : ''}</small></span>${icon('chevron-right', 18)}</a>`; }).join('')}</div></details>
+          <small>${icon('clock', 12)} ${esc(tl(A.hours) || '')}${A.price && tl(A.price) !== tl(ASK) ? ` · ${esc(tl(A.price))}` : ''}</small></span>${icon('chevron-right', 18)}</a>`; }).join('')}</div>
       <ul class="check-list tips">${TIPS.map((x) => `<li>${icon(x.ic, 18)}<span>${esc(tl(x.t))}</span></li>`).join('')}</ul>`)}
 
     ${block('history', 'landmark', t('guide.history'), `
@@ -103,6 +105,11 @@ export function render(root) {
       <p>${esc(t('guide.h2'))}</p>
       <p>${esc(t('guide.h3'))}</p>
       <p>${esc(t('guide.h4'))}</p>`)}
+
+    ${block('villages', 'house', t('guide.villages'), `<p class="muted">${esc(t('guide.villagesSub'))}</p>
+      <div class="village-list">${villages.map((v) => `<a class="village-card" href="#/place/${esc(v.id)}">
+        <span class="village-card__no">${esc(String(v.villageNo))}</span>
+        <span><b>${esc(tl(v.name).replace(/\s*[(（].*$/, ''))}</b><small>${esc(tl(v.summary))}</small></span>${icon('chevron-right', 18)}</a>`).join('')}</div>`)}
 
     ${block('food', 'utensils', t('guide.food'), `<ul class="check-list">${FOOD.map((x) => `<li>${icon(x.ic, 18)}<span>${esc(tl(x.t))}</span></li>`).join('')}</ul>
       <h3 class="h-xs">${esc(t('guide.traditions'))}</h3>

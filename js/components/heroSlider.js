@@ -6,7 +6,7 @@ import { esc } from '../lib/dom.js';
 import { icon } from '../lib/icons.js';
 import { PHOTOS } from '../data/photos.js';
 import { photoCredit } from './ui.js';
-import { todayBkk } from '../lib/events.js';
+import { events, isEvent, fmtRange } from '../lib/events.js';
 
 const CURATED = [
   { ph: 'mutao', tag: 'see', place: 'p-mutao' },
@@ -19,12 +19,13 @@ const CURATED = [
 
 function slides() {
   const out = [];
-  // 1) รูปประชาสัมพันธ์ที่ผู้ดูแลใส่ในหน้า "สไลด์หน้าแรก" (ช่วงวันที่ถ้ากำหนดไว้)
-  const today = todayBkk();
-  for (const n of store.slides()) {
-    if (!n.photo || (n.startDate && n.startDate > today) || (n.endDate && n.endDate < today)) continue;
-    out.push({ src: n.photo, tag: tl(n.tag) || t('hero.tag.news'), title: tl(n.title), sub: tl(n.sub) || '',
-      href: n.newsId && store.news().some((x) => x.id === n.newsId) ? `#/report/news/${n.newsId}` : `#/report/news/${n.id}`, credit: n.photoCredit ? esc(n.photoCredit) : '', promo: true });
+  // 1) ข่าว/งานเทศกาลที่มีรูป และผู้ดูแลเลือกให้ขึ้นหน้าแรก (งานที่จบแล้วไม่แสดง)
+  const live = new Set(events().map((e) => e.id));
+  for (const n of store.news()) {
+    if (!n.photo || n.onHome === false) continue;
+    if (isEvent(n) && !live.has(n.id)) continue;
+    out.push({ src: n.photo, tag: t(isEvent(n) ? 'hero.tag.event' : 'hero.tag.news'), title: tl(n.title),
+      sub: isEvent(n) ? fmtRange(n) : '', href: isEvent(n) ? '#/report#events' : '#/report', credit: n.photoCredit ? esc(n.photoCredit) : '', promo: true });
   }
   // 2) ร้าน/สถานที่ที่ผู้ดูแลใส่รูปเองและติดดาวแนะนำ
   for (const p of store.places()) {
