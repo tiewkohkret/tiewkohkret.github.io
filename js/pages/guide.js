@@ -122,7 +122,11 @@ export function render(root) {
       <li><a href="tel:1669">${icon('phone', 16)}1669</a> ${esc(t('guide.ems'))}</li>
       <li><a href="tel:1155">${icon('phone', 16)}1155</a> ${esc(t('guide.touristPolice'))}</li>
       <li><a href="tel:191">${icon('phone', 16)}191</a> ${esc(t('guide.police'))}</li>
-      <li><a href="#/place/o-sao">${icon('building-2', 16)}${esc(t('cat.office'))}</a></li></ul>`)}
+      <li><a href="#/place/h-pakkret">${icon('cross', 16)}${esc(t('guide.hospital'))}</a></li>
+      <li><a href="#/place/o-sao">${icon('building-2', 16)}${esc(t('cat.office'))}</a></li></ul>
+      <h3 class="h-xs">${esc(t('guide.islandHealth'))}</h3>
+      <ul class="bullets"><li>${esc(t('guide.rpsSalakun'))} <a href="tel:029608191">02-960-8191</a></li><li>${esc(t('guide.rpsSaothong'))}</li></ul>
+      <p class="small muted">${esc(t('guide.rpsNote'))} <a href="https://www.kohkred-sao.go.th/public/list_upload/backend/list_710/files_1789_1.pdf" target="_blank" rel="noopener">${esc(t('guide.rpsSrc'))}</a></p>`)}
 
     <section class="meta">
       <p>${icon('file-text', 14)} <b>${esc(t('place.links'))}:</b> ${SOURCES.map(([l, u]) => `<a href="${u}" target="_blank" rel="noopener">${esc(l)}</a>`).join(' · ')}</p>
