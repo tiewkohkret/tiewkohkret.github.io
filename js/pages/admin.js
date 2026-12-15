@@ -716,6 +716,11 @@ function viewNews(main) {
         <p class="hint">${esc(t('ev.hint'))}</p>
       </div>
       ${tri(t('voice.detail'), 'body', n.body, { area: true, rows: 3 })}
+      <div class="field"><label>${esc(t('admin.newsPhoto'))}</label><p class="hint">${esc(t('admin.newsPhotoHint'))}</p>
+        <div class="ne-photo" id="ne-photo"></div>
+        <label class="btn btn--sm btn--outline" id="ne-addph">${icon('image', 16)}${esc(t('c.attachPhoto'))}<input type="file" accept="image/*" class="sr-only" id="ne-phin"></label></div>
+      <div class="grid-2"><div class="field"><label for="ne-cr">${esc(t('admin.photoCredit'))}</label><input id="ne-cr" name="photoCredit" maxlength="120" value="${esc(n.photoCredit || '')}"></div>
+        <label class="check"><input type="checkbox" name="onHome" ${n.onHome !== false ? 'checked' : ''}><span>${esc(t('admin.newsOnHome'))}</span></label></div>
       <div class="grid-3"><div class="field"><label for="ne-l">${esc(t('c.status'))}</label><select id="ne-l" name="level">${selectOpts(['info', 'warning'], n.level, (v) => t('admin.level.' + v))}</select></div>
       <label class="check"><input type="checkbox" name="pinned" ${n.pinned ? 'checked' : ''}><span>${esc(t('admin.pinned'))}</span></label>
       <label class="check"><input type="checkbox" name="published" ${n.published ? 'checked' : ''}><span>${esc(t('admin.published'))}</span></label></div>
@@ -724,6 +729,18 @@ function viewNews(main) {
     const evBox = form.querySelector('.ev-fields');
     const syncKind = () => { evBox.hidden = form.querySelector('[name=kind]:checked').value !== 'event'; };
     form.querySelectorAll('[name=kind]').forEach((r) => r.addEventListener('change', syncKind)); syncKind();
+    let photo = n.photo || null;
+    const phBox = form.querySelector('#ne-photo');
+    const drawPh = () => {
+      phBox.innerHTML = photo ? `<figure class="pe-photo pe-photo--main"><img src="${esc(photo)}" alt=""><div class="pe-photo__acts"><button type="button" class="btn btn--sm btn--ghost danger" data-rmph>${icon('trash', 14)}${esc(t('c.removePhoto'))}</button></div></figure>` : '';
+      form.querySelector('#ne-addph').hidden = !!photo;
+    };
+    drawPh();
+    phBox.addEventListener('click', (e) => { if (e.target.closest('[data-rmph]')) { photo = null; drawPh(); } });
+    form.querySelector('#ne-phin').addEventListener('change', async (e) => {
+      const f = e.target.files[0]; e.target.value = '';
+      try { photo = await resizeImage(f, 1280, 0.72); drawPh(); } catch { toast('ไม่สามารถอ่านไฟล์รูปได้ / Could not read image', 'error'); }
+    });
     form.addEventListener('submit', (e) => {
       e.preventDefault(); const fd = new FormData(form); const title = readTri(fd, 'title');
       if (!title.th) { toast(t('c.requiredMsg'), 'warn'); return; }
@@ -735,7 +752,7 @@ function viewNews(main) {
         if (endDate && endDate < startDate) { toast(t('ev.badRange'), 'warn'); return; }
         ev = { kind, startDate, endDate, timeText: nullIfEmpty(readTri(fd, 'timeText')), where: nullIfEmpty(readTri(fd, 'where')), placeId: fd.get('placeId') || null };
       }
-      store.upsertNews({ ...n, ...ev, title, body: readTri(fd, 'body'), level: fd.get('level'), pinned: fd.get('pinned') === 'on', published: fd.get('published') === 'on' });
+      store.upsertNews({ ...n, ...ev, title, body: readTri(fd, 'body'), photo, photoCredit: (fd.get('photoCredit') || '').trim(), onHome: fd.get('onHome') === 'on', level: fd.get('level'), pinned: fd.get('pinned') === 'on', published: fd.get('published') === 'on' });
       m.close(); draw();
     });
   };

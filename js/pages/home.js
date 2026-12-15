@@ -4,11 +4,11 @@ import { esc } from '../lib/dom.js';
 import { icon } from '../lib/icons.js';
 import { activeFloods } from '../lib/reports.js';
 import { routeCard } from './explore.js';
-import { placeCard, sectionHead, photoCredit } from '../components/ui.js';
-import { PHOTOS } from '../data/photos.js';
+import { placeCard, sectionHead } from '../components/ui.js';
 import { getFloodLevel } from '../data/categories.js';
 import { events, eventCard } from '../lib/events.js';
 import { villages, placesByVillage } from '../lib/villages.js';
+import { heroSlider, mountHeroSlider } from '../components/heroSlider.js';
 
 const quick = [
   { k: 'home.act.temple', ic: 'church', href: '#/map?cat=temple' },
@@ -61,7 +61,7 @@ export function render(root) {
 
   root.innerHTML = `
   <section class="hero">
-    ${PHOTOS.mutao ? `<figure class="hero__photo"><img src="${PHOTOS.mutao.src}" alt="${esc(t('home.heroAlt'))}" fetchpriority="high"><figcaption>${photoCredit(PHOTOS.mutao)}</figcaption></figure>` : ''}
+    ${heroSlider()}
     <div class="hero__content">
       <h1>${esc(t('home.heroTitle'))}</h1>
       <p class="hero__sub">${esc(t('home.heroSub'))}</p>
@@ -97,6 +97,7 @@ export function render(root) {
     </footer>
   </div>`;
 
+  mountHeroSlider(root);
   root.querySelector('#home-search').addEventListener('submit', (e) => {
     e.preventDefault();
     const q = new FormData(e.target).get('q').trim();

@@ -14,7 +14,7 @@ const PENDING = T('รอข้อมูลจากชุมชน / เจ้�
 const NO_HIST = T('ยังไม่พบประวัติที่ยืนยันได้จากแหล่งข้อมูลสาธารณะ หากคุณทราบความเป็นมา กด "แจ้งแก้ไขข้อมูล" เพื่อช่วยเพิ่มได้',
   'No verifiable history found in public sources yet. If you know the story, tap "Suggest an edit" to add it.',
   '尚未在公开资料中找到可核实的历史。如果您了解，请点击“建议修改”补充。');
-const SHOP_HIST = T('ร้านในชุมชน ยังไม่มีข้อมูลความเป็นมาของร้าน — เจ้าของร้านเพิ่มได้ผ่าน "แจ้งแก้ไขข้อมูล"',
+const SHOP_HIST = T('ร้านในชุมชน ยังไม่มีข้อมูลความเป็นมาของร้าน เจ้าของร้านเพิ่มได้ผ่าน "แจ้งแก้ไขข้อมูล"',
   'A local business. No shop history yet — the owner can add it via "Suggest an edit".',
   '社区店铺，暂无店铺历史，店主可通过“建议修改”补充。');
 const SRC_OSM = T('ชื่อและพิกัดจาก OpenStreetMap · ความเป็นมาสรุปจากแหล่งสาธารณะตามลิงก์ด้านล่าง (รอตรวจสอบกับชุมชน)', 'Name & position from OpenStreetMap · history summarised from the public sources linked below (pending community check)', '名称与位置来自 OpenStreetMap · 历史摘自下方公开来源（待社区核实）');

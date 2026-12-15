@@ -42,8 +42,8 @@ const ETIQUETTE = [
 ];
 
 const FOOD = [
-  { ic: 'utensils', t: T('ทอดมันหน่อกะลา — ของกินขึ้นชื่อของเกาะ', 'Tod man nor kala — fried fish cakes with galangal shoots, the island’s signature snack', '姜花笋炸鱼饼 — 岛上招牌小吃') },
-  { ic: 'soup', t: T('ข้าวแช่ — อาหารมอญ ข้าวในน้ำลอยดอกไม้ กินกับเครื่องเคียง', 'Khao chae — Mon-style rice in scented cool water with side dishes', '冰镇花香水泡饭 — 孟族风味，配小菜') },
+  { ic: 'utensils', t: T('ทอดมันหน่อกะลา ของกินขึ้นชื่อของเกาะ', 'Tod man nor kala — fried fish cakes with galangal shoots, the island’s signature snack', '姜花笋炸鱼饼 — 岛上招牌小吃') },
+  { ic: 'soup', t: T('ข้าวแช่ อาหารมอญ ข้าวในน้ำลอยดอกไม้ กินกับเครื่องเคียง', 'Khao chae — Mon-style rice in scented cool water with side dishes', '冰镇花香水泡饭 — 孟族风味，配小菜') },
   { ic: 'coffee', t: T('ขนมไทยและเครื่องดื่มตามร้านริมทาง', 'Thai sweets and drinks along the walkway', '步道旁的泰式甜点与饮品') },
   { ic: 'amphora', t: T('ของฝาก: เครื่องปั้นดินเผาเกาะเกร็ด ทั้งชิ้นเล็กและงานแกะลาย', 'Souvenirs: Ko Kret pottery, from small pieces to carved work', '伴手礼：格叻岛陶器，从小件到雕花作品') },
 ];
