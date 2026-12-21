@@ -6,6 +6,8 @@ import { icon } from '../lib/icons.js';
 import { planRoute, routeStats } from '../lib/planner.js';
 import { floodsNear } from '../lib/reports.js';
 import { getQuest, startQuest, questDone } from '../lib/quest.js';
+import { COSTUMES, costumeFor, starsFor } from '../lib/story.js';
+import { ongSvg } from '../components/ong.js';
 import { placeCard, pageHead, sectionHead, catBadge, placeFlags } from '../components/ui.js';
 import { createMap, routeLayer, placeIcon, mapAvailable, L } from '../components/map.js';
 
@@ -112,7 +114,11 @@ export function renderRoute(root, { params }) {
     ${pageHead(tl(r.name), tl(r.summary), '#/explore#routes')}
     <div class="route-page">
       <div>
-        <div class="quest-box">
+        <div class="quest-box quest-box--story">
+          <div class="quest-box__hero">${ongSvg({ size: 64, need: done ? null : 'crack', yay: !!done, wear: done ? [costumeFor(r)] : [] })}
+            <div><b>${esc(t('story.title'))}</b>
+            <small>${COSTUMES[costumeFor(r)].emoji} ${esc(t('story.rewardPreview', { c: tl(COSTUMES[costumeFor(r)].name) }))}</small>
+            ${done ? `<span class="story-stars story-stars--sm">${'★'.repeat(starsFor(done.best ?? done.helped ?? 0, done.total))}<span>${'★'.repeat(3 - starsFor(done.best ?? done.helped ?? 0, done.total))}</span></span>` : ''}</div></div>
           ${q ? `<a class="btn btn--primary btn--lg" href="#/nav/${esc(stops[q.i]?.id || '')}?quest=1" data-act="q-resume">${icon('navigation', 20)}${esc(t('quest.resume', { n: q.i + 1 }))}</a>
               <button type="button" class="btn btn--outline" data-act="q-start">${icon('refresh-cw', 18)}${esc(t('quest.restart'))}</button>`
             : `<button type="button" class="btn btn--primary btn--lg" data-act="q-start">${icon('flag', 20)}${esc(t('quest.start'))}</button>`}

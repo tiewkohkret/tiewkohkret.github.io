@@ -4,6 +4,24 @@ import { store, userPrefs } from '../data/store.js';
 import { esc, on } from '../lib/dom.js';
 import { icon } from '../lib/icons.js';
 import { fbStatusBadge } from './feedback.js';
+import { COSTUMES, costumeFor, closet } from '../lib/story.js';
+import { ongSvg } from '../components/ong.js';
+
+// ตู้เสื้อผ้าน้องโอ่งอ่าง: ชุดที่ได้จากการทำภารกิจจบแต่ละเส้นทาง
+function closetSection() {
+  const have = closet();
+  const routes = store.routes().filter((r) => r.published !== false);
+  const rows = Object.keys(COSTUMES).map((k) => {
+    const from = routes.find((r) => costumeFor(r) === k);
+    if (!from && !have.includes(k)) return '';
+    const got = have.includes(k);
+    return `<li class="closet__item${got ? ' is-got' : ''}"><span class="closet__emo">${got ? COSTUMES[k].emoji : '🔒'}</span>
+      <span><b>${esc(tl(COSTUMES[k].name))}</b><small>${got ? '' : esc(t('story.locked')) + ' · '}${from ? `<a href="#/route/${esc(from.id)}">${esc(t('story.from', { r: tl(from.name) }))}</a>` : ''}</small></span></li>`;
+  }).join('');
+  return `<section class="anchor closet" id="closet"><h2>${esc(t('story.closet'))}</h2>
+    <div class="closet__box"><div class="closet__ong">${ongSvg({ size: 110, yay: have.length > 0, wear: have })}</div>
+      <div><p class="muted small">${esc(t('story.closetSub'))}</p><ul class="closet__list">${rows}</ul></div></div></section>`;
+}
 import { pageHead, placeRow, reqStatusBadge, wasteStatusBadge, verifyBadge, voiceStatusBadge, floodLevelChip } from '../components/ui.js';
 
 function subRow(m) {
@@ -29,6 +47,7 @@ export function render(root) {
   const places = store.places().filter((p) => !['bin', 'toilet'].includes(p.category));
   root.innerHTML = `<div class="page narrow">
     ${pageHead(t('my.title'), t('my.deviceNote'))}
+    ${closetSection()}
     <section><h2>${icon('bookmark', 20)} ${esc(t('my.saved'))}</h2>
       ${saved.length ? `<div class="place-list">${saved.map((p) => placeRow(p)).join('')}</div>` : `<p class="muted">${esc(t('my.noSaved'))}</p>`}</section>
     <section><h2>${icon('clipboard-list', 20)} ${esc(t('my.submissions'))}</h2>

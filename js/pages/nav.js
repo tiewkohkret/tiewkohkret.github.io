@@ -11,7 +11,11 @@ import { distance, geoUri } from '../lib/geo.js';
 import { createMap, placeIcon, liveUserIcon, mapAvailable, L } from '../components/map.js';
 import { tracker, startTracking, stopTracking, enableCompass } from '../lib/tracker.js';
 import { loadPaths, findRoute, progressOn } from '../lib/router.js';
-import { getQuest, questStops, completeStop } from '../lib/quest.js';
+import { getQuest, questStops, completeStop, saveQuest } from '../lib/quest.js';
+import { ITEMS, itemFor, needOf, problemText, choicesFor, COSTUMES, costumeFor, starsFor, closet } from '../lib/story.js';
+import { ongSvg } from '../components/ong.js';
+import { saveRewardCard } from '../lib/rewardCard.js';
+import { toast } from '../lib/toast.js';
 
 const START_PIER = 'p-pier-sanam'; // ท่าเรือหลักฝั่งปากเกร็ด (ใช้แสดงเส้นทางตัวอย่างเมื่อยังไม่รู้ตำแหน่ง)
 const FAR_M = 1500; // ห่างทางเดินบนเกาะเกินนี้ = ยังไม่ถึงเกาะ
@@ -65,6 +69,11 @@ export function render(root, { params, query }) {
   const qRoute = quest ? store.route(quest.routeId) : null;
   const back = quest ? `#/route/${encodeURIComponent(quest.routeId)}` : `#/place/${encodeURIComponent(dest.id)}`;
   const prevStop = quest && quest.i > 0 ? qStops[quest.i - 1] : null;
+  if (quest) { quest.helped ||= []; quest.bag ||= []; }
+  // ขั้นของเนื้อเรื่อง: intro (เปิดเรื่อง) | puzzle (ถึงจุด เลือกของช่วยน้อง) | fixed (ช่วยสำเร็จ)
+  if (quest && quest.i === 0 && !quest.intro) S.story = 'intro';
+  const shortName = (p) => tl(p?.name || '').replace(/\s*[(（].*$/, '');
+  const itemLabel = (k) => `${ITEMS[k].emoji} ${tl(ITEMS[k].name)}`;
 
   root.innerHTML = `
   <section class="navview" aria-label="${esc(t('go.title'))}">
@@ -176,7 +185,8 @@ export function render(root, { params, query }) {
     if (!quest) return '';
     const dots = qStops.map((p, i) => `<span class="qdot ${quest.done.includes(p.id) ? 'is-done' : ''} ${i === quest.i ? 'is-cur' : ''}"></span>`).join('');
     return `<div class="quest-bar"><div class="quest-bar__t">${icon('flag', 14)}<span>${esc(t('quest.label', { r: tl(qRoute.name), n: quest.i + 1, t: qStops.length }))}</span></div>
-      <div class="qdots" aria-hidden="true">${dots}</div>
+      <div class="qdots" aria-hidden="true">${dots}</div><span class="qhearts" title="${esc(t('story.heart'))}">❤️ ${quest.helped.length}</span>
+      ${S.phase === 'arrived' || S.phase === 'finished' ? '' : `<div class="quest-mission">${ongSvg({ size: 34, need: needOf(dest) })}<span>${esc(t('story.mission', { i: itemLabel(itemFor(dest)), p: shortName(dest) }))}</span></div>`}
       ${S.phase === 'arrived' || S.phase === 'finished' ? '' : `<div class="quest-bar__acts"><button type="button" class="linkish" data-act="q-here">${icon('circle-check', 14)}${esc(t('quest.here'))}</button><button type="button" class="linkish" data-act="q-skip">${esc(t('quest.skip'))} ${icon('chevron-right', 14)}</button></div>`}</div>`;
   }
 
@@ -197,17 +207,50 @@ export function render(root, { params, query }) {
       return;
     }
     if (S.phase === 'finished') {
-      card.innerHTML = `<div class="quest-win"><div class="quest-win__ic">${icon('flag', 34)}</div>
-          <h2>${esc(t('quest.finished'))}</h2><p>${esc(tl(qRoute.name))}</p>
-          <p class="muted">${esc(t('quest.finishedSub', { v: S.win.done.length, t: S.win.total, m: fmtDuration(Math.max(1, Math.round((Date.now() - S.win.startedAt) / 60000))) }))}</p></div>
-        <div class="nav-card__btns"><a class="btn btn--primary" href="${back}">${esc(t('quest.backRoute'))}</a><a class="btn btn--outline" href="#/explore#routes">${esc(t('quest.otherRoutes'))}</a></div>`;
+      const cos = costumeFor(qRoute), stars = starsFor(S.win.helped, S.win.total);
+      const mins = fmtDuration(Math.max(1, Math.round((Date.now() - S.win.startedAt) / 60000)));
+      card.innerHTML = `<div class="story-win">
+          <div class="confetti" aria-hidden="true">${Array.from({ length: 18 }, (_, i) => `<i style="--i:${i}"></i>`).join('')}</div>
+          ${ongSvg({ size: 120, yay: true, wear: closet(), cls: 'ong--dance' })}
+          <h2>${esc(t('story.winTitle'))}</h2>
+          <p>${esc(t('story.winBody'))}</p>
+          <p class="story-reward">${COSTUMES[cos].emoji} ${esc(t('story.reward', { c: tl(COSTUMES[cos].name) }))}</p>
+          <p class="story-stars" aria-label="${stars}/3">${'★'.repeat(stars)}<span>${'★'.repeat(3 - stars)}</span></p>
+          <p class="muted small">${esc(t('story.helped', { h: S.win.helped, t: S.win.total, m: mins }))}</p></div>
+        <div class="nav-card__btns"><button type="button" class="btn btn--primary" data-act="q-card">${icon('download', 18)}${esc(t('story.card'))}</button>
+          <a class="btn btn--outline" href="#/my#closet">${esc(t('story.closet'))}</a></div>
+        <a class="nav-card__more" href="${back}">${esc(t('quest.backRoute'))} ${icon('chevron-right', 14)}</a>`;
+      return;
+    }
+    if (S.phase === 'arrived' && quest && S.story === 'fixed') {
+      const next = qStops[quest.i + 1], k = itemFor(dest);
+      card.innerHTML = `${questBar()}<div class="story">
+          <div class="story__ong">${ongSvg({ size: 92, yay: true, wear: closet(), cls: 'ong--jump' })}<span class="story__heart">${esc(t('story.heart'))}</span></div>
+          <div class="story__txt"><p class="bubble">${esc(tl(ITEMS[k].fix))}</p>
+          ${next ? `<p class="story__then"><b>${esc(t('story.then'))}</b> ${esc(problemText(qStops, quest.i + 1))}</p>` : ''}</div></div>
+        <div class="nav-card__btns"><button type="button" class="btn btn--primary" data-act="q-next">${icon(next ? 'navigation' : 'heart', 18)}${esc(next ? t('story.toNext', { p: shortName(next) }) : t('story.claim'))}</button></div>
+        <a class="nav-card__more" href="#/place/${esc(dest.id)}">${esc(t('go.seePlace'))} ${icon('chevron-right', 14)}</a>`;
       return;
     }
     if (S.phase === 'arrived' && quest) {
-      const next = qStops[quest.i + 1];
-      card.innerHTML = `${questBar()}<div class="nav-done">${icon('circle-check', 28)}<div><b>${esc(t('quest.reached', { n: quest.i + 1 }))}</b><small>${name}</small></div></div>
-        <div class="nav-card__btns"><button type="button" class="btn btn--primary" data-act="q-next">${icon('navigation', 18)}${esc(next ? t('quest.next', { p: tl(next.name) }) : t('quest.finished'))}</button></div>
-        <a class="nav-card__more" href="#/place/${esc(dest.id)}">${esc(t('go.seePlace'))} ${icon('chevron-right', 14)}</a>`;
+      const k = itemFor(dest);
+      const opts = choicesFor(dest, quest.i);
+      card.innerHTML = `${questBar()}<div class="story">
+          <div class="story__ong">${ongSvg({ size: 84, need: needOf(dest), wear: closet(), cls: S.wrong ? 'ong--shake' : 'ong--idle' })}</div>
+          <div class="story__txt"><p class="small muted">${icon('map-pin', 12)} ${name}</p>
+            <p class="bubble">${esc(tl(ITEMS[k].found))}</p>
+            <p class="story__got"><span class="story__item">${ITEMS[k].emoji}</span>${esc(t('story.got', { i: tl(ITEMS[k].name) }))}</p></div></div>
+        <p class="story__ask">${esc(S.wrong ? t('story.wrong') : t('story.ask'))}</p>
+        <div class="story__opts">${opts.map((o) => `<button type="button" class="story__opt${S.wrong === o ? ' is-wrong' : ''}" data-act="q-pick" data-item="${o}" ${S.wrong === o ? 'disabled' : ''}><span>${ITEMS[o].emoji}</span>${esc(tl(ITEMS[o].name))}</button>`).join('')}</div>`;
+      return;
+    }
+    if (quest && S.story === 'intro' && S.phase !== 'go') {
+      card.innerHTML = `<div class="story story--intro">
+          <div class="story__ong">${ongSvg({ size: 96, need: needOf(dest), wear: closet(), cls: 'ong--idle' })}</div>
+          <div class="story__txt"><p class="eyebrow-sm">${esc(t('story.title'))}</p>
+            <p class="bubble">${esc(t('story.intro', { r: tl(qRoute.name) }))}</p>
+            <p class="story__then">${esc(problemText(qStops, 0))}</p></div></div>
+        <div class="nav-card__btns"><button type="button" class="btn btn--primary btn--lg" data-act="q-intro">${icon('heart', 18)}${esc(t('story.go'))}</button></div>`;
       return;
     }
     if (S.phase === 'arrived') {
@@ -326,6 +369,7 @@ export function render(root, { params, query }) {
     if (quest) {
       say(t('quest.voiceStop', { n: quest.i + 1 }));
       if (!quest.done.includes(dest.id)) quest.done.push(dest.id);
+      S.story = quest.helped.includes(dest.id) ? 'fixed' : 'puzzle'; S.wrong = null; saveQuest(quest);
       try { navigator.vibrate?.([80, 60, 80]); } catch { /* */ }
     } else { say(t('go.arrived')); lock?.release?.(); }
     drawCard();
@@ -334,10 +378,10 @@ export function render(root, { params, query }) {
   // ไปจุดถัดไปของภารกิจ (หรือจบภารกิจ)
   function questNext({ skipped = false } = {}) {
     const startedAt = quest.startedAt;
-    if (skipped) quest.done = quest.done.filter((x) => x !== dest.id);
+    if (skipped) { quest.done = quest.done.filter((x) => x !== dest.id); toast(t('story.skipped')); }
     const r = completeStop(quest, { skipped });
     if (r.finished) {
-      S.win = { done: r.done, total: r.total, startedAt }; S.phase = 'finished'; top.hidden = true;
+      S.win = { done: r.done, helped: (r.helped || []).length, total: r.total, startedAt }; S.phase = 'finished'; top.hidden = true;
       lock?.release?.(); say(t('quest.voiceDone'));
       try { navigator.vibrate?.([100, 60, 100, 60, 200]); } catch { /* */ }
       drawCard(); return;
@@ -403,6 +447,17 @@ export function render(root, { params, query }) {
     else if (act === 'overview') { S.follow = false; recenterBtn.hidden = false; fitRoute(); }
     else if (act === 'q-next') questNext();
     else if (act === 'q-skip') questNext({ skipped: true });
+    else if (act === 'q-intro') { quest.intro = true; saveQuest(quest); S.story = null; drawCard(); }
+    else if (act === 'q-pick') {
+      if (b.dataset.item === itemFor(dest)) {
+        if (!quest.helped.includes(dest.id)) quest.helped.push(dest.id);
+        quest.bag.push(b.dataset.item); saveQuest(quest);
+        S.story = 'fixed'; S.wrong = null; say(tl(ITEMS[b.dataset.item].fix));
+        try { navigator.vibrate?.([40, 40, 120]); } catch { /* */ }
+      } else { S.wrong = b.dataset.item; try { navigator.vibrate?.(60); } catch { /* */ } }
+      drawCard();
+    }
+    else if (act === 'q-card') saveRewardCard({ route: qRoute, helped: S.win.helped, total: S.win.total }).catch(() => toast(t('story.cardFail')));
     else if (act === 'q-here') arrive();
     else if (act === 'stop') {
       S.phase = 'preview'; lock?.release?.(); try { speechSynthesis.cancel(); } catch { /* */ }
