@@ -30,6 +30,7 @@ writeFileSync(join(OUT, `app.${cssVer}.css`), css);
 
 for (const d of ['vendor', 'assets']) cpSync(join(ROOT, d), join(OUT, d), { recursive: true });
 cpSync(join(ROOT, 'manifest.webmanifest'), join(OUT, 'manifest.webmanifest'));
+cpSync(join(ROOT, 'firestore.rules'), join(OUT, 'firestore.rules')); // ให้ผู้ดูแลหลักคัดลอกไปวางใน Firebase ได้
 if (existsSync(join(ROOT, 'assets/og.png'))) cpSync(join(ROOT, 'assets/og.png'), join(OUT, 'og.png'));
 
 let html = readFileSync(join(ROOT, 'index.html'), 'utf8');

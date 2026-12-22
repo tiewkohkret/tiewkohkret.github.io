@@ -27,11 +27,11 @@ export function openModal({ title, body, wide = false, onClose }) {
   return { el: dlg, body: bodyEl, close };
 }
 
-export function confirmDialog(message) {
+export function confirmDialog(message, { title, ok, danger = true } = {}) {
   return new Promise((resolve) => {
-    const m = openModal({ title: t('c.delete'), body: `<p>${esc(message)}</p>
+    const m = openModal({ title: title || t('c.delete'), body: `<p>${esc(message)}</p>
       <div class="form-actions"><button type="button" class="btn btn--outline" data-no>${esc(t('c.cancel'))}</button>
-      <button type="button" class="btn btn--danger" data-yes>${esc(t('c.delete'))}</button></div>`, onClose: () => resolve(false) });
+      <button type="button" class="btn ${danger ? 'btn--danger' : 'btn--primary'}" data-yes>${esc(ok || t('c.delete'))}</button></div>`, onClose: () => resolve(false) });
     m.body.querySelector('[data-no]').onclick = () => m.close();
     m.body.querySelector('[data-yes]').onclick = () => { resolve(true); m.close(); };
   });

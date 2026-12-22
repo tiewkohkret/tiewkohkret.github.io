@@ -1,8 +1,10 @@
 // ระบบผู้ดูแล (Admin Dashboard) — อยู่ในเว็บไซต์เดียวกัน เข้าสู่ระบบด้วยบัญชีที่ได้รับสิทธิ์
 // บนเว็บไซต์สาธารณะ (Firebase) สิทธิ์บังคับที่เซิร์ฟเวอร์ด้วย firestore.rules
 import { CONFIG } from '../config.js';
+import { FIREBASE_CONFIG } from '../firebase-config.js';
+const FIREBASE_PROJECT = () => FIREBASE_CONFIG?.projectId || '';
 import { cloud, storageNoteKey, visitStats } from '../data/cloud.js';
-import { session, authKind, needsSetup, canSetup, setupOwner, login, logout, lockedForMs, isOwnerSession, listAccounts, addAccount, setAccountActive, removeAccount, changeMyPassword, resetPassword, MIN_LEN } from '../lib/adminAuth.js';
+import { session, authKind, needsSetup, canSetup, setupOwner, login, logout, lockedForMs, isOwnerSession, listAccounts, addAccount, ownerSlots, promoteCoOwner, demoteCoOwner, setAccountActive, removeAccount, changeMyPassword, resetPassword, MIN_LEN } from '../lib/adminAuth.js';
 import { t, tl, fmtDateTime, timeAgo, LANGS } from '../i18n/index.js';
 import { STRINGS } from '../i18n/strings.js';
 import { store } from '../data/store.js';
@@ -903,6 +905,7 @@ function viewSystem(main) {
     <section class="card">
       <h2 class="h-sm">${icon('users', 18)} ${esc(t('admin.accounts'))}</h2>
       <p class="small muted">${esc(t(owner ? 'admin.accountsHelp' : 'admin.accountsStaff'))}</p>
+      <div id="acc-rules"></div>
       <div id="acc-list"><p class="muted">${icon('loader', 16)}</p></div>
       ${owner ? `<details class="acc-add"><summary class="btn btn--outline btn--sm">${icon('plus', 16)}${esc(t('admin.addAccount'))}</summary>
         <form id="acc-form" class="form">
@@ -910,6 +913,7 @@ function viewSystem(main) {
           <div class="field"><label for="an2">${esc(t('admin.agency'))}</label><input id="an2" name="agency" required placeholder="${esc(t('admin.agencyPh'))}"></div>
           ${loginField('an3')}
           <div class="field"><label for="an4">${esc(t('admin.tempPass'))}</label><input id="an4" name="p" type="text" minlength="${MIN_LEN}" required autocomplete="off"><small class="muted">${esc(t('admin.tempPassHelp', { n: MIN_LEN }))}</small></div>
+          <label class="check-row" id="an5row" hidden><input type="checkbox" name="co" value="1"> <span>${esc(t('admin.asCoOwner'))}</span></label>
           <button class="btn btn--primary" type="submit">${icon('plus', 18)}${esc(t('admin.addAccount'))}</button>
         </form></details>` : ''}
     </section>
@@ -933,18 +937,38 @@ function viewSystem(main) {
     <section class="card"><h2 class="h-sm">${esc(t('admin.audit'))}</h2>
       <ul class="audit">${store.db.audit.map((a) => `<li><small class="muted mono">${esc(fmtDateTime(a.at))}</small> ${esc(a.action)}</li>`).join('') || `<li class="muted">${esc(t('c.empty'))}</li>`}</ul></section>`;
 
+  let slots = { owner: null, coowner: null, rulesOk: true };
   const drawAccounts = async () => {
     const box = main.querySelector('#acc-list');
     try {
-      const list = await listAccounts();
-      box.innerHTML = `<div class="table-wrap"><table class="table"><thead><tr><th>${esc(t('admin.fullName'))}</th><th>${esc(t('admin.agency'))}</th><th>${esc(t(isEmailMode() ? 'admin.email' : 'admin.username'))}</th><th>${esc(t('c.status'))}</th>${owner ? '<th></th>' : ''}</tr></thead><tbody>
-        ${list.sort((x, y) => (x.role === 'owner' ? -1 : 1) - (y.role === 'owner' ? -1 : 1)).map((a) => `<tr>
-          <td><strong>${esc(a.name || '-')}</strong> ${a.role === 'owner' ? `<span class="badge badge--fresh">${esc(t('admin.roleOwner'))}</span>` : ''}</td>
+      const [list, sl] = await Promise.all([listAccounts(), ownerSlots().catch(() => slots)]);
+      slots = sl;
+      const myId = me?.id, founder = slots.owner && slots.owner === myId;
+      const free = !slots.coowner;
+      const coRow = main.querySelector('#an5row'); if (coRow) coRow.hidden = !free || !slots.rulesOk;
+      const rulesBox = main.querySelector('#acc-rules');
+      rulesBox.innerHTML = owner && !slots.rulesOk ? `<div class="notice notice--warn rules-card">${icon('triangle-alert', 18)}<div>
+          <b>${esc(t('admin.rulesTitle'))}</b><p class="small">${esc(t('admin.rulesBody'))}</p>
+          <div class="action-row"><button type="button" class="btn btn--sm btn--primary" data-act="copy-rules">${icon('clipboard-list', 16)}${esc(t('admin.rulesCopy'))}</button>
+          <a class="btn btn--sm btn--outline" href="https://console.firebase.google.com/project/${esc(FIREBASE_PROJECT())}/firestore/rules" target="_blank" rel="noopener">${icon('external-link', 16)}${esc(t('admin.rulesOpen'))}</a></div></div></div>` : '';
+      const roleBadge = (a) => a.role !== 'owner' ? '' : `<span class="badge badge--fresh">${esc(t(a.id === slots.owner ? 'admin.roleFounder' : 'admin.roleOwner'))}</span>`;
+      const actions = (a) => {
+        if (!owner) return '';
+        if (a.role === 'owner') return founder && a.id === slots.coowner
+          ? `<button type="button" class="btn btn--sm btn--outline" data-acc-demote="${esc(a.id)}" data-name="${esc(a.name || '')}">${esc(t('admin.demote'))}</button>` : '';
+        return `<div class="action-row">
+            ${free && slots.rulesOk && a.active ? `<button type="button" class="btn btn--sm btn--outline" data-acc-promote="${esc(a.id)}" data-name="${esc(a.name || '')}">${icon('shield-check', 14)}${esc(t('admin.promote'))}</button>` : ''}
+            <button type="button" class="btn btn--sm btn--outline" data-acc-toggle="${esc(a.id)}" data-on="${a.active ? 0 : 1}">${esc(t(a.active ? 'admin.disable' : 'admin.enable'))}</button>
+            <button type="button" class="btn btn--sm btn--danger" data-acc-del="${esc(a.id)}">${esc(t('c.delete'))}</button></div>`;
+      };
+      const rank = (a) => (a.id === slots.owner ? 0 : a.role === 'owner' ? 1 : 2);
+      box.innerHTML = `<p class="small muted">${esc(t('admin.ownersHelp'))}${slots.coowner ? ' · ' + esc(t('admin.slotFull')) : ''}</p>
+        <div class="table-wrap"><table class="table"><thead><tr><th>${esc(t('admin.fullName'))}</th><th>${esc(t('admin.agency'))}</th><th>${esc(t(isEmailMode() ? 'admin.email' : 'admin.username'))}</th><th>${esc(t('c.status'))}</th>${owner ? '<th></th>' : ''}</tr></thead><tbody>
+        ${list.sort((x, y) => rank(x) - rank(y)).map((a) => `<tr>
+          <td><strong>${esc(a.name || '-')}</strong> ${roleBadge(a)}</td>
           <td>${esc(a.agency || '-')}</td><td class="mono small">${esc(a.login || a.email || '-')}</td>
           <td>${a.active ? `<span class="badge badge--fresh">${esc(t('admin.active'))}</span>` : `<span class="badge badge--expired">${esc(t('admin.inactive'))}</span>`}</td>
-          ${owner ? `<td>${a.role === 'owner' ? '' : `<div class="action-row">
-            <button type="button" class="btn btn--sm btn--outline" data-acc-toggle="${esc(a.id)}" data-on="${a.active ? 0 : 1}">${esc(t(a.active ? 'admin.disable' : 'admin.enable'))}</button>
-            <button type="button" class="btn btn--sm btn--danger" data-acc-del="${esc(a.id)}">${esc(t('c.delete'))}</button></div>`}</td>` : ''}
+          ${owner ? `<td>${actions(a)}</td>` : ''}
         </tr>`).join('')}</tbody></table></div>`;
     } catch { box.innerHTML = `<p class="muted">${esc(t('admin.accountsOwnerOnly'))}</p>`; }
   };
@@ -955,13 +979,29 @@ function viewSystem(main) {
     const fd = new FormData(e.target);
     const btn = e.target.querySelector('button'); btn.disabled = true;
     try {
-      await addAccount({ name: fd.get('name').trim(), agency: fd.get('agency').trim(), login: fd.get('login').trim(), password: fd.get('p') });
+      const co = fd.get('co') === '1';
+      if (co && !(await confirmDialog(t('admin.confirmPromote', { n: fd.get('name').trim() }), { title: t('admin.promote'), ok: t('admin.promote'), danger: false }))) { btn.disabled = false; return; }
+      await addAccount({ name: fd.get('name').trim(), agency: fd.get('agency').trim(), login: fd.get('login').trim(), password: fd.get('p'), role: co ? 'owner' : 'staff' });
       toast(t('admin.accountAdded'), 'ok'); e.target.reset(); drawAccounts();
     } catch (err) { toast(authError(err), 'error', 6000); }
     btn.disabled = false;
   });
   on(main, 'click', '[data-acc-toggle]', async (e, b) => {
     try { await setAccountActive(b.dataset.accToggle, b.dataset.on === '1'); drawAccounts(); } catch (err) { toast(authError(err), 'error'); }
+  });
+  on(main, 'click', '[data-acc-promote]', async (e, b) => {
+    if (!(await confirmDialog(t('admin.confirmPromote', { n: b.dataset.name }), { title: t('admin.promote'), ok: t('admin.promote'), danger: false }))) return;
+    try { await promoteCoOwner(b.dataset.accPromote); toast(t('admin.promoted'), 'ok'); drawAccounts(); } catch (err) { toast(err?.message === 'slot' ? t('admin.slotFull') : authError(err), 'error', 6000); drawAccounts(); }
+  });
+  on(main, 'click', '[data-acc-demote]', async (e, b) => {
+    if (!(await confirmDialog(t('admin.confirmDemote', { n: b.dataset.name }), { title: t('admin.demote'), ok: t('admin.demote') }))) return;
+    try { await demoteCoOwner(b.dataset.accDemote); toast(t('admin.demoted'), 'ok'); drawAccounts(); } catch (err) { toast(authError(err), 'error', 6000); }
+  });
+  on(main, 'click', '[data-act="copy-rules"]', async () => {
+    try {
+      const txt = await (await fetch('firestore.rules', { cache: 'no-store' })).text();
+      await navigator.clipboard.writeText(txt); toast(t('admin.rulesCopied'), 'ok', 6000);
+    } catch { toast(t('admin.rulesCopyFail'), 'error', 8000); }
   });
   on(main, 'click', '[data-acc-del]', async (e, b) => {
     if (!(await confirmDialog(t('admin.confirmDelete')))) return;

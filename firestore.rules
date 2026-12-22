@@ -3,7 +3,8 @@ rules_version = '2';
 // • ทุกคนอ่านข้อมูลสาธารณะได้ (สถานที่ ประกาศ รายงานที่ไม่มีข้อมูลส่วนตัว)
 // • ผู้ใช้แต่ละคน (รวมนักท่องเที่ยวแบบไม่ระบุตัวตน) เขียนได้เฉพาะเอกสารของตัวเอง
 // • เฉพาะผู้ดูแลที่มีเอกสาร admins/{uid} และ active == true เท่านั้นที่แก้สถานที่ ประกาศ และสถานะรายงานได้
-// • เฉพาะเจ้าของระบบ (role == 'owner') ที่เพิ่ม/ปิดบัญชีเจ้าหน้าที่ได้
+// • ผู้ดูแลหลัก (role == 'owner') มีได้ 2 คน: ผู้ตั้งระบบ (config/owner) + ผู้ดูแลหลักคนที่ 2 (config/coowner)
+//   ทั้งสองคนเพิ่ม/ปิด/ลบบัญชีเจ้าหน้าที่ได้ · ผู้ตั้งระบบคนเดียวที่ถอดสิทธิ์คนที่ 2 ได้
 service cloud.firestore {
   match /databases/{database}/documents {
     function signedIn() { return request.auth != null; }
@@ -12,6 +13,10 @@ service cloud.firestore {
       return signedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)) && adminDoc().data.active == true;
     }
     function isOwner() { return isAdmin() && adminDoc().data.role == 'owner'; }
+    function cfg(name) { return /databases/$(database)/documents/config/$(name); }
+    function isFounder() { return isOwner() && get(cfg('owner')).data.uid == request.auth.uid; }
+    // ตั้งผู้ดูแลหลักคนที่ 2 ได้เมื่อยังว่าง และต้องเขียน config/coowner ในชุดคำสั่งเดียวกัน
+    function coOwnerSlotFor(uid) { return !exists(cfg('coowner')) && getAfter(cfg('coowner')).data.uid == uid; }
     function ownDoc(uid) { return signedIn() && request.auth.uid == uid; }
     function smallList() { return request.resource.data.keys().hasOnly(['items']) && request.resource.data.items.size() <= 40; }
 
@@ -53,23 +58,39 @@ service cloud.firestore {
     // บัญชีผู้ดูแล
     match /admins/{uid} {
       allow read: if ownDoc(uid) || isAdmin();
-      // เจ้าของระบบเพิ่มเจ้าหน้าที่ (role staff เท่านั้น)
       allow create: if (isOwner() && request.resource.data.role == 'staff')
-        // ตั้งค่าครั้งแรก: สร้างเจ้าของระบบได้ครั้งเดียว พร้อมกับ config/owner ในชุดคำสั่งเดียวกัน
+        // ผู้ดูแลหลักเพิ่มผู้ดูแลหลักคนที่ 2 (มีได้คนเดียว)
+        || (isOwner() && request.resource.data.role == 'owner' && request.resource.data.active == true && coOwnerSlotFor(uid))
+        // ตั้งค่าครั้งแรก: สร้างผู้ตั้งระบบได้ครั้งเดียว พร้อมกับ config/owner ในชุดคำสั่งเดียวกัน
         || (ownDoc(uid) && request.resource.data.role == 'owner' && request.resource.data.active == true
-            && !exists(/databases/$(database)/documents/config/owner)
-            && getAfter(/databases/$(database)/documents/config/owner).data.uid == uid);
-      allow update: if isOwner() && resource.data.role == 'staff' && request.resource.data.role == 'staff';
+            && !exists(cfg('owner')) && getAfter(cfg('owner')).data.uid == uid);
+      allow update: if isOwner() && (
+          (resource.data.role == 'staff' && request.resource.data.role == 'staff')
+          // เลื่อนเจ้าหน้าที่เป็นผู้ดูแลหลักคนที่ 2
+          || (resource.data.role == 'staff' && request.resource.data.role == 'owner' && request.resource.data.active == true && coOwnerSlotFor(uid))
+          // ผู้ตั้งระบบถอดสิทธิ์ผู้ดูแลหลักคนที่ 2 กลับเป็นเจ้าหน้าที่ (และลบ config/coowner พร้อมกัน)
+          || (isFounder() && resource.data.role == 'owner' && get(cfg('coowner')).data.uid == uid
+              && request.resource.data.role == 'staff' && !existsAfter(cfg('coowner'))));
       allow delete: if isOwner() && resource.data.role == 'staff';
     }
     match /config/owner {
       allow read: if true;
       allow create: if signedIn() && request.resource.data.uid == request.auth.uid
-        && !exists(/databases/$(database)/documents/config/owner)
+        && !exists(cfg('owner'))
         && getAfter(/databases/$(database)/documents/admins/$(request.auth.uid)).data.role == 'owner';
       allow update, delete: if false;
     }
-    match /config/{name} { allow read: if true; allow write: if isOwner(); }
+    match /config/coowner {
+      allow read: if true;
+      allow create: if isOwner() && request.resource.data.keys().hasOnly(['uid', 'at', 'by'])
+        && getAfter(/databases/$(database)/documents/admins/$(request.resource.data.uid)).data.role == 'owner';
+      allow delete: if isFounder()
+        && getAfter(/databases/$(database)/documents/admins/$(resource.data.uid)).data.role != 'owner';
+      allow update: if false;
+    }
+    match /config/{name} { allow read: if true; allow write: if isOwner() && !(name in ['owner', 'coowner']); }
+    // ใช้ตรวจว่าเผยแพร่กฎชุดนี้แล้ว (อ่านได้อย่างเดียว ไม่มีข้อมูล)
+    match /meta/rules2 { allow read: if true; allow write: if false; }
 
     // อย่างอื่นทั้งหมด: ปิด
     match /{path=**} { allow read, write: if false; }
