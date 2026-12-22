@@ -1060,3 +1060,7 @@ body[data-route="nav"] .bottom-nav, body[data-route="nav"] .toasts { bottom: 0; 
   .ong--idle .ong__body, .ong--jump, .ong--dance, .ong--shake, .story__item, .story__heart, .confetti i { animation: none !important; }
   .confetti { display: none; }
 }
+.check-row { display: flex; gap: .55rem; align-items: flex-start; margin: .2rem 0 .8rem; font-size: .92rem; line-height: 1.45; cursor: pointer; }
+.check-row input { width: 20px; height: 20px; margin-top: .1rem; flex: none; accent-color: var(--clay); }
+.rules-card { display: flex; gap: .6rem; align-items: flex-start; }
+.rules-card p { margin: .25rem 0 .6rem; }
