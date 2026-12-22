@@ -125,44 +125,13 @@ export async function listAccounts() {
   return (await loadAccounts()).map(({ hash, salt, iter, ...rest }) => rest);
 }
 
-// ── ผู้ดูแลหลัก 2 คน: ผู้ตั้งระบบ + คนที่ 2 (ทั้งคู่เพิ่ม/ปิด/ลบบัญชีเจ้าหน้าที่ได้) ──
-/** { owner, coowner, rulesOk } · rulesOk=false = ยังไม่ได้เผยแพร่กฎชุดใหม่ใน Firebase */
-export async function ownerSlots() {
-  if (authKind() === 'firebase') {
-    const [s, rulesOk] = await Promise.all([fb.fbOwnerSlots(), fb.fbRulesV2()]);
-    return { ...s, rulesOk };
-  }
-  const list = await loadAccounts();
-  const owners = list.filter((a) => a.role === 'owner').sort((a, b) => (a.createdAt < b.createdAt ? -1 : 1));
-  return { owner: owners[0]?.id || null, coowner: owners[1]?.id || null, rulesOk: true };
-}
-const myId = () => session()?.id;
-
-export async function promoteCoOwner(id) {
-  if (!isOwnerSession()) throw new Error('owner only');
-  if ((await ownerSlots()).coowner) throw new Error('slot');
-  if (authKind() === 'firebase') return fb.fbPromoteCoOwner(id);
-  const list = await loadAccounts();
-  const a = list.find((x) => x.id === id && x.role === 'staff');
-  if (a) { a.role = 'owner'; a.active = true; a.createdAt = a.createdAt || new Date().toISOString(); await saveAccounts(list); }
-}
-export async function demoteCoOwner(id) {
-  const slots = await ownerSlots();
-  if (slots.owner !== myId() || slots.coowner !== id) throw new Error('founder only');
-  if (authKind() === 'firebase') return fb.fbDemoteCoOwner(id);
-  const list = await loadAccounts();
-  const a = list.find((x) => x.id === id);
-  if (a) { a.role = 'staff'; await saveAccounts(list); }
-}
-
-export async function addAccount({ name, agency, login: loginName, password, role = 'staff' }) {
+export async function addAccount({ name, agency, login: loginName, password }) {
   if (!isOwnerSession()) throw new Error('owner only');
   if (password.length < MIN_LEN) throw new Error('short');
-  if (role === 'owner' && (await ownerSlots()).coowner) throw new Error('slot');
-  if (authKind() === 'firebase') return fb.fbAddStaff({ email: loginName.trim(), password, name, agency, role });
+  if (authKind() === 'firebase') return fb.fbAddStaff({ email: loginName.trim(), password, name, agency });
   const list = await loadAccounts();
   if (list.some((a) => a.login === norm(loginName))) throw new Error('exists');
-  list.push({ id: crypto.randomUUID(), login: norm(loginName), name, agency, role: role === 'owner' ? 'owner' : 'staff', active: true, createdAt: new Date().toISOString(), ...(await hashPw(password)) });
+  list.push({ id: crypto.randomUUID(), login: norm(loginName), name, agency, role: 'staff', active: true, createdAt: new Date().toISOString(), ...(await hashPw(password)) });
   await saveAccounts(list);
 }
 

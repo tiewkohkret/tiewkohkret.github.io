@@ -94,45 +94,14 @@ export async function fbSetupOwner({ email, password, name, agency }) {
   await b.commit();
 }
 
-/** ผู้ดูแลหลัก 2 คน: { owner: uid ผู้ตั้งระบบ, coowner: uid คนที่ 2 หรือ null } */
-export async function fbOwnerSlots() {
-  const [o, c] = await Promise.all([getDoc(doc(fs, 'config/owner')), getDoc(doc(fs, 'config/coowner'))]);
-  return { owner: o.exists() ? o.data().uid : null, coowner: c.exists() ? c.data().uid : null };
-}
-/** กฎความปลอดภัยชุดที่รองรับผู้ดูแลหลัก 2 คน เผยแพร่แล้วหรือยัง */
-export async function fbRulesV2() {
-  try { await getDoc(doc(fs, 'meta/rules2')); return true; } catch { return false; }
-}
-// ตั้ง uid เป็นผู้ดูแลหลักคนที่ 2 (ในชุดคำสั่งเดียวกับ config/coowner)
-function coOwnerBatch(uid, data) {
-  const b = writeBatch(fs);
-  b.set(doc(fs, `admins/${uid}`), data);
-  b.set(doc(fs, 'config/coowner'), { uid, at: new Date().toISOString(), by: auth.currentUser.uid });
-  return b.commit();
-}
-export async function fbPromoteCoOwner(id) {
-  const s = await getDoc(doc(fs, `admins/${id}`));
-  if (!s.exists()) throw new Error('missing');
-  await coOwnerBatch(id, { ...s.data(), role: 'owner', active: true });
-}
-export async function fbDemoteCoOwner(id) {
-  const s = await getDoc(doc(fs, `admins/${id}`));
-  const b = writeBatch(fs);
-  b.set(doc(fs, `admins/${id}`), { ...s.data(), role: 'staff' });
-  b.delete(doc(fs, 'config/coowner'));
-  await b.commit();
-}
-
-/** ผู้ดูแลหลักเพิ่มบัญชี (สร้างผ่านแอปสำรองเพื่อไม่ให้ตัวเองหลุดจากระบบ) · role 'owner' = ผู้ดูแลหลักคนที่ 2 */
-export async function fbAddStaff({ email, password, name, agency, role = 'staff' }) {
+/** เจ้าของระบบเพิ่มบัญชีเจ้าหน้าที่ (สร้างผ่านแอปสำรองเพื่อไม่ให้เจ้าของหลุดจากระบบ) */
+export async function fbAddStaff({ email, password, name, agency }) {
   const tmp = initializeApp(cfgSaved, `tmp-${Date.now()}`);
   const tAuth = getAuth(tmp);
   if (cfgSaved.emulator) connectAuthEmulator(tAuth, `http://${cfgSaved.emulator.auth}`, { disableWarnings: true });
   try {
     const cred = await createUserWithEmailAndPassword(tAuth, email, password);
-    const data = { role, active: true, name, agency, email, createdAt: new Date().toISOString(), by: auth.currentUser.uid };
-    if (role === 'owner') await coOwnerBatch(cred.user.uid, data);
-    else await setDoc(doc(fs, `admins/${cred.user.uid}`), data);
+    await setDoc(doc(fs, `admins/${cred.user.uid}`), { role: 'staff', active: true, name, agency, email, createdAt: new Date().toISOString(), by: auth.currentUser.uid });
   } finally {
     try { await signOut(tAuth); } catch { /* ignore */ }
     await deleteApp(tmp);
