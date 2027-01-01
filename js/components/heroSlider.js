@@ -53,7 +53,8 @@ export function heroSlider() {
       </a>`).join('')}
     </div>
     <span class="hs__credit">${list[0].credit}</span>
-    ${list.length > 1 ? `<div class="hs__dots" role="tablist">${list.map((_, i) => `<button type="button" role="tab" aria-selected="${!i}" aria-label="${esc(t('hero.goto', { n: i + 1 }))}" data-go="${i}"></button>`).join('')}</div>` : ''}
+    ${list.length > 1 ? `<div class="hs__dots" role="tablist">${list.map((_, i) => `<button type="button" role="tab" aria-selected="${!i}" aria-label="${esc(t('hero.goto', { n: i + 1 }))}" data-go="${i}"></button>`).join('')}</div>
+    <button type="button" class="hs__pause" aria-label="${esc(t('hero.pause'))}">${icon('pause', 16)}</button>` : ''}
     <div class="hs__wave" aria-hidden="true">${wave(1200, 300, 9, 20, 'wv1')}${wave(1600, 400, 7, 25, 'wv2')}</div>
     <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="hs-water" x="-5%" y="-5%" width="110%" height="110%">
       <feTurbulence type="fractalNoise" baseFrequency="0.008 0.03" numOctaves="2" seed="3" result="n"/>
@@ -120,10 +121,21 @@ export function mountHeroSlider(root) {
   }
 
   const next = (d = 1) => go((cur + d + items.length) % items.length, d);
-  const play = () => { stop(); timer = setInterval(() => { if (!el.isConnected) return stop(); if (!document.hidden) next(1); }, 6000); };
+  const still0 = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let paused = still0, held = false;      // paused = ผู้ใช้กดหยุดเอง, held = กำลังชี้เมาส์หรือโฟกัสอยู่
+  const play = () => { stop(); if (paused || held || items.length < 2) return; timer = setInterval(() => { if (!el.isConnected) return stop(); if (!document.hidden) next(1); }, 6000); };
   const stop = () => { clearInterval(timer); timer = null; };
 
   dots.forEach((d) => d.addEventListener('click', () => { const i = +d.dataset.go; go(i, i > cur ? 1 : -1); play(); }));
+
+  const btn = el.querySelector('.hs__pause');
+  const paint = () => { if (!btn) return; btn.innerHTML = icon(paused ? 'play' : 'pause', 16); btn.setAttribute('aria-label', t(paused ? 'hero.play' : 'hero.pause')); };
+  btn?.addEventListener('click', () => { paused = !paused; paint(); if (paused) stop(); else { held = false; play(); } });
+  paint();
+  el.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') { held = true; stop(); } });
+  el.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') { held = false; play(); } });
+  el.addEventListener('focusin', (e) => { if (e.target.matches(':focus-visible')) { held = true; stop(); } });
+  el.addEventListener('focusout', (e) => { if (!el.contains(e.relatedTarget)) { held = false; play(); } });
 
   // ปัดด้วยนิ้ว
   let x0 = null, y0 = 0, moved = false;

@@ -30,7 +30,7 @@ const TIPS = [
   { ic: 'calendar', t: T('วันเสาร์–อาทิตย์คึกคัก ร้านเปิดเยอะ แต่คนแน่น · วันธรรมดาเงียบสบายกว่า แต่บางร้านปิด', 'Weekends are lively with most shops open but crowded; weekdays are calmer but some shops close.', '周末热闹、店铺多但人多；平日安静，但部分店铺不营业。') },
   { ic: 'wallet', t: T('เข้าเกาะไม่เสียค่าเข้า พกเงินสดติดตัวไว้สำหรับร้านเล็ก ๆ', 'No entry fee to the island. Carry some cash for small shops.', '上岛免费。小店建议备些现金。') },
   { ic: 'sun', t: T('อากาศร้อน พกน้ำ หมวก และร่ม ทางเดินส่วนใหญ่เป็นทางคอนกรีตแคบ ๆ', 'It’s hot — bring water, a hat and an umbrella. Most paths are narrow concrete walkways.', '天气炎热，请带水、帽子和伞。步道多为狭窄的水泥路。') },
-  { ic: 'waves', t: T('ช่วงน้ำหลาก (ปลายฝน) ทางเดินบางช่วงอาจมีน้ำท่วม ดูรายงานล่าสุดในหน้า "แจ้งเหตุ" ก่อนไป', 'In high-water season (late rains) some paths can flood — check the latest reports before you go.', '汛期（雨季末）部分步道可能被淹，出发前请查看最新报告。') },
+  { ic: 'waves', t: T('ช่วงน้ำหลาก (ปลายฝน) ทางเดินบางช่วงอาจมีน้ำท่วม ดูรายงานล่าสุดในหน้า "ข่าวสาร" ก่อนไป', 'In high-water season (late rains) some paths can flood — check the latest reports on the News page before you go.', '汛期（雨季末）部分步道可能被淹，出发前请在“资讯”页查看最新报告。') },
 ];
 
 const ETIQUETTE = [

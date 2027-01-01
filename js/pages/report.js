@@ -30,13 +30,10 @@ function renderHub(root, { query }) {
   const evs = events({ includePast: showPast });
   root.innerHTML = `<div class="page">
     ${pageHead(t('report.title'), t('report.sub'))}
-
-    <section class="anchor" id="events">
-      <div class="section-head"><h2>${icon('calendar', 20)} ${esc(t('ev.title'))}</h2>
-        <a class="link-more" href="#/report${showPast ? '' : '?past=1'}#events">${esc(showPast ? t('ev.hidePast') : t('ev.showPast'))}</a></div>
-      ${evs.length ? `<div class="event-list">${evs.map(eventCard).join('')}</div>`
-        : `<p class="empty-soft">${icon('calendar', 18)} ${esc(t('ev.none'))}</p>`}
-    </section>
+    <div class="report-quick">
+        ${tile('#/report/flood', 'waves', t('report.flood'), t('report.floodSub'), 'big-tile--river')}
+        ${tile('#/report/waste', 'trash-2', t('report.waste'), t('report.wasteSub'), 'big-tile--green')}
+    </div>
 
     <section class="anchor" id="news">
       <div class="section-head"><h2>${icon('megaphone', 20)} ${esc(t('report.news'))}</h2></div>
@@ -46,22 +43,27 @@ function renderHub(root, { query }) {
         : `<p class="muted">${esc(t('c.empty'))}</p>`}
     </section>
 
+    <section class="anchor" id="events">
+      <div class="section-head"><h2>${icon('calendar', 20)} ${esc(t('ev.title'))}</h2>
+        <a class="link-more" href="#/report${showPast ? '' : '?past=1'}#events">${esc(showPast ? t('ev.hidePast') : t('ev.showPast'))}</a></div>
+      ${evs.length ? `<div class="event-list">${evs.map(eventCard).join('')}</div>`
+        : `<p class="empty-soft">${icon('calendar', 18)} ${esc(t('ev.none'))}</p>`}
+    </section>
+
     <section class="anchor" id="flood">
       <div class="section-head"><h2>${icon('waves', 20)} ${esc(t('report.latestFlood'))}</h2>
         <a class="link-more" href="#/report${showExpired ? '' : '?expired=1'}">${esc(showExpired ? t('c.back') : t('report.showExpired'))}</a></div>
       <p class="notice">${icon('info', 16)} ${esc(t('flood.safetyNote'))}</p>
-      ${floods.length ? `<div class="card-grid">${floods.map(floodCard).join('')}</div>` : `<p class="empty-soft">${icon('circle-check', 18)} ${esc(t('flood.noneActive'))}</p>`}
+      ${floods.length ? `<div class="card-grid">${floods.map(floodCard).join('')}</div>` : `<p class="empty-soft">${icon('info', 18)} ${esc(t('flood.noneActive'))}</p>`}
     </section>
     <section>
       <div class="section-head"><h2>${icon('trash-2', 20)} ${esc(t('report.latestWaste'))}</h2><a class="link-more" href="#/map?layers=waste,bins">${esc(t('c.viewOnMap'))}</a></div>
-      ${waste.length ? `<div class="card-grid">${waste.map(wasteCard).join('')}</div>` : `<p class="empty-soft">${icon('circle-check', 18)} ${esc(t('c.empty'))}</p>`}
+      ${waste.length ? `<div class="card-grid">${waste.map(wasteCard).join('')}</div>` : `<p class="empty-soft">${icon('info', 18)} ${esc(t('waste.noneActive'))}</p>`}
     </section>
 
     <section class="anchor" id="help">
       <div class="section-head"><div><h2>${icon('hand-heart', 20)} ${esc(t('report.helpOut'))}</h2><p class="muted">${esc(t('report.helpOutSub'))}</p></div></div>
       <div class="tile-grid">
-        ${tile('#/report/flood', 'waves', t('report.flood'), t('report.floodSub'), 'big-tile--river')}
-        ${tile('#/report/waste', 'trash-2', t('report.waste'), t('report.wasteSub'), 'big-tile--green')}
         ${tile('#/voice', 'message-circle', t('nav.voice'), t('report.voiceSub'), 'big-tile--clay')}
         ${tile('#/add', 'store', t('report.addPlace'), t('report.addPlaceSub'))}
         ${tile('#/feedback?from=report', 'message-square-heart', t('nav.feedback'), t('fb.ctaSub'))}
