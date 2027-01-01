@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://tiewkohkret.github.io/sitemap.xml
