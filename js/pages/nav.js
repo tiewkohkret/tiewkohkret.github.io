@@ -12,7 +12,9 @@ import { createMap, placeIcon, liveUserIcon, mapAvailable, L } from '../componen
 import { tracker, startTracking, stopTracking, enableCompass } from '../lib/tracker.js';
 import { loadPaths, findRoute, progressOn } from '../lib/router.js';
 import { routeOf, getQuest, questStops, completeStop, saveQuest } from '../lib/quest.js';
-import { ITEMS, itemFor, needOf, problemText, choicesFor, COSTUMES, costumeFor, starsFor, closet } from '../lib/story.js';
+import { eventOf, grantPart, partName, toggleWear, wearing, starsFor } from '../lib/story.js';
+import { EVENTS, choicesFor } from '../lib/incidents.js';
+import { partSvg } from '../lib/parts.js';
 import { ongSvg } from '../components/ong.js';
 import { saveRewardCard } from '../lib/rewardCard.js';
 import { toast } from '../lib/toast.js';
@@ -69,11 +71,13 @@ export function render(root, { params, query }) {
   const qRoute = quest ? routeOf(quest.routeId) : null;
   const back = quest ? `#/route/${encodeURIComponent(quest.routeId)}` : `#/place/${encodeURIComponent(dest.id)}`;
   const prevStop = quest && quest.i > 0 ? qStops[quest.i - 1] : null;
-  if (quest) { quest.helped ||= []; quest.bag ||= []; }
+  if (quest) { quest.helped ||= []; quest.got ||= {}; }
+  const ev = quest ? eventOf(quest) : null; // เหตุการณ์ที่สุ่มได้สำหรับจุดนี้
+  const TAPS = 8;
   // ขั้นของเนื้อเรื่อง: intro (เปิดเรื่อง) | puzzle (ถึงจุด เลือกของช่วยน้อง) | fixed (ช่วยสำเร็จ)
   if (quest && quest.i === 0 && !quest.intro) S.story = 'intro';
   const shortName = (p) => tl(p?.name || '').replace(/\s*[(（].*$/, '');
-  const itemLabel = (k) => tl(ITEMS[k].name);
+  const goHelp = (i) => `${tl(eventOf(quest, i).problem)} ${t('story.goHelp', { p: shortName(qStops[i]) })}`;
 
   root.innerHTML = `
   <section class="navview" aria-label="${esc(t('go.title'))}">
@@ -186,7 +190,7 @@ export function render(root, { params, query }) {
     const dots = qStops.map((p, i) => `<span class="qdot ${quest.done.includes(p.id) ? 'is-done' : ''} ${i === quest.i ? 'is-cur' : ''}"></span>`).join('');
     return `<div class="quest-bar"><div class="quest-bar__t">${icon('flag', 14)}<span>${esc(t('quest.label', { r: tl(qRoute.name), n: quest.i + 1, t: qStops.length }))}</span></div>
       <div class="qdots" aria-hidden="true">${dots}</div><span class="qhearts" title="${esc(t('story.heart'))}">${icon('heart', 14)} ${quest.helped.length}</span>
-      ${S.phase === 'arrived' || S.phase === 'finished' ? '' : `<div class="quest-mission">${ongSvg({ size: 34, need: needOf(dest) })}<span>${esc(t('story.mission', { i: itemLabel(itemFor(dest)), p: shortName(dest) }))}</span></div>`}
+      ${S.phase === 'arrived' || S.phase === 'finished' ? '' : `<div class="quest-mission">${ongSvg({ size: 34, need: ev.face })}<span>${esc(t('story.mission', { e: tl(ev.title) }))}</span></div>`}
       ${S.phase === 'arrived' || S.phase === 'finished' ? '' : `<div class="quest-bar__acts"><button type="button" class="linkish" data-act="q-here">${icon('circle-check', 14)}${esc(t('quest.here'))}</button><button type="button" class="linkish" data-act="q-skip">${esc(t('quest.skip'))} ${icon('chevron-right', 14)}</button></div>`}</div>`;
   }
 
@@ -207,49 +211,51 @@ export function render(root, { params, query }) {
       return;
     }
     if (S.phase === 'finished') {
-      const cos = costumeFor(qRoute), stars = starsFor(S.win.helped, S.win.total);
+      const stars = starsFor(S.win.helped, S.win.total), got = S.win.parts;
       const mins = fmtDuration(Math.max(1, Math.round((Date.now() - S.win.startedAt) / 60000)));
       card.innerHTML = `<div class="story-win">
           <div class="confetti" aria-hidden="true">${Array.from({ length: 18 }, (_, i) => `<i style="--i:${i}"></i>`).join('')}</div>
-          ${ongSvg({ size: 120, yay: true, wear: closet(), cls: 'ong--dance' })}
+          ${ongSvg({ size: 120, yay: true, wear: wearing(), cls: 'ong--dance' })}
           <h2>${esc(t('story.winTitle'))}</h2>
-          <p>${esc(t('story.winBody'))}</p>
-          <p class="story-reward">${icon(COSTUMES[cos].ic, 18)} ${esc(t('story.reward', { c: tl(COSTUMES[cos].name) }))}</p>
+          ${got.length ? `<p>${esc(t('story.winParts', { n: got.length }))}</p>
+          <ul class="win-parts">${got.map((id) => `<li title="${esc(partName(id))}">${partSvg(id, 44)}<span class="sr-only">${esc(partName(id))}</span></li>`).join('')}</ul>` : `<p>${esc(t('story.winBody'))}</p>`}
           <p class="story-stars" aria-label="${stars}/3">${'★'.repeat(stars)}<span>${'★'.repeat(3 - stars)}</span></p>
           <p class="muted small">${esc(t('story.helped', { h: S.win.helped, t: S.win.total, m: mins }))}</p></div>
-        <div class="nav-card__btns"><button type="button" class="btn btn--primary" data-act="q-card">${icon('download', 18)}${esc(t('story.card'))}</button>
-          <a class="btn btn--outline" href="#/ong#closet">${esc(t('story.closet'))}</a></div>
+        <div class="nav-card__btns"><a class="btn btn--primary" href="#/ong#dress">${icon('shirt', 18)}${esc(t('dress.go'))}</a>
+          <button type="button" class="btn btn--outline" data-act="q-card">${icon('download', 18)}${esc(t('story.card'))}</button></div>
         <a class="nav-card__more" href="${back}">${esc(t('quest.backRoute'))} ${icon('chevron-right', 14)}</a>`;
       return;
     }
     if (S.phase === 'arrived' && quest && S.story === 'fixed') {
-      const next = qStops[quest.i + 1], k = itemFor(dest);
+      const next = qStops[quest.i + 1], part = quest.got[dest.id], on = part && wearing().includes(part);
       card.innerHTML = `${questBar()}<div class="story">
-          <div class="story__ong">${ongSvg({ size: 92, yay: true, wear: closet(), cls: 'ong--jump' })}<span class="story__heart">${esc(t('story.heart'))}</span></div>
-          <div class="story__txt"><p class="bubble">${esc(tl(ITEMS[k].fix))}</p>
-          ${next ? `<p class="story__then"><b>${esc(t('story.then'))}</b> ${esc(problemText(qStops, quest.i + 1))}</p>` : ''}</div></div>
-        <div class="nav-card__btns"><button type="button" class="btn btn--primary" data-act="q-next">${icon(next ? 'navigation' : 'heart', 18)}${esc(next ? t('story.toNext', { p: shortName(next) }) : t('story.claim'))}</button></div>
+          <div class="story__ong">${ongSvg({ size: 92, yay: true, wear: wearing(), cls: 'ong--jump' })}<span class="story__heart">${esc(t('story.heart'))}</span></div>
+          <div class="story__txt"><p class="bubble">${esc(tl(ev.fix))}</p></div></div>
+        ${part ? `<div class="got-part"><span class="got-part__pic">${partSvg(part, 54)}</span><span><small>${esc(t('dress.got'))}</small><b>${esc(partName(part))}</b></span>
+          <button type="button" class="btn btn--outline" data-act="q-wear" aria-pressed="${!!on}">${esc(t(on ? 'dress.takeOff' : 'dress.wear'))}</button></div>` : `<p class="small muted">${esc(t('dress.complete'))}</p>`}
+        ${next ? `<p class="story__then"><b>${esc(t('story.then'))}</b> ${esc(goHelp(quest.i + 1))}</p>` : ''}
+        <div class="nav-card__btns"><button type="button" class="btn btn--primary" data-act="q-next">${icon(next ? 'navigation' : 'flag', 18)}${esc(next ? t('story.toNext', { p: shortName(next) }) : t('story.claim'))}</button></div>
         <a class="nav-card__more" href="#/place/${esc(dest.id)}">${esc(t('go.seePlace'))} ${icon('chevron-right', 14)}</a>`;
       return;
     }
     if (S.phase === 'arrived' && quest) {
-      const k = itemFor(dest);
-      const opts = choicesFor(dest, quest.i);
-      card.innerHTML = `${questBar()}<div class="story">
-          <div class="story__ong">${ongSvg({ size: 84, need: needOf(dest), wear: closet(), cls: S.wrong ? 'ong--shake' : 'ong--idle' })}</div>
+      const head = `${questBar()}<div class="story">
+          <div class="story__ong">${ongSvg({ size: 84, need: ev.face, wear: wearing(), cls: S.wrong || S.taps ? 'ong--shake' : 'ong--idle' })}</div>
           <div class="story__txt"><p class="small muted">${icon('map-pin', 12)} ${name}</p>
-            <p class="bubble">${esc(tl(ITEMS[k].found))}</p>
-            <p class="story__got"><span class="story__item">${icon(ITEMS[k].ic, 24)}</span>${esc(t('story.got', { i: tl(ITEMS[k].name) }))}</p></div></div>
-        <p class="story__ask">${esc(S.wrong ? t('story.wrong') : t('story.ask'))}</p>
-        <div class="story__opts">${opts.map((o) => `<button type="button" class="story__opt${S.wrong === o ? ' is-wrong' : ''}" data-act="q-pick" data-item="${o}" ${S.wrong === o ? 'disabled' : ''}><span>${icon(ITEMS[o].ic, 26)}</span>${esc(tl(ITEMS[o].name))}</button>`).join('')}</div>`;
+            <p class="eyebrow-sm">${esc(tl(ev.title))}</p><p class="bubble">${esc(tl(ev.problem))}</p></div></div>`;
+      card.innerHTML = ev.kind === 'tap' ? `${head}
+        <button type="button" class="tap-help" data-act="q-tap"><span class="tap-help__ic">${icon(ev.ic, 30)}</span><b>${esc(tl(ev.act))}</b><small>${esc(t('story.tap', { n: TAPS - (S.taps || 0) }))}</small>
+          <i style="--p:${(S.taps || 0) / TAPS}"></i></button>`
+        : `${head}<p class="story__ask">${esc(S.wrong ? t('story.wrong') : t('story.ask'))}</p>
+        <div class="story__opts">${choicesFor(ev.id, quest.i).map((o) => `<button type="button" class="story__opt${S.wrong === o ? ' is-wrong' : ''}" data-act="q-pick" data-item="${o}" ${S.wrong === o ? 'disabled' : ''}><span>${icon(EVENTS[o].ic, 26)}</span>${esc(tl(EVENTS[o].item))}</button>`).join('')}</div>`;
       return;
     }
     if (quest && S.story === 'intro' && S.phase !== 'go') {
       card.innerHTML = `<div class="story story--intro">
-          <div class="story__ong">${ongSvg({ size: 96, need: needOf(dest), wear: closet(), cls: 'ong--idle' })}</div>
+          <div class="story__ong">${ongSvg({ size: 96, need: ev.face, wear: wearing(), cls: 'ong--idle' })}</div>
           <div class="story__txt"><p class="eyebrow-sm">${esc(t('story.title'))}</p>
             <p class="bubble">${esc(t('story.intro', { r: tl(qRoute.name) }))}</p>
-            <p class="story__then">${esc(problemText(qStops, 0))}</p></div></div>
+            <p class="story__then">${esc(goHelp(0))}</p></div></div>
         <div class="nav-card__btns"><button type="button" class="btn btn--primary btn--lg" data-act="q-intro">${icon('heart', 18)}${esc(t('story.go'))}</button></div>`;
       return;
     }
@@ -375,13 +381,22 @@ export function render(root, { params, query }) {
     drawCard();
   }
 
+  // ช่วยน้องสำเร็จ: ได้ชิ้นส่วนสุ่มหนึ่งชิ้น
+  function solved() {
+    if (!quest.helped.includes(dest.id)) quest.helped.push(dest.id);
+    grantPart(quest, dest.id);
+    S.story = 'fixed'; S.wrong = null; say(tl(ev.fix));
+    try { navigator.vibrate?.([40, 40, 120]); } catch { /* */ }
+    drawCard();
+  }
+
   // ไปจุดถัดไปของภารกิจ (หรือจบภารกิจ)
   function questNext({ skipped = false } = {}) {
     const startedAt = quest.startedAt;
     if (skipped) { quest.done = quest.done.filter((x) => x !== dest.id); toast(t('story.skipped')); }
     const r = completeStop(quest, { skipped });
     if (r.finished) {
-      S.win = { done: r.done, helped: (r.helped || []).length, total: r.total, startedAt }; S.phase = 'finished'; top.hidden = true;
+      S.win = { done: r.done, helped: (r.helped || []).length, total: r.total, startedAt, parts: Object.values(r.got || {}).filter(Boolean) }; S.phase = 'finished'; top.hidden = true;
       lock?.release?.(); say(t('quest.voiceDone'));
       try { navigator.vibrate?.([100, 60, 100, 60, 200]); } catch { /* */ }
       drawCard(); return;
@@ -449,15 +464,16 @@ export function render(root, { params, query }) {
     else if (act === 'q-skip') questNext({ skipped: true });
     else if (act === 'q-intro') { quest.intro = true; saveQuest(quest); S.story = null; drawCard(); }
     else if (act === 'q-pick') {
-      if (b.dataset.item === itemFor(dest)) {
-        if (!quest.helped.includes(dest.id)) quest.helped.push(dest.id);
-        quest.bag.push(b.dataset.item); saveQuest(quest);
-        S.story = 'fixed'; S.wrong = null; say(tl(ITEMS[b.dataset.item].fix));
-        try { navigator.vibrate?.([40, 40, 120]); } catch { /* */ }
-      } else { S.wrong = b.dataset.item; try { navigator.vibrate?.(60); } catch { /* */ } }
-      drawCard();
+      if (b.dataset.item === ev.id) solved();
+      else { S.wrong = b.dataset.item; try { navigator.vibrate?.(60); } catch { /* */ } drawCard(); }
     }
-    else if (act === 'q-card') saveRewardCard({ route: qRoute, helped: S.win.helped, total: S.win.total }).catch(() => toast(t('story.cardFail')));
+    else if (act === 'q-tap') {
+      S.taps = (S.taps || 0) + 1;
+      try { navigator.vibrate?.(25); } catch { /* */ }
+      if (S.taps >= TAPS) solved(); else { drawCard(); card.querySelector('[data-act="q-tap"]')?.focus({ preventScroll: true }); }
+    }
+    else if (act === 'q-wear') { toggleWear(quest.got[dest.id]); drawCard(); card.querySelector('[data-act="q-wear"]')?.focus({ preventScroll: true }); }
+    else if (act === 'q-card') saveRewardCard({ route: qRoute, helped: S.win.helped, total: S.win.total, parts: S.win.parts }).catch(() => toast(t('story.cardFail')));
     else if (act === 'q-here') arrive();
     else if (act === 'stop') {
       S.phase = 'preview'; lock?.release?.(); try { speechSynthesis.cancel(); } catch { /* */ }

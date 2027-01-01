@@ -1,6 +1,6 @@
 // หน้ารายละเอียดสถานที่และร้านค้า
 import { ongSvg } from '../components/ong.js';
-import { costumeFor } from '../lib/story.js';
+import { wearing } from '../lib/story.js';
 import { t, tl, fmtDate, fmtDistance } from '../i18n/index.js';
 import { store, userPrefs } from '../data/store.js';
 import { getCategory } from '../data/categories.js';
@@ -28,7 +28,7 @@ export async function sharePlace(p) {
 // เส้นทางของน้องโอ่งอ่างที่แวะที่นี่
 function ongInvite(p) {
   const r = store.routes().find((x) => x.published !== false && x.stops.includes(p.id));
-  return r ? `<a class="ong-invite" href="#/route/${esc(r.id)}">${ongSvg({ size: 72, wear: [costumeFor(r)], cls: 'ong--idle' })}<span class="bubble"><b>${esc(t('ong.invite'))}</b>${esc(tl(r.name))}</span></a>` : '';
+  return r ? `<a class="ong-invite" href="#/route/${esc(r.id)}">${ongSvg({ size: 72, wear: wearing(), cls: 'ong--idle' })}<span class="bubble"><b>${esc(t('ong.invite'))}</b>${esc(tl(r.name))}</span></a>` : '';
 }
 
 const section = (title, ic, body) => body ? `<section class="info-block"><h2 class="h-sm">${icon(ic, 18)}${esc(title)}</h2>${body}</section>` : '';

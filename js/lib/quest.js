@@ -1,9 +1,11 @@
 // โหมดภารกิจ: เดินตามเส้นทางเที่ยวทีละจุด (จุดที่ 1 → 2 → 3 …) เก็บความคืบหน้าไว้ในเครื่องนี้เท่านั้น
 import { store } from '../data/store.js';
+import { drawEvents, EVENTS } from './incidents.js';
 
 const KEY = 'kohkret.quest';
 const MINE_KEY = 'kohkret.myRoute';
 const DONE_KEY = 'kohkret.questDone';
+const SEEN_KEY = 'kohkret.eventsSeen';
 const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
 const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* */ } };
 
@@ -24,14 +26,26 @@ export const routeOf = (id) => (id === MINE ? myRoute() : store.route(id));
 export function getQuest(routeId) {
   const q = read(KEY, null);
   if (!q || !routeOf(q.routeId)) return null;
+  // ภารกิจที่ค้างจากเวอร์ชันเก่า หรือเส้นทางที่จำนวนจุดเปลี่ยนไป
+  const n = questStops(q).length;
+  if (!Array.isArray(q.ev) || q.ev.length < n || q.ev.some((id) => !EVENTS[id])) { q.ev = dealEvents(q.routeId); write(KEY, q); }
   return routeId && q.routeId !== routeId ? null : q;
 }
 export function questStops(q) {
   const r = q && routeOf(q.routeId);
   return r ? r.stops.map((id) => store.place(id)).filter(Boolean) : [];
 }
+/** สุ่มเหตุการณ์ชุดใหม่ และจำไว้ว่าเคยเจออะไรแล้ว รอบถัดไปจะได้เจอเรื่องอื่นก่อน */
+function dealEvents(routeId) {
+  let seen = read(SEEN_KEY, []);
+  const stops = questStops({ routeId }), total = Object.keys(EVENTS).length;
+  const ev = drawEvents(stops, seen);
+  seen = [...new Set([...seen, ...ev])];
+  write(SEEN_KEY, seen.length >= total ? [...new Set(ev)] : seen);
+  return ev;
+}
 export function startQuest(routeId) {
-  const q = { routeId, i: 0, done: [], helped: [], bag: [], intro: false, startedAt: Date.now() };
+  const q = { routeId, i: 0, ev: dealEvents(routeId), got: {}, done: [], helped: [], intro: false, startedAt: Date.now() };
   write(KEY, q); return q;
 }
 /** ทำจุดปัจจุบันเสร็จ (ถึงแล้ว หรือข้าม) → คืนภารกิจที่อัปเดตแล้ว พร้อม finished=true ถ้าครบทุกจุด */

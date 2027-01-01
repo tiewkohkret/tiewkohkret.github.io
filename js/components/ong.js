@@ -1,8 +1,9 @@
 // น้องโอ่งอ่างแบบมีท่าทาง ใช้ในเกมภารกิจ (วาดด้วย SVG)
 // need: ปัญหาที่น้องกำลังเจอ (crack hungry scared hot lost lonely tired) หรือ null = สบายดี
-// wear: รายการชุดที่ใส่อยู่ (scarf pattern garland helmet hat star)
+// wear: ชิ้นส่วนที่ใส่อยู่ (รหัสจาก lib/parts.js)
 import { t } from '../i18n/index.js';
 import { esc } from '../lib/dom.js';
+import { PARTS } from '../lib/parts.js';
 
 const INK = '#4A2412';
 
@@ -45,28 +46,13 @@ const WOW = `<circle cx="37" cy="49" r="8" fill="#fff" stroke="${INK}" stroke-wi
 const LOOK = `<g class="ong__eyes"><circle cx="38" cy="51" r="6" fill="#fff" stroke="${INK}" stroke-width="1.8"/><circle cx="62" cy="51" r="6" fill="#fff" stroke="${INK}" stroke-width="1.8"/>
   <g class="ong__gaze"><circle cx="38" cy="51" r="3.4" fill="${INK}"/><circle cx="62" cy="51" r="3.4" fill="${INK}"/><circle cx="39" cy="49.8" r="1.1" fill="#fff"/><circle cx="63" cy="49.8" r="1.1" fill="#fff"/></g></g>
   <path d="M44 63 q6 9 12 0 z" fill="${INK}" stroke="${INK}" stroke-width="1.5" stroke-linejoin="round"/>`;
-const liveFace = () => `<g class="ong__head"><g class="mood mood--normal"><g class="ong__eyes">${face(null, false).replace('<path', '</g><path')}</g>
-  <g class="mood mood--look">${LOOK}</g><g class="mood mood--wow">${WOW}</g><g class="mood mood--yay">${face(null, true)}</g></g>`;
+const liveFace = (on) => `<g class="ong__head"><g class="mood mood--normal"><g class="ong__eyes">${face(null, false).replace('<path', '</g><path')}</g>
+  <g class="mood mood--look">${LOOK}</g><g class="mood mood--wow">${WOW}</g><g class="mood mood--yay">${face(null, true)}</g>${on}</g>`;
 
-const COSTUME_SVG = {
-  pattern: `<g fill="none" stroke="#F3C9A6" stroke-width="1.8" opacity=".95">
-      <circle cx="30" cy="78" r="3.5"/><circle cx="50" cy="82" r="3.5"/><circle cx="70" cy="78" r="3.5"/>
-      <path d="M30 71 v-3 M30 85 v3 M23 78 h-3 M37 78 h3 M50 75 v-3 M50 89 v3 M43 82 h-3 M57 82 h3 M70 71 v-3 M70 85 v3 M63 78 h-3 M77 78 h3"/></g>`,
-  scarf: `<g transform="translate(0 -12)"><path d="M24 40 q26 10 52 0 l-2 8 q-24 9 -48 0z" fill="#3E7EB6"/><path d="M60 46 l6 18 l-8 -2 l-4 -14z" fill="#2F6595"/>
-      <path d="M28 42 l2 6 M38 45 l1 6 M48 46 v6 M58 45 l-1 6 M68 42 l-2 6" stroke="#9CC6EA" stroke-width="1.5"/></g>`,
-  garland: `<g transform="translate(0 -9)">${[24, 32, 40, 48, 56, 64, 72].map((x, i) => `<circle cx="${x}" cy="${42 + Math.sin(i / 6 * Math.PI) * 6}" r="4.2" fill="${i % 2 ? '#F6D365' : '#FFFFFF'}" stroke="#E7A93B" stroke-width="1"/>`).join('')}</g>`,
-  helmet: `<path d="M26 22 q24 -22 48 0 v4 h-48z" fill="#E4572E"/><path d="M38 8 l4 14 M50 4 v18 M62 8 l-4 14" stroke="#B8401F" stroke-width="2.5"/>
-      <rect x="24" y="24" width="52" height="5" rx="2.5" fill="#2B2B2B"/>`,
-  hat: `<ellipse cx="50" cy="20" rx="34" ry="7" fill="#E8C27A"/><path d="M34 19 q16 -22 32 0z" fill="#E1B464"/>
-      <path d="M34 18 q16 4 32 0" stroke="#C0392B" stroke-width="3" fill="none"/>
-      <path d="M24 21 q26 6 52 0" stroke="#C99A48" stroke-width="1" fill="none"/>`,
-  star: `<path d="M74 60 l2.6 5.4 l5.9 .8 l-4.3 4.1 l1 5.8 l-5.2 -2.8 l-5.2 2.8 l1 -5.8 l-4.3 -4.1 l5.9 -.8z" fill="#F7C531" stroke="#C99212" stroke-width="1"/>`,
-};
-
-export function ongSvg({ size = 96, need = null, yay = false, wear = [], cls = '', live = false } = {}) {
+export function ongSvg({ size = 96, need = null, yay = false, wear = [], cls = '', live = false, roomy = false } = {}) {
   const hurtFoot = need === 'crack';
-  const w = new Set(wear);
-  return `<svg xmlns="http://www.w3.org/2000/svg" class="ong ${cls}" width="${size}" height="${size * 1.1}" viewBox="0 0 100 110" ${live ? 'data-mood="normal" ' : ''}role="img" aria-label="${esc(t('mascot.name'))}">
+  const part = (slot) => wear.filter((id) => PARTS[id]?.slot === slot).map((id) => PARTS[id].svg).join('');
+  return `<svg xmlns="http://www.w3.org/2000/svg" class="ong ${cls}" width="${size}" height="${Math.round(size * (roomy ? .94 : 1.1))}" viewBox="${roomy ? '-26 -20 140 131.6' : '0 0 100 110'}" ${live ? 'data-mood="normal" ' : ''}role="img" aria-label="${esc(t('mascot.name'))}">
     <ellipse cx="50" cy="104" rx="28" ry="4" fill="#000" opacity=".1"/>
     <g class="ong__feet">
       <ellipse cx="37" cy="98" rx="8" ry="5" fill="#8E3E1E"/>
@@ -74,16 +60,17 @@ export function ongSvg({ size = 96, need = null, yay = false, wear = [], cls = '
       ${hurtFoot ? `<path d="M58 95 l3 3 l-2 2 l4 3" stroke="#FFE7D6" stroke-width="1.6" fill="none" stroke-linecap="round"/>` : ''}
     </g>
     <g class="ong__body">
+      ${part('side')}
       <path d="M32 18 h36 v6 c0 3 -3 4 -3 7 c14 6 22 20 22 34 c0 17 -15 27 -37 27 s-37 -10 -37 -27 c0 -14 8 -28 22 -34 c0 -3 -3 -4 -3 -7z" fill="#B5532A"/>
       <rect x="30" y="14" width="40" height="8" rx="4" fill="#8E3E1E"/>
       ${hurtFoot ? '<path d="M70 26 l-4 6 l3 3 l-3 5" stroke="#FFE7D6" stroke-width="1.6" fill="none" stroke-linecap="round"/>' : ''}
       <path d="M18 70 q32 10 64 0" stroke="#E7B48F" stroke-width="3" fill="none" opacity=".7"/>
-      ${w.has('pattern') ? COSTUME_SVG.pattern : ''}
+      ${part('body')}
       <ellipse cx="30" cy="60" rx="5" ry="3" fill="#E98A6A" opacity="${need === 'hot' ? 1 : .7}"/><ellipse cx="70" cy="60" rx="5" ry="3" fill="#E98A6A" opacity="${need === 'hot' ? 1 : .7}"/>
-      ${live ? liveFace() : face(need, yay)}
-      ${w.has('scarf') ? COSTUME_SVG.scarf : ''}${w.has('garland') ? COSTUME_SVG.garland : ''}
-      ${w.has('helmet') ? COSTUME_SVG.helmet : w.has('hat') ? COSTUME_SVG.hat : '<path class="ong__leaf" d="M70 30 q8 -10 16 -6 q-4 8 -16 6z" fill="#3F7D20"/>'}
-      ${w.has('star') ? COSTUME_SVG.star : ''}
+      ${live ? liveFace(part('face')) : face(need, yay) + part('face')}
+      ${part('neck')}
+      ${part('head') || '<path class="ong__leaf" d="M70 30 q8 -10 16 -6 q-4 8 -16 6z" fill="#3F7D20"/>'}
+      ${part('pin')}
     </g>
   </svg>`;
 }
