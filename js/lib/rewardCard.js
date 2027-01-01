@@ -1,11 +1,11 @@
 // การ์ดรางวัลเมื่อจบภารกิจ: วาดเป็นรูป PNG แล้วแชร์หรือบันทึกลงเครื่อง
 import { t, tl } from '../i18n/index.js';
-import { ongSvg } from '../components/ong.js';
-import { starsFor, wearing } from './story.js';
+import { sceneFor, sceneName, sceneSvg } from '../components/scenes.js';
+import { starsFor } from './story.js';
 
 const loadImg = (src) => new Promise((ok, bad) => { const i = new Image(); i.onload = () => ok(i); i.onerror = bad; i.src = src; });
 
-export async function saveRewardCard({ route, helped, total, parts = [] }) {
+export async function saveRewardCard({ route, helped, total }) {
   const W = 1080, H = 1350, c = document.createElement('canvas');
   c.width = W; c.height = H;
   const g = c.getContext('2d');
@@ -19,11 +19,11 @@ export async function saveRewardCard({ route, helped, total, parts = [] }) {
   g.font = font(600, 44); g.fillText(t('story.cardTitle'), W / 2, 200);
   g.fillStyle = '#3B3030'; g.font = font(500, 40); g.fillText(tl(route?.name) || '', W / 2, 262, W - 240);
   // น้องโอ่งอ่าง
-  const svg = ongSvg({ size: 560, yay: true, wear: wearing(), roomy: true });
+  const svg = sceneSvg(sceneFor(route), { size: 500, play: false });
   const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
-  try { const img = await loadImg(url); g.drawImage(img, (W - 560) / 2 - 22, 292, 560, 526); } finally { URL.revokeObjectURL(url); }
+  try { const img = await loadImg(url); g.save(); g.beginPath(); g.roundRect((W - 500) / 2, 300, 500, 500, 40); g.clip(); g.drawImage(img, (W - 500) / 2, 300, 500, 500); g.restore(); } finally { URL.revokeObjectURL(url); }
   g.fillStyle = '#3B3030'; g.font = font(600, 46); g.fillText(t('story.winTitle'), W / 2, 870, W - 240);
-  g.fillStyle = '#5A4A44'; g.font = font(400, 36); g.fillText(parts.length ? t('story.winParts', { n: parts.length }) : t('story.winBody'), W / 2, 935, W - 240);
+  g.fillStyle = '#5A4A44'; g.font = font(400, 36); g.fillText(t('scene.got', { c: sceneName(sceneFor(route)) }), W / 2, 935, W - 240);
   const s = starsFor(helped, total);
   g.font = font(600, 84); g.fillStyle = '#E9A21A'; g.fillText('★'.repeat(s) + '☆'.repeat(3 - s), W / 2, 1050);
   g.fillStyle = '#7A6A62'; g.font = font(400, 30);

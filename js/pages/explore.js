@@ -6,8 +6,8 @@ import { icon } from '../lib/icons.js';
 import { planRoute, routeStats, planStats, canVisit } from '../lib/planner.js';
 import { floodsNear } from '../lib/reports.js';
 import { getQuest, startQuest, questDone, routeOf, saveMyRoute, MINE } from '../lib/quest.js';
-import { wearing, starsFor } from '../lib/story.js';
-import { ongSvg } from '../components/ong.js';
+import { starsFor } from '../lib/story.js';
+import { sceneFor, sceneName, sceneSvg } from '../components/scenes.js';
 import { placeCard, pageHead, sectionHead, catBadge, placeFlags } from '../components/ui.js';
 import { createMap, routeLayer, placeIcon, mapAvailable, L } from '../components/map.js';
 
@@ -91,7 +91,7 @@ export function mountPlanner(root) {
         ${groups.map((c) => `<optgroup label="${esc(t('cat.' + c))}">${more.filter((p) => p.category === c).map((p) => `<option value="${esc(p.id)}">${esc(tl(p.name))}</option>`).join('')}</optgroup>`).join('')}</select></label>` : ''}
       <div class="mini-map" id="plan-map"></div>
       <p class="small muted">${esc(t('explore.disclaimer'))}</p>
-      <div class="plan-go">${ongSvg({ size: 76, wear: wearing(), cls: 'ong--idle' })}<div><b>${esc(t('story.title'))}</b><small>${icon('shirt', 15)} ${esc(t('dress.each', { n: stops.length + (start ? 1 : 0) }))}</small></div></div>
+      <div class="plan-go">${sceneSvg(sceneFor(null), { size: 84 })}<div><b>${esc(t('story.title'))}</b><small>${icon('sparkles', 15)} ${esc(t('scene.reward', { c: sceneName(sceneFor(null)) }))}</small></div></div>
       <div class="plan-btns"><button type="button" class="btn btn--primary" data-plan="go">${esc(t('quest.start'))}</button>
         <a class="btn btn--outline" href="#/map?route=plan:${[start, ...stops].filter(Boolean).map((p) => encodeURIComponent(p.id)).join(',')}">${esc(t('explore.showOnMap'))}</a></div>
     </div>`;
@@ -136,9 +136,9 @@ export function renderRoute(root, { params }) {
     <div class="route-page">
       <div>
         <div class="quest-box quest-box--story">
-          <div class="quest-box__hero">${ongSvg({ size: 104, yay: !!done, wear: wearing(), cls: 'ong--idle' })}
+          <div class="quest-box__hero">${sceneSvg(sceneFor(r), { size: 120 })}
             <div><b>${esc(t('story.title'))}</b>
-            <small>${icon('shirt', 15)} ${esc(t('dress.each', { n: stops.length }))}</small>
+            <small>${icon('sparkles', 15)} ${esc(t('scene.reward', { c: sceneName(sceneFor(r)) }))}</small>
             ${done ? `<span class="story-stars story-stars--sm">${'★'.repeat(starsFor(done.best ?? done.helped ?? 0, done.total))}<span>${'★'.repeat(3 - starsFor(done.best ?? done.helped ?? 0, done.total))}</span></span>` : ''}</div></div>
           ${q ? `<a class="btn btn--primary btn--lg" href="#/nav/${esc(stops[q.i]?.id || '')}?quest=1" data-act="q-resume">${icon('navigation', 20)}${esc(t('quest.resume', { n: q.i + 1 }))}</a>
               <button type="button" class="btn btn--outline" data-act="q-start">${icon('refresh-cw', 18)}${esc(t('quest.restart'))}</button>`

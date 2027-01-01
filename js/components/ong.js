@@ -49,10 +49,10 @@ const LOOK = `<g class="ong__eyes"><circle cx="38" cy="51" r="6" fill="#fff" str
 const liveFace = (on) => `<g class="ong__head"><g class="mood mood--normal"><g class="ong__eyes">${face(null, false).replace('<path', '</g><path')}</g>
   <g class="mood mood--look">${LOOK}</g><g class="mood mood--wow">${WOW}</g><g class="mood mood--yay">${face(null, true)}</g>${on}</g>`;
 
-export function ongSvg({ size = 96, need = null, yay = false, wear = [], cls = '', live = false, roomy = false } = {}) {
+export function ongSvg({ size = 96, need = null, yay = false, wear = [], cls = '', live = false, roomy = false, at = null, quiet = false } = {}) {
   const hurtFoot = need === 'crack';
   const part = (slot) => wear.filter((id) => PARTS[id]?.slot === slot).map((id) => PARTS[id].svg).join('');
-  return `<svg xmlns="http://www.w3.org/2000/svg" class="ong ${cls}" width="${size}" height="${Math.round(size * (roomy ? .94 : 1.1))}" viewBox="${roomy ? '-26 -20 140 131.6' : '0 0 100 110'}" ${live ? 'data-mood="normal" ' : ''}role="img" aria-label="${esc(t('mascot.name'))}">
+  return `<svg xmlns="http://www.w3.org/2000/svg" class="ong ${cls}" ${at ? `x="${at[0]}" y="${at[1]}" overflow="visible" ` : ''}width="${size}" height="${Math.round(size * (roomy ? .94 : 1.1))}" viewBox="${roomy ? '-26 -20 140 131.6' : '0 0 100 110'}" ${live ? 'data-mood="normal" ' : ''}role="img" aria-label="${esc(t('mascot.name'))}">
     <ellipse cx="50" cy="104" rx="28" ry="4" fill="#000" opacity=".1"/>
     <g class="ong__feet">
       <ellipse cx="37" cy="98" rx="8" ry="5" fill="#8E3E1E"/>
@@ -67,7 +67,7 @@ export function ongSvg({ size = 96, need = null, yay = false, wear = [], cls = '
       <path d="M18 70 q32 10 64 0" stroke="#E7B48F" stroke-width="3" fill="none" opacity=".7"/>
       ${part('body')}
       <ellipse cx="30" cy="60" rx="5" ry="3" fill="#E98A6A" opacity="${need === 'hot' ? 1 : .7}"/><ellipse cx="70" cy="60" rx="5" ry="3" fill="#E98A6A" opacity="${need === 'hot' ? 1 : .7}"/>
-      ${live ? liveFace(part('face')) : face(need, yay) + part('face')}
+      ${live ? liveFace(part('face')) : face(need, yay).replace(quiet ? /<text.*<\/text>/ : /$^/, '') + part('face')}
       ${part('neck')}
       ${part('head') || '<path class="ong__leaf" d="M70 30 q8 -10 16 -6 q-4 8 -16 6z" fill="#3F7D20"/>'}
       ${part('pin')}
