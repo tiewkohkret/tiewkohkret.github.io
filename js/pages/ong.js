@@ -6,8 +6,8 @@ import { icon } from '../lib/icons.js';
 import { getQuest, questDone, startQuest, myRoute } from '../lib/quest.js';
 import { myParts, wearing, setWear, toggleWear, partName, starsFor } from '../lib/story.js';
 import { PARTS, PART_IDS, partSvg } from '../lib/parts.js';
-import { SCENE_IDS, sceneFor, sceneName, sceneSvg, collection } from '../components/scenes.js';
-import { ongSvg } from '../components/ong.js';
+import { SCENE_IDS, sceneFor, sceneName, sceneSvg, collection, myPose, setPose } from '../components/scenes.js';
+import { toast } from '../lib/toast.js';
 import { routeStats } from '../lib/planner.js';
 import { plannerHtml, mountPlanner } from './explore.js';
 import { river, liveRiver, dressBoat } from '../components/river.js';
@@ -33,24 +33,28 @@ function mission(r) {
   </article>`;
 }
 
-// คอลเลกชันอนิเมชัน: จบหนึ่งเส้นทางได้หนึ่งฉาก
-function collectionHtml() {
-  const have = collection();
-  return `<div class="section-head"><h2>${esc(t('scene.title'))}</h2><b class="closet-n">${have.length}/${SCENE_IDS.length}</b></div>
+// ห้องแต่งตัว: เลือกอนิเมชัน แล้วแตะชิ้นส่วนเพื่อใส่หรือถอด
+const stageHtml = () => `<div class="dress__stage">${sceneSvg(myPose(), { size: 340 })}</div>
+    <div class="dress__btns"><button type="button" class="btn btn--outline" data-dress="random" ${myParts().length ? '' : 'disabled'}>${esc(t('dress.random'))}</button>
+      <button type="button" class="btn btn--outline" data-dress="clear" ${wearing().length ? '' : 'disabled'}>${esc(t('dress.clear'))}</button></div>`;
+function scenesHtml() {
+  const have = collection(), pose = myPose();
+  return `<div class="dress__head"><h3>${esc(t('scene.title'))}</h3><b class="closet-n">${have.length}/${SCENE_IDS.length}</b></div>
     <ul class="scenes">${SCENE_IDS.map((id) => { const got = have.includes(id);
-      return `<li class="${got ? 'is-got' : ''}">${sceneSvg(id, { play: got, dressed: got })}<b>${esc(sceneName(id))}</b>${got ? '' : `<span class="lock">${icon('lock', 15)}<span class="sr-only">${esc(t('story.locked'))}</span></span>`}</li>`; }).join('')}</ul>`;
+      return `<li><button type="button" class="${got ? 'is-got' : ''}" data-scene="${id}" aria-pressed="${id === pose}">${sceneSvg(id, { size: 84, play: got, dressed: false })}<b>${esc(sceneName(id))}</b>${got ? '' : `<span class="lock">${icon('lock', 13)}<span class="sr-only">${esc(t('story.locked'))}</span></span>`}</button></li>`; }).join('')}</ul>`;
 }
-
-// ตู้ชิ้นส่วน: น้องตัวเดียว แตะชิ้นส่วนเพื่อใส่หรือถอด
-function dressHtml() {
+function partsHtml() {
   const have = myParts(), on = wearing();
-  return `<div class="section-head"><h2>${esc(t('dress.title'))}</h2><b class="closet-n">${have.length}/${PART_IDS.length}</b></div>
-    <div class="dress"><div class="dress__model">${ongSvg({ size: 250, wear: on, yay: on.length > 0, roomy: true, cls: 'ong--idle' })}
-        <div class="dress__btns"><button type="button" class="btn btn--outline" data-dress="random" ${have.length ? '' : 'disabled'}>${esc(t('dress.random'))}</button>
-        <button type="button" class="btn btn--outline" data-dress="clear" ${on.length ? '' : 'disabled'}>${esc(t('dress.clear'))}</button></div></div>
-      <div class="dress__box">${have.length ? '' : `<p>${esc(t('dress.empty'))}</p>`}
-      <ul class="parts">${PART_IDS.map((id) => { const got = have.includes(id);
-        return `<li>${got ? `<button type="button" data-part="${id}" aria-pressed="${on.includes(id)}" aria-label="${esc(partName(id))}" title="${esc(partName(id))}">${partSvg(id)}</button>` : `<span class="parts__no">${partSvg(id, 48, true)}<span class="sr-only">${esc(t('story.locked'))}</span></span>`}</li>`; }).join('')}</ul></div></div>`;
+  return `<div class="dress__head"><h3>${esc(t('dress.parts'))}</h3><b class="closet-n">${have.length}/${PART_IDS.length}</b></div>
+    ${have.length ? '' : `<p>${esc(t('dress.empty'))}</p>`}
+    <ul class="parts">${PART_IDS.map((id) => { const got = have.includes(id);
+      return `<li>${got ? `<button type="button" data-part="${id}" aria-pressed="${on.includes(id)}" aria-label="${esc(partName(id))}" title="${esc(partName(id))}">${partSvg(id)}</button>` : `<span class="parts__no">${partSvg(id, 48, true)}<span class="sr-only">${esc(t('story.locked'))}</span></span>`}</li>`; }).join('')}</ul>`;
+}
+// อนิเมชันที่ยังไม่ได้ บอกวิธีได้มา
+function howToGet(id) {
+  if (id === 'harley') return t('scene.howFirst');
+  const r = store.routes().find((x) => x.published !== false && sceneFor(x) === id);
+  return t('scene.howRoute', { r: r ? tl(r.name) : t('ong.ownRoute') });
 }
 
 export function render(root) {
@@ -61,13 +65,21 @@ export function render(root) {
     <section class="anchor" id="routes"><div class="section-head"><h2>${esc(t('explore.title'))}</h2></div>
       <div class="missions">${[myRoute(), ...routes].filter(Boolean).map(mission).join('')}</div></section>
     ${plannerHtml()}
-    <section class="anchor" id="collection">${collectionHtml()}</section>
-    <section class="anchor" id="dress">${dressHtml()}</section>
+    <section class="anchor" id="dress"><div class="section-head"><h2>${esc(t('dress.title'))}</h2></div>
+      <div class="dress"><div class="dress__model">${stageHtml()}</div>
+        <div class="dress__box"><div class="anchor" id="collection">${scenesHtml()}</div><div id="parts">${partsHtml()}</div></div></div></section>
   </div>`;
   on(root, 'click', '[data-start]', (e, b) => { startQuest(b.dataset.start); location.hash = `#/nav/${encodeURIComponent(b.dataset.first)}?quest=1`; });
   const dress = root.querySelector('#dress');
-  on(dress, 'click', '[data-part], [data-dress]', (e, b) => {
-    const { part, dress: act } = b.dataset;
+  on(dress, 'click', '[data-part], [data-dress], [data-scene]', (e, b) => {
+    const { part, dress: act, scene } = b.dataset;
+    const stage = dress.querySelector('.dress__model');
+    if (scene) {
+      if (!collection().includes(scene)) { toast(howToGet(scene)); return; }
+      setPose(scene); stage.innerHTML = stageHtml();
+      dress.querySelectorAll('[data-scene]').forEach((x) => x.setAttribute('aria-pressed', x === b));
+      return;
+    }
     if (part) toggleWear(part);
     else if (act === 'clear') setWear([]);
     else {
@@ -75,10 +87,9 @@ export function render(root) {
       const pool = Object.values(bySlot), sure = Math.floor(Math.random() * pool.length); // อย่างน้อยหนึ่งชิ้นเสมอ
       setWear(pool.filter((_, i) => i === sure || Math.random() < .75).map((l) => l[Math.floor(Math.random() * l.length)]));
     }
-    dress.innerHTML = dressHtml();
-    dress.querySelector('.dress__model .ong').classList.add('ong--jump');
+    stage.innerHTML = stageHtml(); stage.firstElementChild.classList.add('is-new');
+    dress.querySelector('#parts').innerHTML = partsHtml();
     dressBoat(root);
-    root.querySelector('#collection').innerHTML = collectionHtml();
     (dress.querySelector(part ? `[data-part="${part}"]` : `[data-dress="${act}"]:not([disabled])`) || dress.querySelector('[data-dress]:not([disabled])'))?.focus({ preventScroll: true });
   });
   const endScene = liveRiver(root, { lines: LINES, onFish: keys('fish', 3), onBird: keys('bird', 3), onShip: keys('ship', 3) });

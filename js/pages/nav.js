@@ -15,16 +15,19 @@ import { routeOf, getQuest, questStops, completeStop, saveQuest } from '../lib/q
 import { eventOf, grantPart, partName, toggleWear, wearing, starsFor } from '../lib/story.js';
 import { EVENTS, choicesFor } from '../lib/incidents.js';
 import { partSvg } from '../lib/parts.js';
-import { sceneFor, sceneName, sceneSvg } from '../components/scenes.js';
+import { sceneFor, sceneName, sceneSvg, collection, setPose } from '../components/scenes.js';
 import { ongSvg } from '../components/ong.js';
 import { saveRewardCard } from '../lib/rewardCard.js';
 import { toast } from '../lib/toast.js';
 
 const START_PIER = 'p-pier-sanam'; // ท่าเรือหลักฝั่งปากเกร็ด (ใช้แสดงเส้นทางตัวอย่างเมื่อยังไม่รู้ตำแหน่ง)
 const FAR_M = 1500; // ห่างทางเดินบนเกาะเกินนี้ = ยังไม่ถึงเกาะ
-const ARRIVE_M = 25;
+const ARRIVE_M = 5; // ใกล้จุดหมายเท่านี้ (เมตร) นับว่าถึงแล้ว
+const GPS_SLACK_M = 15; // เผื่อความคลาดเคลื่อนที่มือถือแจ้งมา ไม่เกินเท่านี้
+const MAX_ACC_M = 60; // ตำแหน่งหยาบกว่านี้ยังไม่นับ รอให้แม่นขึ้นก่อน
 const VOICE_KEY = 'kohkret.navVoice';
 const MODE_KEY = 'kohkret.navMode';
+let audio = null;
 
 const ARROW = { start: 'arrow-up', left: 'corner-up-left', right: 'corner-up-right', 'slight-left': 'arrow-up-left', 'slight-right': 'arrow-up-right', uturn: 'undo-2', ferry: 'ship', arrive: 'flag-triangle-right' };
 const DIRS = ['n', 'ne', 'e', 'se', 's', 'sw', 'w', 'nw'];
@@ -199,7 +202,7 @@ export function render(root, { params, query }) {
   function gotPart() {
     const part = quest.got[dest.id], on = part && wearing().includes(part);
     return part ? `<div class="got-part"><span class="got-part__pic">${partSvg(part, 48)}</span><span><small>${esc(t('dress.got'))}</small><b>${esc(partName(part))}</b></span>
-      <button type="button" class="btn btn--outline" data-act="q-wear" aria-pressed="${!!on}">${esc(t(on ? 'dress.takeOff' : 'dress.wear'))}</button></div>` : `<p class="small muted">${esc(t('dress.complete'))}</p>`;
+      <button type="button" class="btn btn--outline" data-act="q-wear" aria-pressed="${!!on}">${esc(t(on ? 'dress.takeOff' : 'dress.wear'))}</button></div>${S.newScene ? `<p class="story-reward got-scene">${esc(t('scene.got', { c: sceneName(S.newScene) }))}</p>` : ''}` : `<p class="small muted">${esc(t('dress.complete'))}</p>`;
   }
 
   function drawCard() {
@@ -229,7 +232,7 @@ export function render(root, { params, query }) {
           ${got.length ? `<ul class="win-parts">${got.map((id) => `<li title="${esc(partName(id))}">${partSvg(id, 34)}<span class="sr-only">${esc(partName(id))}</span></li>`).join('')}</ul>` : ''}
           <p class="story-stars" aria-label="${stars}/3">${'★'.repeat(stars)}<span>${'★'.repeat(3 - stars)}</span></p>
           <p class="muted small">${esc(t('story.helped', { h: S.win.helped, t: S.win.total, m: mins }))}</p></div>
-        <div class="nav-card__btns"><a class="btn btn--primary" href="#/ong#collection">${icon('sparkles', 18)}${esc(t('scene.short'))}</a>
+        <div class="nav-card__btns"><a class="btn btn--primary" href="#/ong#dress">${icon('shirt', 18)}${esc(t('scene.use'))}</a>
           <button type="button" class="btn btn--outline" data-act="q-card">${icon('download', 18)}${esc(t('story.card'))}</button></div>
         <a class="nav-card__more" href="${back}">${esc(t('quest.backRoute'))} ${icon('chevron-right', 14)}</a>`;
       return;
@@ -331,6 +334,13 @@ export function render(root, { params, query }) {
     drawCard(); drawTop();
   }
 
+  // ห่างจากสถานที่ หรือจากปลายทางเดินที่ใกล้สถานที่ที่สุด ไม่เกิน 5 เมตร (บวกความคลาดเคลื่อนของ GPS)
+  function reached(loc) {
+    const end = S.route?.line[S.route.line.length - 1];
+    const d = Math.min(distance(loc, dest), end ? distance(loc, end) : Infinity);
+    return (loc.acc || 0) <= MAX_ACC_M && d <= ARRIVE_M + Math.min(loc.acc || 0, GPS_SLACK_M);
+  }
+
   function begin(loc) {
     const r = compute(loc, false);
     if ((!r && distance(loc, dest) > 2500) || (r && r.startGap > FAR_M)) { // ยังไม่ถึงเกาะ/อยู่ไกลจากทางเดิน
@@ -345,6 +355,7 @@ export function render(root, { params, query }) {
     S.phase = 'go'; S.follow = true; recenterBtn.hidden = true;
     keepAwake();
     update(loc, true);
+    if (S.phase === 'arrived') return;
     say(t('go.voiceStart', { n: tl(dest.name) }) + ' ' + stepText(S.route.steps[1] || S.route.steps[0]));
     if (map) map.setView([loc.lat, loc.lng], Math.max(map.getZoom(), 18));
   }
@@ -363,7 +374,7 @@ export function render(root, { params, query }) {
       }
     } else S.offCount = 0;
     // ถึงแล้ว
-    if (distance(loc, dest) < ARRIVE_M || S.route.meters - S.done < 15) {
+    if (reached(loc)) {
       arrive(); return;
     }
     S.next = S.route.steps.find((s) => s.k > S.k && s.type !== 'start') || S.route.steps[S.route.steps.length - 1];
@@ -381,15 +392,35 @@ export function render(root, { params, query }) {
   }
 
   function arrive() {
-    S.phase = 'arrived'; top.hidden = true;
+    S.phase = 'arrived'; chime();
     if (quest) {
-      say(t('quest.voiceStop', { n: quest.i + 1 }));
+      const before = collection();
       if (!quest.done.includes(dest.id)) quest.done.push(dest.id);
       grantPart(quest, dest.id); // ถึงที่หมายแล้วได้ชิ้นส่วนทันที ไม่ต้องทำภารกิจก่อน
+      S.newScene = collection().find((id) => !before.includes(id));
+      const part = quest.got[dest.id];
+      say(`${t('quest.voiceStop', { n: quest.i + 1 })} ${part ? `${t('dress.got')} ${partName(part)}` : ''}`);
       S.story = quest.helped.includes(dest.id) ? 'fixed' : 'puzzle'; S.wrong = null; saveQuest(quest);
       try { navigator.vibrate?.([80, 60, 80]); } catch { /* */ }
     } else { say(t('go.arrived')); lock?.release?.(); }
     drawCard();
+    // แถบแจ้งเตือนด้านบน แสดงสักครู่แล้วหายไปเอง
+    top.hidden = false;
+    top.innerHTML = `<div class="nav-step nav-step--ok">${icon('circle-check', 34)}<div><b>${esc(t('quest.arrived'))}</b><span>${esc(shortName(dest))}</span></div></div>`;
+    setTimeout(() => { if (S.phase === 'arrived') top.hidden = true; }, 7000);
+  }
+
+  // เสียงแจ้งเตือนเมื่อถึง (iPhone สั่นจากเว็บไม่ได้) ต้องเตรียมจากการกดปุ่มครั้งแรก
+  function readyChime() { try { audio ||= new (window.AudioContext || window.webkitAudioContext)(); audio.resume?.(); } catch { /* */ } }
+  function chime() {
+    readyChime(); if (!audio) return;
+    try {
+      [659, 784, 1047].forEach((f, i) => {
+        const o = audio.createOscillator(), g = audio.createGain(), at = audio.currentTime + i * .16;
+        o.frequency.value = f; g.gain.setValueAtTime(.0001, at); g.gain.exponentialRampToValueAtTime(.25, at + .02); g.gain.exponentialRampToValueAtTime(.0001, at + .4);
+        o.connect(g).connect(audio.destination); o.start(at); o.stop(at + .45);
+      });
+    } catch { /* */ }
   }
 
   // ช่วยน้องสำเร็จ: ได้ดาวเพิ่มตอนจบเส้นทาง
@@ -406,7 +437,7 @@ export function render(root, { params, query }) {
     if (skipped) { quest.done = quest.done.filter((x) => x !== dest.id); toast(t('story.skipped')); }
     const r = completeStop(quest, { skipped });
     if (r.finished) {
-      S.win = { done: r.done, helped: (r.helped || []).length, total: r.total, startedAt, parts: Object.values(r.got || {}).filter(Boolean) }; S.phase = 'finished'; top.hidden = true;
+      S.win = { done: r.done, helped: (r.helped || []).length, total: r.total, startedAt, parts: Object.values(r.got || {}).filter(Boolean) }; S.phase = 'finished'; top.hidden = true; setPose(sceneFor(qRoute));
       lock?.release?.(); say(t('quest.voiceDone'));
       try { navigator.vibrate?.([100, 60, 100, 60, 200]); } catch { /* */ }
       drawCard(); return;
@@ -439,13 +470,15 @@ export function render(root, { params, query }) {
   const offTrack = tracker.subscribe(onTrack);
 
   async function start() {
-    enableCompass(); // iPhone ต้องขอจากการกดปุ่ม
+    readyChime(); enableCompass(); // iPhone ต้องขอจากการกดปุ่ม
     if (S.voice) say(' '); // ปลดล็อกเสียงบน iPhone
     S.phase = 'locating'; drawCard();
     try {
       const wasActive = tracker.active;
       const loc = await startTracking();
       S.weStarted = !wasActive;
+      await loadPaths();
+      if (S.phase !== 'locating') return;
       begin(loc);
     } catch {
       S.phase = 'error'; S.err = t('go.noLocation'); drawCard();
@@ -472,7 +505,7 @@ export function render(root, { params, query }) {
     else if (act === 'overview') { S.follow = false; recenterBtn.hidden = false; fitRoute(); }
     else if (act === 'q-next') questNext();
     else if (act === 'q-skip') questNext({ skipped: true });
-    else if (act === 'q-intro') { quest.intro = true; saveQuest(quest); S.story = null; drawCard(); }
+    else if (act === 'q-intro') { quest.intro = true; saveQuest(quest); S.story = null; if (tracker.active) drawCard(); else start(); } // เริ่มนำทางเลย ไม่ต้องกดอีกครั้ง
     else if (act === 'q-pick') {
       if (b.dataset.item === ev.id) solved();
       else { S.wrong = b.dataset.item; try { navigator.vibrate?.(60); } catch { /* */ } drawCard(); }
