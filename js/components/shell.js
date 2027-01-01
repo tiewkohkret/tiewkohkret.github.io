@@ -7,7 +7,7 @@ import { mascotSvg } from './mascot.js';
 export const NAV = [
   { href: '#/', key: 'nav.home', short: 'nav.home', ic: 'house', match: (r) => r === '' },
   { href: '#/map', key: 'nav.mapFull', short: 'nav.map', ic: 'map', match: (r) => r === 'map' || r === 'place' },
-  { href: '#/ong', key: 'mascot.name', short: 'mascot.name', ong: true, match: (r) => ['ong', 'explore', 'route'].includes(r) },
+  { href: '#/ong', key: 'mascot.name', short: 'mascot.name', ong: true, match: (r) => ['ong', 'explore', 'route', 'trip'].includes(r) },
   { href: '#/guide', key: 'nav.guide', short: 'nav.guideShort', ic: 'book-open', match: (r) => r === 'guide' },
   { href: '#/report', key: 'nav.report', short: 'nav.reportShort', ic: 'megaphone', match: (r) => ['report', 'voice', 'edit', 'add', 'my', 'feedback'].includes(r) },
   { href: '#/about', key: 'nav.about', short: 'nav.aboutShort', ic: 'info', match: (r) => r === 'about' || r === 'admin', topOnly: true },

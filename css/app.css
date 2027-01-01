@@ -1076,7 +1076,7 @@ body[data-route="nav"] .bottom-nav, body[data-route="nav"] .toasts { bottom: 0; 
 /* แม่น้ำ */
 .river { position: relative; overflow: hidden; background: linear-gradient(#FFDCC4, #FFEFE2 62%); }
 .river__sky { position: relative; z-index: 4; max-width: 1200px; margin: 0 auto; padding: 1.25rem 1.1rem 0; }
-.river__sky h1 { font-size: clamp(2rem, 1.8rem + .8vw, 2.5rem); line-height: 1.15; margin: 0; color: var(--clay-dark); }
+.river__sky h1 { padding-right: 56px; font-size: clamp(2rem, 1.8rem + .8vw, 2.5rem); line-height: 1.15; margin: 0; color: var(--clay-dark); }
 .river__sky p { margin: .3rem 0 0; color: var(--ink); font-size: var(--fs-base); }
 .river__water { position: relative; height: 292px; margin-top: -.5rem; }
 .river__isle { position: absolute; left: 50%; bottom: 84px; width: max(100%, 560px); max-width: 1000px; transform: translateX(-50%); height: auto; }
@@ -1259,7 +1259,7 @@ body[data-route="nav"] .bottom-nav, body[data-route="nav"] .toasts { bottom: 0; 
 
 /* คอลเลกชันอนิเมชันของน้องโอ่งอ่าง */
 .scene { display: block; max-width: 100%; border-radius: 14px; overflow: hidden; }
-.dress__stage { width: 100%; max-width: 360px; margin: 0 auto; } .dress__stage .scene { width: 100%; height: auto; border-radius: var(--radius); } .dress__stage.is-new { animation: dress-pop .45s cubic-bezier(.3, 1.8, .5, 1); }
+.dress__stage, .trip__scene { display: block; border: 0; padding: 0; background: none; cursor: pointer; width: 100%; -webkit-tap-highlight-color: transparent; } .dress__stage { max-width: 360px; margin: 0 auto; } .trip__scene { max-width: 380px; } .dress__stage .scene { width: 100%; height: auto; border-radius: var(--radius); } .dress__stage.is-new { animation: dress-pop .45s cubic-bezier(.3, 1.8, .5, 1); }
 @keyframes dress-pop { from { transform: scale(.94); } to { transform: none; } }
 .dress__model { width: 100%; min-width: 0; } .dress__box { display: grid; gap: 1.2rem; min-width: 0; }
 .dress__head { display: flex; justify-content: space-between; align-items: baseline; margin: 0 0 .6rem; } .dress__head h3 { margin: 0; font-size: var(--fs-md); }
@@ -1270,7 +1270,6 @@ body[data-route="nav"] .bottom-nav, body[data-route="nav"] .toasts { bottom: 0; 
 .scenes button:not(.is-got) { background: var(--cream-2); color: var(--ink-2); } .scenes button:not(.is-got) .scene { filter: grayscale(1); opacity: .32; }
 .lock { position: absolute; right: .45rem; top: .45rem; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--surface); color: var(--ink-2); }
 .nav-step--ok { background: var(--ok); animation: dress-pop .45s cubic-bezier(.3, 1.8, .5, 1); } .nav-step--ok b { font-size: var(--fs-xl); line-height: 1.2; }
-.got-scene { justify-self: center; margin: 0; }
 .is-playing .sc-pose { animation: sc-pose 4.8s ease-in-out infinite; transform-origin: 100px 176px; }
 @keyframes sc-pose { 0%, 100% { transform: none; } 8% { transform: scale(1.05, .93); } 14% { transform: translateY(-12px) scale(.97, 1.04); } 20% { transform: scale(1.04, .95); } 26% { transform: none; } 40%, 50% { transform: rotate(-8deg); } 64%, 74% { transform: rotate(8deg); } 86% { transform: none; } }
 .is-playing .sc-bulbs { animation: sc-bulbs 1.6s ease-in-out infinite alternate; } @keyframes sc-bulbs { to { opacity: .45; } }
@@ -1299,4 +1298,34 @@ body[data-route="nav"] .bottom-nav, body[data-route="nav"] .toasts { bottom: 0; 
 .is-playing .sc-flow { animation: sc-flow 3.4s linear infinite; } @keyframes sc-flow { to { transform: translateX(-100px); } }
 .is-playing .sc-rock { animation: sc-rock 2.4s ease-in-out infinite; transform-origin: 100px 160px; } @keyframes sc-rock { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg) translateY(4px); } }
 .is-playing .sc-oar { animation: sc-oar 1.2s ease-in-out infinite alternate; transform-origin: 128px 104px; } @keyframes sc-oar { from { transform: rotate(-16deg); } to { transform: rotate(24deg); } }
+/* หน้าน้องในฉาก: ตาเปิด-กะพริบ-มองซ้ายขวา สลับตายิ้ม ปากอ้า-หุบ */
+.is-playing .ac-open { animation: ac-open 7s steps(1) infinite; } @keyframes ac-open { 0%, 68% { opacity: 1; } 69%, 100% { opacity: 0; } }
+.is-playing .ac-smile { animation: ac-smile 7s steps(1) infinite; } @keyframes ac-smile { 0%, 68% { opacity: 0; } 69%, 100% { opacity: 1; } }
+.ac-blink, .ac-mouth, .ac-lid, .ac-peek, .ac-snore { transform-box: fill-box; transform-origin: center; }
+.is-playing .ac-blink { animation: ac-blink 2.33s infinite; } @keyframes ac-blink { 0%, 86%, 98%, 100% { transform: none; } 92% { transform: scaleY(.08); } }
+.is-playing .ac-gaze { animation: ac-gaze 7s ease-in-out infinite; } @keyframes ac-gaze { 0%, 12%, 66%, 100% { transform: none; } 18%, 30% { transform: translate(2.4px, -1.6px); } 38%, 48% { transform: translate(-2.4px, -.4px); } 54%, 62% { transform: translate(1.6px, 1.6px); } }
+.ac-mouth { transform-origin: 50% 0; } .is-playing .ac-mouth { animation: ac-mouth 1.9s ease-in-out infinite; } @keyframes ac-mouth { 0%, 100% { transform: none; } 12% { transform: scale(.8, .3); } 24% { transform: scale(.95, 1.35); } 36% { transform: scale(.85, .4); } 50% { transform: scale(1.05, 1.5); } 64% { transform: scale(.75, .35); } 78% { transform: scale(1, 1.15); } }
+.scene--harley.is-ride .ac-mouth { animation: ac-shout .5s ease-in-out infinite alternate; } @keyframes ac-shout { from { transform: scale(.95, 1.3); } to { transform: scale(1.1, 1.9); } }
+.is-playing .ac-snore { animation: ac-snore 3s ease-in-out infinite; } @keyframes ac-snore { 0%, 100% { transform: scale(.7, .5); } 50% { transform: scale(1.25, 1.7); } }
+.is-playing .ac-lid { animation: ac-lid 3s ease-in-out infinite; } @keyframes ac-lid { 0%, 100% { transform: none; } 50% { transform: translateY(1.4px) scaleY(1.3); } }
+.is-playing .ac-lid--r { animation: ac-lidr 9s steps(1) infinite; } @keyframes ac-lidr { 0%, 77%, 93%, 100% { opacity: 1; } 78%, 92% { opacity: 0; } }
+.is-playing .ac-peek { animation: ac-peek 9s steps(1) infinite; } @keyframes ac-peek { 0%, 77%, 93%, 100% { opacity: 0; } 78%, 92% { opacity: 1; } }
+.sc-hair { transform-origin: 104px 60px; } .is-playing .sc-hair { animation: sc-hair .5s ease-in-out infinite alternate; } @keyframes sc-hair { from { transform: rotate(-3deg); } to { transform: rotate(9deg); } } .scene--harley.is-ride .sc-hair { animation-duration: .16s; }
+/* เมฆลอยและนกบิน */
+.is-playing .sc-cloud { animation: sc-cloud 26s linear infinite; } @keyframes sc-cloud { from { transform: translateX(215px); } to { transform: translateX(-55px); } }
+.is-playing .sc-bird { animation: sc-bird 9s linear infinite; } @keyframes sc-bird { from { transform: translateX(-40px); } to { transform: translateX(225px); } }
+.is-playing .sc-glide { animation: sc-glide 1.7s ease-in-out infinite alternate; } @keyframes sc-glide { from { transform: translateY(-3px); } to { transform: translateY(4px); } }
+.sc-wing { transform-box: fill-box; transform-origin: 60% 100%; } .is-playing .sc-wing { animation: sc-wing .32s ease-in-out infinite alternate; } @keyframes sc-wing { from { transform: none; } to { transform: scaleY(-.55); } }
 @media (prefers-reduced-motion: reduce) { .scene * { animation: none !important; } }
+
+/* ภารกิจเดินทางมาเกาะเกร็ด */
+.trip__card { position: relative; overflow: hidden; display: grid; gap: .8rem; justify-items: center; text-align: center; background: var(--surface); border-radius: var(--radius); box-shadow: var(--shadow); padding: 1rem; }
+.trip__card .scene { width: 100%; max-width: 380px; height: auto; border-radius: var(--radius); } .trip__card h2, .trip__card p { margin: 0; } .trip__card .btn { margin: 0; }
+.trip__btns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; width: 100%; }
+#trip-go { width: 100%; } .trip__left b, .trip__left small { display: block; } .trip__left b { font-size: var(--fs-xl); } .trip__left small { color: var(--ink-2); font-size: var(--fs-sm); }
+.trip__road { display: flex; align-items: center; gap: .6rem; color: var(--clay-dark); margin-bottom: .6rem; } .trip__road i { flex: 1; height: 10px; border-radius: 5px; background: var(--peach); overflow: hidden; } .trip__road b { display: block; height: 100%; width: calc(var(--p) * 100%); border-radius: 5px; background: var(--clay); transition: width .6s; }
+.trip__card p { text-wrap: balance; }
+/* ซิ่ง: ยกล้อตามจังหวะเสียงเครื่อง */
+.scene--harley.is-ride .sc-bob { animation: sc-wheelie 4.4s ease-in-out 1; transform-origin: 46px 160px; }
+@keyframes sc-wheelie { 0%, 14% { transform: none; } 18% { transform: rotate(-5deg); } 26%, 33% { transform: none; } 46% { transform: rotate(-17deg); } 52% { transform: rotate(-13deg); } 62% { transform: rotate(-19deg); } 74% { transform: rotate(-15deg); } 82% { transform: none; } 86% { transform: translateY(2px); } 90%, 100% { transform: none; } }
+.scene--harley.is-ride .sc-pass { animation-duration: 2.6s; } .scene--harley.is-ride .sc-dash { animation-duration: .16s; } .scene--harley.is-ride .sc-spin { animation-duration: .18s; } .scene--harley.is-ride .sc-puff { animation-duration: .45s; }

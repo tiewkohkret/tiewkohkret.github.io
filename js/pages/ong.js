@@ -5,8 +5,10 @@ import { esc, on } from '../lib/dom.js';
 import { icon } from '../lib/icons.js';
 import { getQuest, questDone, startQuest, myRoute } from '../lib/quest.js';
 import { myParts, wearing, setWear, toggleWear, partName, starsFor } from '../lib/story.js';
+import { tripDone, tripGoing } from '../lib/trip.js';
 import { PARTS, PART_IDS, partSvg } from '../lib/parts.js';
-import { SCENE_IDS, sceneFor, sceneName, sceneSvg, collection, myPose, setPose } from '../components/scenes.js';
+import { SCENE_IDS, sceneFor, sceneName, sceneSvg, collection, myPose, setPose, rideOn } from '../components/scenes.js';
+import { loadEngine, stopEngine } from '../lib/engine.js';
 import { toast } from '../lib/toast.js';
 import { routeStats } from '../lib/planner.js';
 import { plannerHtml, mountPlanner } from './explore.js';
@@ -32,6 +34,16 @@ function mission(r) {
       : `<button type="button" class="btn btn--primary" data-start="${esc(r.id)}" data-first="${esc(stops[0].id)}">${esc(t(done ? 'quest.restart' : 'quest.start'))}</button>`}</div>
   </article>`;
 }
+
+// ภารกิจแรก: ออกจากบ้านมาให้ถึงเกาะเกร็ด
+const tripCard = () => `<article class="mission${tripDone() ? ' is-done' : ''}">
+    <span class="mission__pic">${sceneSvg('harley', { size: 84 })}</span>
+    <div class="mission__txt"><h3>${esc(t('trip.title'))}</h3>
+      <div class="mission__meta"><span>${icon('house', 14)}${esc(t('trip.from'))}</span><span>${icon('flag', 14)}${esc(t('trip.to'))}</span></div>
+      <p>${icon('sparkles', 16)}${esc(t('scene.reward', { c: sceneName('harley') }))}</p></div>
+    <div class="mission__btns"><a class="btn btn--outline" href="#/guide">${esc(t('trip.guide'))}</a>
+      <a class="btn btn--primary" href="#/trip">${esc(t(tripDone() ? 'trip.see' : tripGoing() ? 'quest.resume' : 'quest.start'))}</a></div>
+  </article>`;
 
 // ห้องแต่งตัว: เลือกอนิเมชัน แล้วแตะชิ้นส่วนเพื่อใส่หรือถอด
 const stageHtml = () => `<div class="dress__stage">${sceneSvg(myPose(), { size: 340 })}</div>
@@ -63,7 +75,7 @@ export function render(root) {
   ${river({ say: t('ong.hi'), size: 150, top: `<h1>${esc(t('ong.title'))}</h1>` })}
   <div class="page ong-page">
     <section class="anchor" id="routes"><div class="section-head"><h2>${esc(t('explore.title'))}</h2></div>
-      <div class="missions">${[myRoute(), ...routes].filter(Boolean).map(mission).join('')}</div></section>
+      <div class="missions">${tripCard()}${[myRoute(), ...routes].filter(Boolean).map(mission).join('')}</div></section>
     ${plannerHtml()}
     <section class="anchor" id="dress"><div class="section-head"><h2>${esc(t('dress.title'))}</h2></div>
       <div class="dress"><div class="dress__model">${stageHtml()}</div>
@@ -71,12 +83,16 @@ export function render(root) {
   </div>`;
   on(root, 'click', '[data-start]', (e, b) => { startQuest(b.dataset.start); location.hash = `#/nav/${encodeURIComponent(b.dataset.first)}?quest=1`; });
   const dress = root.querySelector('#dress');
+  // ท่าซ้อนฮาร์เลย์มีเสียงเครื่องยนต์ แตะภาพใหญ่เพื่อฟังอีกครั้ง
+  const cheer = () => { const p = myPose(); if (p === 'harley') rideOn(dress.querySelector('.dress__stage .scene')); else stopEngine(); };
+  on(dress, 'click', '.dress__stage', cheer);
   on(dress, 'click', '[data-part], [data-dress], [data-scene]', (e, b) => {
     const { part, dress: act, scene } = b.dataset;
     const stage = dress.querySelector('.dress__model');
     if (scene) {
       if (!collection().includes(scene)) { toast(howToGet(scene)); return; }
       setPose(scene); stage.innerHTML = stageHtml();
+      cheer();
       dress.querySelectorAll('[data-scene]').forEach((x) => x.setAttribute('aria-pressed', x === b));
       return;
     }
@@ -92,7 +108,8 @@ export function render(root) {
     dressBoat(root);
     (dress.querySelector(part ? `[data-part="${part}"]` : `[data-dress="${act}"]:not([disabled])`) || dress.querySelector('[data-dress]:not([disabled])'))?.focus({ preventScroll: true });
   });
+  if (collection().includes('harley')) loadEngine();
   const endScene = liveRiver(root, { lines: LINES, onFish: keys('fish', 3), onBird: keys('bird', 3), onShip: keys('ship', 3) });
   const endPlanner = mountPlanner(root);
-  return () => { endScene(); endPlanner?.(); };
+  return () => { stopEngine(); endScene(); endPlanner?.(); };
 }

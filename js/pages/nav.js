@@ -15,7 +15,7 @@ import { routeOf, getQuest, questStops, completeStop, saveQuest } from '../lib/q
 import { eventOf, grantPart, partName, toggleWear, wearing, starsFor } from '../lib/story.js';
 import { EVENTS, choicesFor } from '../lib/incidents.js';
 import { partSvg } from '../lib/parts.js';
-import { sceneFor, sceneName, sceneSvg, collection, setPose } from '../components/scenes.js';
+import { sceneFor, sceneName, sceneSvg, setPose } from '../components/scenes.js';
 import { ongSvg } from '../components/ong.js';
 import { saveRewardCard } from '../lib/rewardCard.js';
 import { toast } from '../lib/toast.js';
@@ -202,7 +202,7 @@ export function render(root, { params, query }) {
   function gotPart() {
     const part = quest.got[dest.id], on = part && wearing().includes(part);
     return part ? `<div class="got-part"><span class="got-part__pic">${partSvg(part, 48)}</span><span><small>${esc(t('dress.got'))}</small><b>${esc(partName(part))}</b></span>
-      <button type="button" class="btn btn--outline" data-act="q-wear" aria-pressed="${!!on}">${esc(t(on ? 'dress.takeOff' : 'dress.wear'))}</button></div>${S.newScene ? `<p class="story-reward got-scene">${esc(t('scene.got', { c: sceneName(S.newScene) }))}</p>` : ''}` : `<p class="small muted">${esc(t('dress.complete'))}</p>`;
+      <button type="button" class="btn btn--outline" data-act="q-wear" aria-pressed="${!!on}">${esc(t(on ? 'dress.takeOff' : 'dress.wear'))}</button></div>` : `<p class="small muted">${esc(t('dress.complete'))}</p>`;
   }
 
   function drawCard() {
@@ -394,10 +394,8 @@ export function render(root, { params, query }) {
   function arrive() {
     S.phase = 'arrived'; chime();
     if (quest) {
-      const before = collection();
       if (!quest.done.includes(dest.id)) quest.done.push(dest.id);
       grantPart(quest, dest.id); // ถึงที่หมายแล้วได้ชิ้นส่วนทันที ไม่ต้องทำภารกิจก่อน
-      S.newScene = collection().find((id) => !before.includes(id));
       const part = quest.got[dest.id];
       say(`${t('quest.voiceStop', { n: quest.i + 1 })} ${part ? `${t('dress.got')} ${partName(part)}` : ''}`);
       S.story = quest.helped.includes(dest.id) ? 'fixed' : 'puzzle'; S.wrong = null; saveQuest(quest);
@@ -528,6 +526,7 @@ export function render(root, { params, query }) {
   // ── เริ่ม ──
   drawCard(); top.hidden = true;
   loadPaths().then(() => {
+    if (S.phase === 'locating') return; // กดเริ่มไปก่อนแล้ว start() จะทำต่อเอง
     if (tracker.active && tracker.loc) begin(tracker.loc); // เปิดตำแหน่งไว้แล้ว → นำทางทันที
     else preview();
   }).catch(() => { S.phase = 'error'; S.err = t('go.loadFail'); drawCard(); });

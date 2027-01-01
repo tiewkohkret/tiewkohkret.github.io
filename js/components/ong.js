@@ -49,7 +49,17 @@ const LOOK = `<g class="ong__eyes"><circle cx="38" cy="51" r="6" fill="#fff" str
 const liveFace = (on) => `<g class="ong__head"><g class="mood mood--normal"><g class="ong__eyes">${face(null, false).replace('<path', '</g><path')}</g>
   <g class="mood mood--look">${LOOK}</g><g class="mood mood--wow">${WOW}</g><g class="mood mood--yay">${face(null, true)}</g>${on}</g>`;
 
-export function ongSvg({ size = 96, need = null, yay = false, wear = [], cls = '', live = false, roomy = false, at = null, quiet = false } = {}) {
+// หน้าในฉากอนิเมชัน: ตากะพริบ มองซ้ายขวา สลับตายิ้ม และปากอ้า-หุบ ภาพนิ่งเห็นเป็นหน้ายิ้มปกติ
+const actFace = (need) => need === 'tired'
+  ? `<g class="ac-peek" opacity="0"><circle cx="62" cy="52" r="4.6" fill="#fff" stroke="${INK}" stroke-width="1.6"/><circle cx="63" cy="51.4" r="2.5" fill="${INK}"/></g>
+    <path class="ac-lid" d="M33 52 q5 4 10 0" stroke="${INK}" stroke-width="3" fill="none" stroke-linecap="round"/><path class="ac-lid ac-lid--r" d="M57 52 q5 4 10 0" stroke="${INK}" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <ellipse class="ac-snore" cx="50" cy="66" rx="4.5" ry="3.6" fill="${INK}"/>`
+  : `<g class="ac-open" opacity="0"><g class="ac-blink"><circle cx="38" cy="51" r="6.4" fill="#fff" stroke="${INK}" stroke-width="1.8"/><circle cx="62" cy="51" r="6.4" fill="#fff" stroke="${INK}" stroke-width="1.8"/>
+      <g class="ac-gaze"><circle cx="38" cy="51" r="3.6" fill="${INK}"/><circle cx="62" cy="51" r="3.6" fill="${INK}"/><circle cx="39.2" cy="49.7" r="1.2" fill="#fff"/><circle cx="63.2" cy="49.7" r="1.2" fill="#fff"/></g></g></g>
+    <g class="ac-smile"><path d="M33 52 q5 -6 10 0 M57 52 q5 -6 10 0" stroke="${INK}" stroke-width="3" fill="none" stroke-linecap="round"/></g>
+    <g class="ac-mouth"><path d="M40 62 q10 12 20 0 z" fill="${INK}"/><path d="M45 66 q5 3 10 0" fill="#E86F5C"/></g>`;
+
+export function ongSvg({ size = 96, need = null, yay = false, wear = [], cls = '', live = false, roomy = false, at = null, act = false } = {}) {
   const hurtFoot = need === 'crack';
   const part = (slot) => wear.filter((id) => PARTS[id]?.slot === slot).map((id) => PARTS[id].svg).join('');
   return `<svg xmlns="http://www.w3.org/2000/svg" class="ong ${cls}" ${at ? `x="${at[0]}" y="${at[1]}" overflow="visible" ` : ''}width="${size}" height="${Math.round(size * (roomy ? .94 : 1.1))}" viewBox="${roomy ? '-26 -20 140 131.6' : '0 0 100 110'}" ${live ? 'data-mood="normal" ' : ''}role="img" aria-label="${esc(t('mascot.name'))}">
@@ -67,7 +77,7 @@ export function ongSvg({ size = 96, need = null, yay = false, wear = [], cls = '
       <path d="M18 70 q32 10 64 0" stroke="#E7B48F" stroke-width="3" fill="none" opacity=".7"/>
       ${part('body')}
       <ellipse cx="30" cy="60" rx="5" ry="3" fill="#E98A6A" opacity="${need === 'hot' ? 1 : .7}"/><ellipse cx="70" cy="60" rx="5" ry="3" fill="#E98A6A" opacity="${need === 'hot' ? 1 : .7}"/>
-      ${live ? liveFace(part('face')) : face(need, yay).replace(quiet ? /<text.*<\/text>/ : /$^/, '') + part('face')}
+      ${live ? liveFace(part('face')) : (act ? actFace(need) : face(need, yay)) + part('face')}
       ${part('neck')}
       ${part('head') || '<path class="ong__leaf" d="M70 30 q8 -10 16 -6 q-4 8 -16 6z" fill="#3F7D20"/>'}
       ${part('pin')}

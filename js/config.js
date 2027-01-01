@@ -1,6 +1,6 @@
 // ค่าตั้งค่าหลักของระบบ — แก้ไขที่ไฟล์นี้ได้โดยไม่ต้องแตะโค้ดส่วนอื่น
 export const CONFIG = {
-  appVersion: '1.33',
+  appVersion: '1.34',
   defaultLang: 'th',
   storageKey: 'kohkret.db.v1',
 

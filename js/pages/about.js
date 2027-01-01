@@ -19,7 +19,7 @@ export function render(root) {
     <a class="fb-cta" href="#/feedback?from=about">${icon('message-square-heart', 26)}
       <span><b>${esc(t('fb.ctaTitle'))}</b></span>${icon('chevron-right', 18)}</a>
     <section><h2>${esc(t('about.credits'))}</h2>
-      <p>${esc(t('about.creditMap'))}</p><p>${esc(t('about.creditPhotos'))}</p><p>${esc(t('about.creditIcons'))}</p>
+      <p>${esc(t('about.creditMap'))}</p><p>${esc(t('about.creditPhotos'))}</p><p>${esc(t('about.creditIcons'))}</p><p>${esc(t('about.creditSound'))}</p>
       <p class="small muted">v${esc(CONFIG.appVersion)}</p></section>
     <section><h2>${esc(t('about.contactAdmin'))}</h2>
       <a class="btn btn--outline" href="#/admin">${icon('lock', 18)}${esc(t('nav.admin'))}</a></section>

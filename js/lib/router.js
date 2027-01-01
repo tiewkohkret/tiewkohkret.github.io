@@ -105,6 +105,7 @@ function snapEdge(p, maxM) {
 
 /** หาเส้นทางจาก from → to ({lat,lng}) โหมด walk|bike */
 export function findRoute(from, to, mode = 'walk') {
+  if (!G) return null; // ข้อมูลทางยังโหลดไม่เสร็จ
   const s = snapEdge(from, 2500), t = snapEdge(to, 600);
   if (!s || !t) return null;
   const c = (len, f) => edgeCost(len, f, mode);

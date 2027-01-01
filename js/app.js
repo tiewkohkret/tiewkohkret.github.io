@@ -21,6 +21,8 @@ import * as admin from './pages/admin.js';
 import * as feedback from './pages/feedback.js';
 import * as ong from './pages/ong.js';
 import * as navPage from './pages/nav.js';
+import * as trip from './pages/trip.js';
+import { watchTrip } from './lib/trip.js';
 
 // เส้นทาง → โมดูลหน้า (แต่ละโมดูล export render(root, ctx) และอาจคืนฟังก์ชัน cleanup)
 const ROUTES = {
@@ -39,6 +41,7 @@ const ROUTES = {
   feedback: feedback.render,
   admin: admin.render,
   nav: navPage.render,
+  trip: trip.render,
   ong: ong.render,
 };
 
@@ -92,7 +95,7 @@ window.addEventListener('store:quota', () => toast(t('c.quota'), 'error', 6000))
 render();
 
 // ── ฐานข้อมูลกลาง: เมื่อมีข้อมูลใหม่จากเซิร์ฟเวอร์ วาดหน้าใหม่ (ยกเว้นตอนผู้ใช้กำลังกรอกแบบฟอร์ม) ──
-const FORM_ROUTES = new Set(['edit', 'add', 'nav']); // nav: ไม่วาดใหม่ระหว่างนำทาง
+const FORM_ROUTES = new Set(['edit', 'add', 'nav', 'trip']); // nav: ไม่วาดใหม่ระหว่างนำทาง
 let remoteTimer = null;
 store.subscribeRemote(() => {
   clearTimeout(remoteTimer);
@@ -109,6 +112,8 @@ store.subscribeRemote(() => {
 window.addEventListener('cloud:writefail', () => toast(t('c.cloudFail'), 'error', 6000));
 initCloud();
 initNearbyAlerts();
+watchTrip();
+window.addEventListener('trip:done', () => { if (parseHash().name !== 'trip') toast(t('trip.toast'), 'ok', 7000); });
 
 // ── PWA: ลงทะเบียน Service Worker และปุ่มติดตั้ง ──
 const inFrame = (() => { try { return window.top !== window; } catch { return true; } })();
