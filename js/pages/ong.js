@@ -8,9 +8,11 @@ import { COSTUMES, costumeFor, closet, starsFor } from '../lib/story.js';
 import { ongSvg } from '../components/ong.js';
 import { routeStats } from '../lib/planner.js';
 import { plannerHtml, mountPlanner } from './explore.js';
-import { river } from '../components/river.js';
+import { river, liveRiver } from '../components/river.js';
 
-const LINES = ['ong.hi', 'ong.l1', 'ong.l2', 'ong.l3', 'ong.l4'];
+const keys = (k, n) => Array.from({ length: n }, (_, i) => `ong.${k}${i + 1}`);
+// สลับคำเชิญชวนกับเรื่องเล่า
+const LINES = ['ong.hi', ...keys('inv', 8).flatMap((k, i) => [k, `ong.l${i + 1}`])];
 
 function mission(r) {
   const stops = r.stops.map((id) => store.place(id)).filter(Boolean);
@@ -44,11 +46,7 @@ export function render(root) {
         return `<li class="${got ? 'is-got' : ''}">${ongSvg({ size: 72, wear: [k], yay: got })}<b>${esc(tl(COSTUMES[k].name))}</b>${got ? '' : `<span class="lock">${icon('lock', 14)}<span class="sr-only">${esc(t('story.locked'))}</span></span>`}</li>`; }).join('')}</ul></section>
   </div>`;
   on(root, 'click', '[data-start]', (e, b) => { startQuest(b.dataset.start); location.hash = `#/nav/${encodeURIComponent(b.dataset.first)}?quest=1`; });
-  let i = 0;
-  on(root, 'click', '[data-act="poke"]', (e, b) => {
-    i = (i + 1) % LINES.length;
-    root.querySelector('.say').textContent = t(LINES[i]);
-    const o = b.querySelector('.ong'); o.classList.remove('ong--jump'); void o.getBoundingClientRect(); o.classList.add('ong--jump');
-  });
-  return mountPlanner(root);
+  const endScene = liveRiver(root, { lines: LINES, onFish: keys('fish', 3), onBird: keys('bird', 3) });
+  const endPlanner = mountPlanner(root);
+  return () => { endScene(); endPlanner?.(); };
 }

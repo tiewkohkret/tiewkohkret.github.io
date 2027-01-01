@@ -46,7 +46,9 @@ function villageSection() {
   return `<section>${sectionHead(t('home.villages'))}
     <div class="vgrid">${vs.map((v) => `<a class="vtile" href="#/place/${esc(v.id)}">
       <span class="vtile__no">${esc(String(v.villageNo))}</span>
-      <span class="vtile__txt"><b>${esc(tl(v.name).replace(/\s*[(（].*$/, ''))}</b><small>${esc(t('home.villageCount', { n: by[v.id]?.length || 0 }))}</small></span></a>`).join('')}</div>
+      <span class="vtile__txt"><b>${esc(tl(v.name).replace(/\s*[(（].*$/, ''))}</b><small>${esc(t('home.villageCount', { n: by[v.id]?.length || 0 }))}</small></span></a>`).join('')}
+      <a class="vtile vtile--all" href="#/map"><span class="vtile__no">${icon('map', 18)}</span>
+      <span class="vtile__txt"><b>${esc(t('home.wholeIsland'))}</b><small>${esc(t('home.villageCount', { n: store.places().filter((p) => p.published !== false).length }))}</small></span></a></div>
   </section>`;
 }
 

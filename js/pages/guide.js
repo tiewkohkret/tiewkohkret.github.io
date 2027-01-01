@@ -9,28 +9,28 @@ import { photoCredit } from '../components/ui.js';
 const T = (th, en, zh) => ({ th, en, zh });
 
 const STEPS = [
-  { ic: 'bus', title: T('1. มาที่ท่าน้ำปากเกร็ด', '1. Get to Pak Kret', '1. 前往北革'),
+  { title: T('มาที่ท่าน้ำปากเกร็ด', 'Get to Pak Kret', '前往北革'),
     body: T('นั่งรถเมล์ (เช่น สาย 166) แท็กซี่ หรือรถส่วนตัวมาที่ปากเกร็ด หรือมาทางเรือโดยสารแม่น้ำเจ้าพระยาที่ท่าปากเกร็ด (ตรวจสอบตารางเรือก่อน เพราะบางสายไม่ได้วิ่งทุกวัน)',
       'Take a bus (e.g. line 166), a taxi or drive to Pak Kret — or come by Chao Phraya river boat to the Pak Kret stop (check the timetable; not every line runs daily).',
       '乘公交（如166路）、出租车或自驾到北革；也可乘湄南河客船到北革站（请先查船班，并非每条线路每天运营）。'),
     link: '#/place/p-pier-pakkret' },
-  { ic: 'ship', title: T('2. ข้ามเรือที่ท่าวัดสนามเหนือ', '2. Cross at Wat Sanam Nuea pier', '2. 在沙南努阿寺码头过河'),
+  { title: T('ข้ามเรือที่ท่าวัดสนามเหนือ', 'Cross at Wat Sanam Nuea pier', '在沙南努阿寺码头过河'),
     body: T('เดินไปท่าเรือวัดสนามเหนือ ลงเรือข้ามฟากไปท่าวัดปรมัยยิกาวาสบนเกาะ ใช้เวลาข้ามไม่กี่นาที',
       'Walk to Wat Sanam Nuea pier and take the cross-river ferry to Wat Paramai pier on the island — just a few minutes.',
       '步行到沙南努阿寺码头，乘渡船到岛上的波罗迈寺码头，几分钟即到。'),
     link: '#/place/p-pier-sanam' },
-  { ic: 'footprints', title: T('3. เดินหรือปั่นตามเส้นทาง', '3. Walk or cycle a route', '3. 步行或骑行游览'),
-    body: T('บนเกาะไม่มีรถยนต์ เดินเที่ยวรอบเกาะใช้เวลาประมาณ 2 ชั่วโมง หรือเช่าจักรยาน (ราว 40–60 บาท ตามข้อมูลจากรีวิวท่องเที่ยว) เปิดเส้นทาง "มาครั้งแรก" แล้วเดินตามได้เลย',
-      'There are no cars on the island. Walking around takes about 2 hours, or rent a bike (about 40–60 baht according to travel reviews). Open the "First visit" route and follow it.',
-      '岛上没有汽车。步行环岛约2小时，也可租自行车（据旅游评论约40–60泰铢）。打开“首次到访”路线跟着走即可。'),
-    link: '#/route/r-first' },
+  { title: T('เดินหรือปั่นตามเส้นทาง', 'Walk or cycle a route', '步行或骑行游览'),
+    body: T('บนเกาะไม่มีรถยนต์ เดินเที่ยวรอบเกาะใช้เวลาประมาณ 2 ชั่วโมง หรือเช่าจักรยาน (ราว 40–60 บาท ตามข้อมูลจากรีวิวท่องเที่ยว)',
+      'There are no cars on the island. Walking around takes about 2 hours, or rent a bike (about 40–60 baht according to travel reviews).',
+      '岛上没有汽车。步行环岛约2小时，也可租自行车（据旅游评论约40–60泰铢）。'),
+    link: '#/ong#routes', label: 'explore.title' },
 ];
 
 const TIPS = [
-  { ic: 'calendar', t: T('วันเสาร์–อาทิตย์คึกคัก ร้านเปิดเยอะ แต่คนแน่น · วันธรรมดาเงียบสบายกว่า แต่บางร้านปิด', 'Weekends are lively with most shops open but crowded; weekdays are calmer but some shops close.', '周末热闹、店铺多但人多；平日安静，但部分店铺不营业。') },
-  { ic: 'wallet', t: T('เข้าเกาะไม่เสียค่าเข้า พกเงินสดติดตัวไว้สำหรับร้านเล็ก ๆ', 'No entry fee to the island. Carry some cash for small shops.', '上岛免费。小店建议备些现金。') },
-  { ic: 'sun', t: T('อากาศร้อน พกน้ำ หมวก และร่ม ทางเดินส่วนใหญ่เป็นทางคอนกรีตแคบ ๆ', 'It’s hot — bring water, a hat and an umbrella. Most paths are narrow concrete walkways.', '天气炎热，请带水、帽子和伞。步道多为狭窄的水泥路。') },
-  { ic: 'waves', t: T('ช่วงน้ำหลาก (ปลายฝน) ทางเดินบางช่วงอาจมีน้ำท่วม ดูรายงานล่าสุดในหน้า "ข่าวสาร" ก่อนไป', 'In high-water season (late rains) some paths can flood — check the latest reports on the News page before you go.', '汛期（雨季末）部分步道可能被淹，出发前请在“资讯”页查看最新报告。') },
+  T('วันเสาร์–อาทิตย์คึกคัก ร้านเปิดเยอะ แต่คนแน่น · วันธรรมดาเงียบสบายกว่า แต่บางร้านปิด', 'Weekends are lively with most shops open but crowded; weekdays are calmer but some shops close.', '周末热闹、店铺多但人多；平日安静，但部分店铺不营业。'),
+  T('เข้าเกาะไม่เสียค่าเข้า พกเงินสดติดตัวไว้สำหรับร้านเล็ก ๆ', 'No entry fee to the island. Carry some cash for small shops.', '上岛免费。小店建议备些现金。'),
+  T('อากาศร้อน พกน้ำ หมวก และร่ม ทางเดินส่วนใหญ่เป็นทางคอนกรีตแคบ ๆ', 'It’s hot — bring water, a hat and an umbrella. Most paths are narrow concrete walkways.', '天气炎热，请带水、帽子和伞。步道多为狭窄的水泥路。'),
+  T('ช่วงน้ำหลาก (ปลายฝน) ทางเดินบางช่วงอาจมีน้ำท่วม ดูรายงานล่าสุดในหน้า "ข่าวสาร" ก่อนไป', 'In high-water season (late rains) some paths can flood — check the latest reports on the News page before you go.', '汛期（雨季末）部分步道可能被淹，出发前请在“资讯”页查看最新报告。'),
 ];
 
 const ETIQUETTE = [
@@ -42,10 +42,10 @@ const ETIQUETTE = [
 ];
 
 const FOOD = [
-  { ic: 'utensils', t: T('ทอดมันหน่อกะลา ของกินขึ้นชื่อของเกาะ', 'Tod man nor kala — fried fish cakes with galangal shoots, the island’s signature snack', '姜花笋炸鱼饼 — 岛上招牌小吃') },
-  { ic: 'soup', t: T('ข้าวแช่ อาหารมอญ ข้าวในน้ำลอยดอกไม้ กินกับเครื่องเคียง', 'Khao chae — Mon-style rice in scented cool water with side dishes', '冰镇花香水泡饭 — 孟族风味，配小菜') },
-  { ic: 'coffee', t: T('ขนมไทยและเครื่องดื่มตามร้านริมทาง', 'Thai sweets and drinks along the walkway', '步道旁的泰式甜点与饮品') },
-  { ic: 'amphora', t: T('ของฝาก: เครื่องปั้นดินเผาเกาะเกร็ด ทั้งชิ้นเล็กและงานแกะลาย', 'Souvenirs: Ko Kret pottery, from small pieces to carved work', '伴手礼：格叻岛陶器，从小件到雕花作品') },
+  T('ทอดมันหน่อกะลา ของกินขึ้นชื่อของเกาะ', 'Tod man nor kala — fried fish cakes with galangal shoots, the island’s signature snack', '姜花笋炸鱼饼 — 岛上招牌小吃'),
+  T('ข้าวแช่ อาหารมอญ ข้าวในน้ำลอยดอกไม้ กินกับเครื่องเคียง', 'Khao chae — Mon-style rice in scented cool water with side dishes', '冰镇花香水泡饭 — 孟族风味，配小菜'),
+  T('ขนมไทยและเครื่องดื่มตามร้านริมทาง', 'Thai sweets and drinks along the walkway', '步道旁的泰式甜点与饮品'),
+  T('ของฝาก: เครื่องปั้นดินเผาเกาะเกร็ด ทั้งชิ้นเล็กและงานแกะลาย', 'Souvenirs: Ko Kret pottery, from small pieces to carved work', '伴手礼：格叻岛陶器，从小件到雕花作品'),
 ];
 
 const TRADITIONS = [
@@ -71,63 +71,56 @@ const ASK = { th: 'สอบถามค่าโดยสารที่ท่�
 
 const VILLAGE_IDS = ['v-latkret', 'v-salakun-nok', 'v-salakun-nai', 'v-khlongsa', 'v-thanam', 'v-saothong', 'p-ongang'];
 
-const block = (id, ic, title, body) => `<section class="guide-block" id="${id}"><h2 class="h-sm">${icon(ic, 20)}${esc(title)}</h2>${body}</section>`;
+const block = (id, title, body) => `<section class="g-sec" id="${id}"><h2>${esc(title)}</h2>${body}</section>`;
+const short = (p) => tl(p.name).replace(/\s*[(（].*$/, '');
+const pier = (p) => short(p).replace(/^ท่าเรือ(ข้ามฟาก)?/, ''); // หัวข้อบอกแล้วว่าเป็นท่าเรือ
+const figure = (ph, alt) => (ph ? `<figure class="photo-fig g-fig"><img src="${ph.src}" alt="${esc(alt)}" loading="lazy"><figcaption>${photoCredit(ph)}</figcaption></figure>` : '');
+const plainList = (items) => `<ul class="g-list">${items.map((x) => `<li>${esc(tl(x))}</li>`).join('')}</ul>`;
+const call = (no, key) => `<a class="g-call" href="tel:${no}"><b>${no}</b><span>${esc(t(key))}</span></a>`;
 
 export function render(root) {
   const villages = VILLAGE_IDS.map((id) => store.place(id)).filter(Boolean);
-  const ph = PHOTOS.walkStreet;
   root.innerHTML = `
   <article class="page narrow guide">
-    <header class="guide-hero">
-      ${ph ? `<figure class="photo-fig"><img src="${ph.src}" alt="${esc(t('guide.title'))}" loading="lazy"><figcaption>${photoCredit(ph)}</figcaption></figure>` : ''}
-      <h1>${esc(t('guide.title'))}</h1>
-      <nav class="guide-toc" aria-label="${esc(t('guide.toc'))}">
-        ${[['go', 'guide.go'], ['history', 'guide.history'], ['villages', 'guide.villages'], ['food', 'guide.food'], ['manners', 'guide.manners'], ['help', 'guide.help']]
-          .map(([a, k]) => `<a class="btn btn--outline" href="#/guide#${a}">${esc(t('toc.' + a))}</a>`).join('')}
-      </nav>
-    </header>
+    <h1>${esc(t('nav.guide'))}</h1>
+    ${figure(PHOTOS.walkStreet, t('nav.guide'))}
 
-    ${block('go', 'route', t('guide.go'), `<ol class="steps">${STEPS.map((s) => `<li class="step-card"><span class="step-card__ic">${icon(s.ic, 26)}</span>
-      <div><h3>${esc(tl(s.title))}</h3><p>${esc(tl(s.body))}</p><a class="link-more" href="${s.link}">${esc(t('guide.seeOnMap'))}${icon('chevron-right', 16)}</a></div></li>`).join('')}</ol>
-      <div class="action-row"><a class="btn btn--primary" href="#/route/r-first">${icon('footprints', 20)}${esc(t('guide.startRoute'))}</a>
-      <a class="btn btn--outline" href="#/map">${icon('map', 20)}${esc(t('home.openMap'))}</a></div>
-      <h3 class="h-xs" id="ferries">${icon('ship', 18)} ${esc(t('guide.crossings'))}</h3>
+    ${block('go', t('guide.go'), `
+      <ol class="g-way">${STEPS.map((s) => `<li><h3>${esc(tl(s.title))}</h3><p>${esc(tl(s.body))}</p><a class="link-more" href="${s.link}">${esc(t(s.label || 'guide.seeOnMap'))}${icon('chevron-right', 16)}</a></li>`).join('')}</ol>
+      <h3 id="ferries">${esc(t('guide.crossings'))}</h3>
+      <div class="g-rows">${FERRIES.map(([a, b]) => { const A = store.place(a), B = b && store.place(b); if (!A) return '';
+        return `<a href="#/place/${esc(a)}"><span><b>${esc(B ? `${pier(A)} ⇄ ${pier(B)}` : short(A))}</b>
+          <small>${esc(tl(A.hours) || '')}${A.price && tl(A.price) !== tl(ASK) ? ` · ${esc(tl(A.price))}` : ''}</small></span>${icon('chevron-right', 18)}</a>`; }).join('')}</div>
       <p class="small muted">${esc(t('guide.crossingsSub'))}</p>
-      <div class="ferry-list">${FERRIES.map(([a, b, main]) => { const A = store.place(a); const B = b && store.place(b); if (!A) return '';
-        return `<a class="ferry-row${main ? ' is-main' : ''}" href="#/place/${esc(a)}"><span class="ferry-row__ic">${icon('ship', 20)}</span>
-          <span><b>${esc(tl(A.name).replace(/\s*\(.*\)$/, ''))}${B ? ` ⇄ ${esc(tl(B.name).replace(/\s*\(.*\)$/, ''))}` : ''}</b>
-          <small>${icon('clock', 12)} ${esc(tl(A.hours) || '')}${A.price && tl(A.price) !== tl(ASK) ? ` · ${esc(tl(A.price))}` : ''}</small></span>${icon('chevron-right', 18)}</a>`; }).join('')}</div>
-      <ul class="check-list tips">${TIPS.map((x) => `<li>${icon(x.ic, 18)}<span>${esc(tl(x.t))}</span></li>`).join('')}</ul>`)}
+      <h3>${esc(t('guide.before'))}</h3>
+      ${plainList(TIPS)}`)}
 
-    ${block('history', 'landmark', t('guide.history'), `
-      <p>${esc(t('guide.h1'))}</p>
-      <p>${esc(t('guide.h2'))}</p>
-      <p>${esc(t('guide.h3'))}</p>
-      <p>${esc(t('guide.h4'))}</p>`)}
+    ${block('history', t('guide.history'), `
+      <p>${esc(t('guide.h1'))}</p><p>${esc(t('guide.h2'))}</p>
+      ${figure(PHOTOS.mutao, t('home.heroAlt'))}
+      <p>${esc(t('guide.h3'))}</p><p>${esc(t('guide.h4'))}</p>`)}
 
-    ${block('villages', 'house', t('guide.villages'), `<div class="village-list">${villages.map((v) => `<a class="village-card" href="#/place/${esc(v.id)}">
-        <span class="village-card__no">${esc(String(v.villageNo))}</span>
-        <span><b>${esc(tl(v.name).replace(/\s*[(（].*$/, ''))}</b><small>${esc(tl(v.summary))}</small></span>${icon('chevron-right', 18)}</a>`).join('')}</div>`)}
+    ${block('villages', t('guide.villages'), `<div class="g-rows">${villages.map((v) => `<a href="#/place/${esc(v.id)}"><i class="g-no">${esc(String(v.villageNo))}</i>
+        <span><b>${esc(short(v))}</b><small>${esc(tl(v.summary))}</small></span>${icon('chevron-right', 18)}</a>`).join('')}</div>`)}
 
-    ${block('food', 'utensils', t('guide.food'), `<ul class="check-list">${FOOD.map((x) => `<li>${icon(x.ic, 18)}<span>${esc(tl(x.t))}</span></li>`).join('')}</ul>
-      <h3 class="h-xs">${esc(t('guide.traditions'))}</h3>
-      <ul class="bullets">${TRADITIONS.map((x) => `<li>${esc(tl(x))}</li>`).join('')}</ul>
+    ${block('food', t('guide.food'), `${figure(PHOTOS.dessert, t('guide.food'))}
+      ${plainList(FOOD)}
+      <h3>${esc(t('guide.traditions'))}</h3>
+      ${plainList(TRADITIONS)}
       <p class="small muted">${esc(t('guide.tradNote'))}</p>`)}
 
-    ${block('manners', 'hand-heart', t('guide.manners'), `<ul class="check-list">${ETIQUETTE.map((x) => `<li>${icon('check', 18)}<span>${esc(tl(x))}</span></li>`).join('')}</ul>`)}
+    ${block('manners', t('guide.manners'), plainList(ETIQUETTE))}
 
-    ${block('help', 'phone', t('guide.help'), `<ul class="plain help-list">
-      <li><a href="tel:1669">${icon('phone', 16)}1669</a> ${esc(t('guide.ems'))}</li>
-      <li><a href="tel:1155">${icon('phone', 16)}1155</a> ${esc(t('guide.touristPolice'))}</li>
-      <li><a href="tel:191">${icon('phone', 16)}191</a> ${esc(t('guide.police'))}</li>
-      <li><a href="#/place/h-pakkret">${icon('cross', 16)}${esc(t('guide.hospital'))}</a></li>
-      <li><a href="#/place/o-sao">${icon('building-2', 16)}${esc(t('cat.office'))}</a></li></ul>
-      <h3 class="h-xs">${esc(t('guide.islandHealth'))}</h3>
-      <ul class="bullets"><li>${esc(t('guide.rpsSalakun'))} <a href="tel:029608191">02-960-8191</a></li><li>${esc(t('guide.rpsSaothong'))}</li></ul>
+    ${block('help', t('guide.help'), `
+      <div class="g-calls">${call('1669', 'guide.ems')}${call('1155', 'guide.touristPolice')}${call('191', 'guide.police')}</div>
+      <div class="g-rows"><a href="#/place/h-pakkret"><span><b>${esc(t('guide.hospital'))}</b></span>${icon('chevron-right', 18)}</a>
+        <a href="#/place/o-sao"><span><b>${esc(store.place('o-sao') ? short(store.place('o-sao')) : t('cat.office'))}</b></span>${icon('chevron-right', 18)}</a></div>
+      <h3>${esc(t('guide.islandHealth'))}</h3>
+      <ul class="g-list"><li>${esc(t('guide.rpsSalakun'))} <a href="tel:029608191">02-960-8191</a></li><li>${esc(t('guide.rpsSaothong'))}</li></ul>
       <p class="small muted">${esc(t('guide.rpsNote'))} <a href="https://www.kohkred-sao.go.th/public/list_upload/backend/list_710/files_1789_1.pdf" target="_blank" rel="noopener">${esc(t('guide.rpsSrc'))}</a></p>`)}
 
     <section class="meta">
-      <p>${icon('file-text', 14)} <b>${esc(t('place.links'))}:</b> ${SOURCES.map(([l, u]) => `<a href="${u}" target="_blank" rel="noopener">${esc(l)}</a>`).join(' · ')}</p>
+      <p><b>${esc(t('place.links'))}:</b> ${SOURCES.map(([l, u]) => `<a href="${u}" target="_blank" rel="noopener">${esc(l)}</a>`).join(' · ')}</p>
       <p class="small muted">${esc(t('guide.disclaimer'))} · <a href="#/about">${esc(t('nav.about'))}</a></p>
     </section>
   </article>`;

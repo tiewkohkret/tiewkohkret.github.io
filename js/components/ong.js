@@ -37,6 +37,17 @@ function face(need, yay) {
   }
 }
 
+// หน้าแบบมีปฏิกิริยา: วาดไว้ทุกอารมณ์ แล้วเลือกแสดงด้วย data-mood (normal look wow yay)
+const WOW = `<circle cx="37" cy="49" r="8" fill="#fff" stroke="${INK}" stroke-width="2"/><circle class="ong__pupil" cx="40" cy="50.5" r="3.2" fill="${INK}"/>
+  <circle cx="63" cy="49" r="8" fill="#fff" stroke="${INK}" stroke-width="2"/><circle class="ong__pupil" cx="66" cy="50.5" r="3.2" fill="${INK}"/>
+  <path d="M30 38 q6 -5 12 -2 M58 36 q6 -3 12 2" stroke="${INK}" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+  <g class="ong__gasp"><ellipse cx="50" cy="70" rx="7.5" ry="9" fill="${INK}"/><path d="M44 74 q6 -5 12 0 q-2 5 -6 5 t-6 -5z" fill="#E86F5C"/></g>`;
+const LOOK = `<g class="ong__eyes"><circle cx="38" cy="51" r="6" fill="#fff" stroke="${INK}" stroke-width="1.8"/><circle cx="62" cy="51" r="6" fill="#fff" stroke="${INK}" stroke-width="1.8"/>
+  <g class="ong__gaze"><circle cx="38" cy="51" r="3.4" fill="${INK}"/><circle cx="62" cy="51" r="3.4" fill="${INK}"/><circle cx="39" cy="49.8" r="1.1" fill="#fff"/><circle cx="63" cy="49.8" r="1.1" fill="#fff"/></g></g>
+  <path d="M44 63 q6 9 12 0 z" fill="${INK}" stroke="${INK}" stroke-width="1.5" stroke-linejoin="round"/>`;
+const liveFace = () => `<g class="ong__head"><g class="mood mood--normal"><g class="ong__eyes">${face(null, false).replace('<path', '</g><path')}</g>
+  <g class="mood mood--look">${LOOK}</g><g class="mood mood--wow">${WOW}</g><g class="mood mood--yay">${face(null, true)}</g></g>`;
+
 const COSTUME_SVG = {
   pattern: `<g fill="none" stroke="#F3C9A6" stroke-width="1.8" opacity=".95">
       <circle cx="30" cy="78" r="3.5"/><circle cx="50" cy="82" r="3.5"/><circle cx="70" cy="78" r="3.5"/>
@@ -52,10 +63,10 @@ const COSTUME_SVG = {
   star: `<path d="M74 60 l2.6 5.4 l5.9 .8 l-4.3 4.1 l1 5.8 l-5.2 -2.8 l-5.2 2.8 l1 -5.8 l-4.3 -4.1 l5.9 -.8z" fill="#F7C531" stroke="#C99212" stroke-width="1"/>`,
 };
 
-export function ongSvg({ size = 96, need = null, yay = false, wear = [], cls = '' } = {}) {
+export function ongSvg({ size = 96, need = null, yay = false, wear = [], cls = '', live = false } = {}) {
   const hurtFoot = need === 'crack';
   const w = new Set(wear);
-  return `<svg xmlns="http://www.w3.org/2000/svg" class="ong ${cls}" width="${size}" height="${size * 1.1}" viewBox="0 0 100 110" role="img" aria-label="${esc(t('mascot.name'))}">
+  return `<svg xmlns="http://www.w3.org/2000/svg" class="ong ${cls}" width="${size}" height="${size * 1.1}" viewBox="0 0 100 110" ${live ? 'data-mood="normal" ' : ''}role="img" aria-label="${esc(t('mascot.name'))}">
     <ellipse cx="50" cy="104" rx="28" ry="4" fill="#000" opacity=".1"/>
     <g class="ong__feet">
       <ellipse cx="37" cy="98" rx="8" ry="5" fill="#8E3E1E"/>
@@ -69,9 +80,9 @@ export function ongSvg({ size = 96, need = null, yay = false, wear = [], cls = '
       <path d="M18 70 q32 10 64 0" stroke="#E7B48F" stroke-width="3" fill="none" opacity=".7"/>
       ${w.has('pattern') ? COSTUME_SVG.pattern : ''}
       <ellipse cx="30" cy="60" rx="5" ry="3" fill="#E98A6A" opacity="${need === 'hot' ? 1 : .7}"/><ellipse cx="70" cy="60" rx="5" ry="3" fill="#E98A6A" opacity="${need === 'hot' ? 1 : .7}"/>
-      ${face(need, yay)}
+      ${live ? liveFace() : face(need, yay)}
       ${w.has('scarf') ? COSTUME_SVG.scarf : ''}${w.has('garland') ? COSTUME_SVG.garland : ''}
-      ${w.has('helmet') ? COSTUME_SVG.helmet : w.has('hat') ? COSTUME_SVG.hat : '<path d="M70 30 q8 -10 16 -6 q-4 8 -16 6z" fill="#3F7D20"/>'}
+      ${w.has('helmet') ? COSTUME_SVG.helmet : w.has('hat') ? COSTUME_SVG.hat : '<path class="ong__leaf" d="M70 30 q8 -10 16 -6 q-4 8 -16 6z" fill="#3F7D20"/>'}
       ${w.has('star') ? COSTUME_SVG.star : ''}
     </g>
   </svg>`;
