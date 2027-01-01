@@ -21,8 +21,7 @@ export function placeIcon(p, selected = false) {
   const c = getCategory(p.category);
   return L.divIcon({
     className: 'mk-wrap', iconSize: [34, 40], iconAnchor: [17, 38], popupAnchor: [0, -34],
-    html: markerHtml({ color: c.color, ic: c.icon, shape: c.shape, extraClass: (selected ? 'is-sel ' : '') + (p.hiddenGem ? 'is-gem' : ''),
-      badge: p.hiddenGem ? `<span class="mk__gem">${icon('sparkles', 10)}</span>` : '' }),
+    html: markerHtml({ color: c.color, ic: c.icon, shape: c.shape, extraClass: (selected ? 'is-sel ' : '') }),
   });
 }
 export function floodIcon(r) {

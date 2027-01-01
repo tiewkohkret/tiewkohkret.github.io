@@ -39,7 +39,7 @@ export function fmtRange(e) {
 
 function statusBadge(e) {
   const s = eventStatus(e);
-  if (s === 'now') return `<span class="badge badge--now">${icon('sparkles', 12)}${esc(t('ev.now'))}</span>`;
+  if (s === 'now') return `<span class="badge badge--now">${icon('calendar-heart', 12)}${esc(t('ev.now'))}</span>`;
   if (s === 'past') return `<span class="badge badge--stale">${esc(t('ev.past'))}</span>`;
   const n = daysBetween(todayBkk(), e.startDate);
   return `<span class="badge">${icon('calendar', 12)}${esc(n === 1 ? t('ev.tomorrow') : t('ev.inDays', { n }))}</span>`;

@@ -73,7 +73,7 @@ export function render(root, { params, query }) {
   // ขั้นของเนื้อเรื่อง: intro (เปิดเรื่อง) | puzzle (ถึงจุด เลือกของช่วยน้อง) | fixed (ช่วยสำเร็จ)
   if (quest && quest.i === 0 && !quest.intro) S.story = 'intro';
   const shortName = (p) => tl(p?.name || '').replace(/\s*[(（].*$/, '');
-  const itemLabel = (k) => `${ITEMS[k].emoji} ${tl(ITEMS[k].name)}`;
+  const itemLabel = (k) => tl(ITEMS[k].name);
 
   root.innerHTML = `
   <section class="navview" aria-label="${esc(t('go.title'))}">
@@ -185,7 +185,7 @@ export function render(root, { params, query }) {
     if (!quest) return '';
     const dots = qStops.map((p, i) => `<span class="qdot ${quest.done.includes(p.id) ? 'is-done' : ''} ${i === quest.i ? 'is-cur' : ''}"></span>`).join('');
     return `<div class="quest-bar"><div class="quest-bar__t">${icon('flag', 14)}<span>${esc(t('quest.label', { r: tl(qRoute.name), n: quest.i + 1, t: qStops.length }))}</span></div>
-      <div class="qdots" aria-hidden="true">${dots}</div><span class="qhearts" title="${esc(t('story.heart'))}">❤️ ${quest.helped.length}</span>
+      <div class="qdots" aria-hidden="true">${dots}</div><span class="qhearts" title="${esc(t('story.heart'))}">${icon('heart', 14)} ${quest.helped.length}</span>
       ${S.phase === 'arrived' || S.phase === 'finished' ? '' : `<div class="quest-mission">${ongSvg({ size: 34, need: needOf(dest) })}<span>${esc(t('story.mission', { i: itemLabel(itemFor(dest)), p: shortName(dest) }))}</span></div>`}
       ${S.phase === 'arrived' || S.phase === 'finished' ? '' : `<div class="quest-bar__acts"><button type="button" class="linkish" data-act="q-here">${icon('circle-check', 14)}${esc(t('quest.here'))}</button><button type="button" class="linkish" data-act="q-skip">${esc(t('quest.skip'))} ${icon('chevron-right', 14)}</button></div>`}</div>`;
   }
@@ -214,7 +214,7 @@ export function render(root, { params, query }) {
           ${ongSvg({ size: 120, yay: true, wear: closet(), cls: 'ong--dance' })}
           <h2>${esc(t('story.winTitle'))}</h2>
           <p>${esc(t('story.winBody'))}</p>
-          <p class="story-reward">${COSTUMES[cos].emoji} ${esc(t('story.reward', { c: tl(COSTUMES[cos].name) }))}</p>
+          <p class="story-reward">${icon(COSTUMES[cos].ic, 18)} ${esc(t('story.reward', { c: tl(COSTUMES[cos].name) }))}</p>
           <p class="story-stars" aria-label="${stars}/3">${'★'.repeat(stars)}<span>${'★'.repeat(3 - stars)}</span></p>
           <p class="muted small">${esc(t('story.helped', { h: S.win.helped, t: S.win.total, m: mins }))}</p></div>
         <div class="nav-card__btns"><button type="button" class="btn btn--primary" data-act="q-card">${icon('download', 18)}${esc(t('story.card'))}</button>
@@ -239,9 +239,9 @@ export function render(root, { params, query }) {
           <div class="story__ong">${ongSvg({ size: 84, need: needOf(dest), wear: closet(), cls: S.wrong ? 'ong--shake' : 'ong--idle' })}</div>
           <div class="story__txt"><p class="small muted">${icon('map-pin', 12)} ${name}</p>
             <p class="bubble">${esc(tl(ITEMS[k].found))}</p>
-            <p class="story__got"><span class="story__item">${ITEMS[k].emoji}</span>${esc(t('story.got', { i: tl(ITEMS[k].name) }))}</p></div></div>
+            <p class="story__got"><span class="story__item">${icon(ITEMS[k].ic, 24)}</span>${esc(t('story.got', { i: tl(ITEMS[k].name) }))}</p></div></div>
         <p class="story__ask">${esc(S.wrong ? t('story.wrong') : t('story.ask'))}</p>
-        <div class="story__opts">${opts.map((o) => `<button type="button" class="story__opt${S.wrong === o ? ' is-wrong' : ''}" data-act="q-pick" data-item="${o}" ${S.wrong === o ? 'disabled' : ''}><span>${ITEMS[o].emoji}</span>${esc(tl(ITEMS[o].name))}</button>`).join('')}</div>`;
+        <div class="story__opts">${opts.map((o) => `<button type="button" class="story__opt${S.wrong === o ? ' is-wrong' : ''}" data-act="q-pick" data-item="${o}" ${S.wrong === o ? 'disabled' : ''}><span>${icon(ITEMS[o].ic, 26)}</span>${esc(tl(ITEMS[o].name))}</button>`).join('')}</div>`;
       return;
     }
     if (quest && S.story === 'intro' && S.phase !== 'go') {

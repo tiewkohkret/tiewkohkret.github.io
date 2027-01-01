@@ -42,6 +42,9 @@
 
   --font: 'Prompt', 'Noto Sans SC', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
   --font-zh: 'Noto Sans SC', 'Prompt', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
+  /* ขนาดตัวหนังสือ: ใช้เฉพาะชุดนี้ทั้งเว็บ (น้ำหนัก 400 / 500 / 600) */
+  --fs-2xs: .71rem;          /* เฉพาะเลขในวงกลมเล็ก ๆ และจอ ≤360px */
+  --fs-xs: .78rem; --fs-sm: .86rem; --fs-md: .92rem; --fs-lg: 1.1rem; --fs-xl: 1.25rem; --fs-2xl: 1.5rem;
   --fs-base: 1rem;           /* 16px — อ่านง่ายสำหรับผู้สูงอายุ */
   --radius: 20px;
   --radius-sm: 14px;

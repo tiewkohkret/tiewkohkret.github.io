@@ -16,7 +16,7 @@ export const demoBadge = (label = t('c.demo')) => `<span class="badge badge--dem
 export function placeFlags(p) {
   const out = [];
   if (p.demo) out.push(demoBadge(t('c.demoShop')));
-  if (p.hiddenGem) out.push(`<span class="badge badge--gem">${icon('sparkles', 12)}${esc(t('place.hiddenGem'))}</span>`);
+  if (p.hiddenGem) out.push(`<span class="badge badge--gem">${icon('leaf', 12)}${esc(t('place.hiddenGem'))}</span>`);
   return out.join('');
 }
 
@@ -39,8 +39,7 @@ export function placeRow(p, extra = '') {
   const c = getCategory(p.category);
   return `<button type="button" class="place-row" data-place="${esc(p.id)}">
     <span class="place-row__ic" style="--c:${c.color}">${icon(c.icon, 18)}</span>
-    <span class="place-row__txt"><strong>${esc(tl(p.name))}</strong><small>${esc(t('cat.' + c.id))}${extra ? ' · ' + esc(extra) : ''}</small></span>
-    ${p.hiddenGem ? `<span class="badge badge--gem" title="${esc(t('place.hiddenGem'))}">${icon('sparkles', 12)}</span>` : ''}
+    <span class="place-row__txt"><strong>${esc(tl(p.name))}</strong><small>${esc(t('cat.' + c.id))}${extra ? ' · ' + esc(extra) : ''}</small>${p.hiddenGem ? `<small class="gem-note">${icon('leaf', 12)}${esc(t('place.hiddenGem'))}</small>` : ''}</span>
     ${icon('chevron-right', 18, 'muted')}
   </button>`;
 }

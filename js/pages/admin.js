@@ -243,7 +243,7 @@ function viewPlaces(main, query) {
       <td><strong>${esc(tl(p.name))}</strong>${missingLangs(p.name).length ? ` <span class="badge badge--stale">${esc(t('admin.missing'))}: ${missingLangs(p.name).join(', ').toUpperCase()}</span>` : ''}</td>
       <td>${catBadge(p.category)}</td>
       <td><div class="badges">${p.published ? `<span class="badge badge--v-verified">${esc(t('admin.published'))}</span>` : `<span class="badge badge--stale">${esc(t('admin.hidden'))}</span>`}
-        ${p.demo ? demoBadge() : ''}${p.featured ? `<span class="badge">${icon('star', 12)}</span>` : ''}${p.hiddenGem ? `<span class="badge badge--gem">${icon('sparkles', 12)}</span>` : ''}
+        ${p.demo ? demoBadge() : ''}${p.featured ? `<span class="badge">${icon('star', 12)}</span>` : ''}${p.hiddenGem ? `<span class="badge badge--gem">${icon('leaf', 12)}</span>` : ''}
         ${p.coordStatus === 'verified' ? `<span class="badge badge--v-verified">${icon('map-pin', 12)}✓</span>` : `<span class="badge">${icon('map-pin', 12)}~</span>`}</div></td>
       <td class="num" title="${esc(t('admin.viewStats'))}">${icon('eye', 14)} ${store.db.stats.placeViews[p.id] || 0}</td>
       <td class="row-actions">
@@ -601,7 +601,7 @@ function viewFeedback(main) {
       <p class="notice">${icon('shield-check', 16)} ${esc(t('admin.fbPrivate'))}</p>
       <div class="kpis">
         <div class="kpi">${icon('message-square-heart', 22)}<b>${all.length}</b><span>${esc(t('admin.fbTotal'))}</span></div>
-        <div class="kpi">${icon('sparkles', 22)}<b>${all.filter((f) => f.status === 'received').length}</b><span>${esc(t('admin.fbNew'))}</span></div>
+        <div class="kpi">${icon('inbox', 22)}<b>${all.filter((f) => f.status === 'received').length}</b><span>${esc(t('admin.fbNew'))}</span></div>
         <div class="kpi">${icon('lightbulb', 22)}<b>${all.filter((f) => f.type === 'feature').length}</b><span>${esc(t('admin.fbFeature'))}</span></div>
         <div class="kpi">${icon(avg ? FB_FACES[Math.round(avg) - 1] : 'meh', 22)}<b>${avg ? avg.toFixed(1) + '/5' : '-'}</b><span>${esc(t('admin.fbAvg'))} (${rated.length})</span></div>
       </div>

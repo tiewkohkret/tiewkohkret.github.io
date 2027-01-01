@@ -15,7 +15,7 @@ function closetSection() {
     const from = routes.find((r) => costumeFor(r) === k);
     if (!from && !have.includes(k)) return '';
     const got = have.includes(k);
-    return `<li class="closet__item${got ? ' is-got' : ''}"><span class="closet__emo">${got ? COSTUMES[k].emoji : icon('lock', 18)}</span>
+    return `<li class="closet__item${got ? ' is-got' : ''}"><span class="closet__emo">${icon(got ? COSTUMES[k].ic : 'lock', got ? 22 : 18)}</span>
       <span><b>${esc(tl(COSTUMES[k].name))}</b><small>${got ? '' : esc(t('story.locked')) + ' · '}${from ? `<a href="#/route/${esc(from.id)}">${esc(t('story.from', { r: tl(from.name) }))}</a>` : ''}</small></span></li>`;
   }).join('');
   return `<section class="anchor closet" id="closet"><h2>${esc(t('story.closet'))}</h2>

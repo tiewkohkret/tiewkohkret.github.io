@@ -9,25 +9,25 @@ const T = (th, en, zh) => ({ th, en, zh });
 
 // ของที่เก็บได้ แยกตามประเภทสถานที่
 export const ITEMS = {
-  clay: { emoji: '🟤', need: 'crack', name: T('ดินเหนียวเนื้อเนียน', 'smooth clay', '细腻陶土'),
+  clay: { ic: 'clay-lump', need: 'crack', name: T('ดินเหนียวเนื้อเนียน', 'smooth clay', '细腻陶土'),
     found: T('ที่นี่คือถิ่นของดินเผา ได้ดินเหนียวเนื้อเนียนมาก้อนนึงแล้ว', 'This is pottery country. You picked up a lump of smooth clay.', '这里是陶器之乡，你拿到了一块细腻的陶土。'),
     fix: T('ปะดินเหนียวตรงรอยร้าว ลูบ ๆ จนเรียบ… หายสนิทเหมือนใหม่! น้องกระโดดได้อีกแล้ว', 'A dab of clay on the crack, smooth it out… good as new! Ong-Ang can hop again.', '把陶土抹在裂缝上，抹平……完好如初！小翁昂又能蹦蹦跳跳了。') },
-  snack: { emoji: '🍡', need: 'hungry', name: T('ขนมหวาน', 'a sweet treat', '甜点'),
+  snack: { ic: 'candy', need: 'hungry', name: T('ขนมหวาน', 'a sweet treat', '甜点'),
     found: T('กลิ่นหอม ๆ ลอยมาเลย ได้ขนมอร่อย ๆ มาฝากน้องแล้ว', 'Something smells lovely. You got a tasty treat for Ong-Ang.', '香味飘来，你给小翁昂带了好吃的点心。'),
     fix: T('งั่ม ๆ อร่อยมาก! น้องอิ่มแปล้ มีแรงเดินต่อแล้ว', 'Nom nom! Ong-Ang is full and ready to go.', '好吃！小翁昂吃饱了，又有力气了。') },
-  lotus: { emoji: '🪷', need: 'scared', name: T('ดอกบัว', 'a lotus flower', '莲花'),
+  lotus: { ic: 'flower-2', need: 'scared', name: T('ดอกบัว', 'a lotus flower', '莲花'),
     found: T('ในวัดเงียบสงบ ลมพัดเบา ๆ ได้ดอกบัวสวย ๆ มาให้น้องถือไว้', 'The temple grounds are calm and quiet. You found a lovely lotus for Ong-Ang to hold.', '寺院宁静祥和，你给小翁昂带来一朵美丽的莲花。'),
     fix: T('น้องหายใจลึก ๆ ใจสงบลง หายกลัวแล้ว', 'Ong-Ang takes a deep breath and calms down. No more fear.', '小翁昂深呼吸，心静下来，不怕了。') },
-  breeze: { emoji: '🍃', need: 'hot', name: T('ลมเย็นริมน้ำ', 'a cool river breeze', '河边凉风'),
+  breeze: { ic: 'wind', need: 'hot', name: T('ลมเย็นริมน้ำ', 'a cool river breeze', '河边凉风'),
     found: T('ลมจากแม่น้ำพัดมาเย็นสบาย เก็บใส่ขวดไว้ให้น้องหนึ่งขวด', 'A cool breeze blows off the river. You caught a bottle of it for Ong-Ang.', '河风清凉，你给小翁昂装了一瓶凉风。'),
     fix: T('ฟู่ว… เย็นชื่นใจ น้องหายร้อนแล้ว', 'Ahh… so refreshing. Ong-Ang has cooled down.', '呼……好凉快，小翁昂不热了。') },
-  map: { emoji: '🗺️', need: 'lost', name: T('แผนที่วาดมือ', 'a hand-drawn map', '手绘地图'),
+  map: { ic: 'map', need: 'lost', name: T('แผนที่วาดมือ', 'a hand-drawn map', '手绘地图'),
     found: T('จำทางแถวนี้ไว้ แล้ววาดเป็นแผนที่เล็ก ๆ ให้น้องหนึ่งแผ่น', 'You noted the lanes around here and drew Ong-Ang a little map.', '你记下了这里的小路，给小翁昂画了一张小地图。'),
     fix: T('มีแผนที่แล้ว น้องไม่หลงอีกแน่นอน', 'With a map in hand, Ong-Ang won\'t get lost again.', '有了地图，小翁昂再也不会迷路了。') },
-  photo: { emoji: '📸', need: 'lonely', name: T('รูปความทรงจำ', 'a memory photo', '回忆照片'),
+  photo: { ic: 'camera', need: 'lonely', name: T('รูปความทรงจำ', 'a memory photo', '回忆照片'),
     found: T('ตรงนี้สวยมาก ถ่ายรูปเก็บไว้ให้น้องหนึ่งใบ (ถ่ายจริงด้วยก็ได้นะ)', 'It\'s lovely here. Snap a photo for Ong-Ang (go on, take a real one too).', '这里很美，给小翁昂拍一张照片吧（也可以真的拍一张）。'),
     fix: T('รูปสวยมาก! น้องยิ้มแก้มปริ เก็บใส่กระเป๋าไว้อวดเพื่อน', 'What a photo! Ong-Ang is all smiles and tucks it away to show friends.', '照片真美！小翁昂笑开了花，收好准备给朋友看。') },
-  star: { emoji: '⭐', need: 'tired', name: T('ดาวกำลังใจ', 'a star of courage', '勇气之星'),
+  star: { ic: 'star', need: 'tired', name: T('ดาวกำลังใจ', 'a star of courage', '勇气之星'),
     found: T('พักตรงนี้สักครู่ เก็บดาวกำลังใจไว้ให้น้องหนึ่งดวง', 'You rested here a moment and saved a star of courage for Ong-Ang.', '在这里歇一会儿，给小翁昂收集了一颗勇气之星。'),
     fix: T('ได้กำลังใจเต็มเปี่ยม น้องกลับมาสดใสแล้ว', 'Full of courage again, Ong-Ang is back to bright and bouncy.', '勇气满满，小翁昂又精神起来了。') },
 };
@@ -92,12 +92,12 @@ export function choicesFor(place, i) {
 
 // รางวัลเมื่อจบเส้นทาง: ชุดใหม่ของน้องโอ่งอ่าง
 export const COSTUMES = {
-  scarf: { emoji: '🧣', name: T('ผ้าพันคอนักเดินทาง', 'Traveller\'s scarf', '旅行者围巾') },
-  pattern: { emoji: '🌸', name: T('ลายสลักดอกไม้', 'Carved flower pattern', '雕花纹样') },
-  garland: { emoji: '💐', name: T('พวงมาลัยดอกไม้', 'Flower garland', '花环') },
-  helmet: { emoji: '⛑️', name: T('หมวกปั่นจักรยาน', 'Cycling helmet', '骑行头盔') },
-  hat: { emoji: '👒', name: T('หมวกสานกันแดด', 'Woven sun hat', '编织遮阳帽') },
-  star: { emoji: '🌟', name: T('เข็มกลัดดาวนักสำรวจ', 'Explorer\'s star pin', '探险家星星胸针') },
+  scarf: { ic: 'scarf', name: T('ผ้าพันคอนักเดินทาง', 'Traveller\'s scarf', '旅行者围巾') },
+  pattern: { ic: 'flower', name: T('ลายสลักดอกไม้', 'Carved flower pattern', '雕花纹样') },
+  garland: { ic: 'garland', name: T('พวงมาลัยดอกไม้', 'Flower garland', '花环') },
+  helmet: { ic: 'hard-hat', name: T('หมวกปั่นจักรยาน', 'Cycling helmet', '骑行头盔') },
+  hat: { ic: 'sun-hat', name: T('หมวกสานกันแดด', 'Woven sun hat', '编织遮阳帽') },
+  star: { ic: 'star', name: T('เข็มกลัดดาวนักสำรวจ', 'Explorer\'s star pin', '探险家星星胸针') },
 };
 const ROUTE_COSTUME = { 'r-first': 'scarf', 'r-pottery': 'pattern', 'r-culture': 'garland', 'r-bike': 'helmet', 'r-quiet': 'hat' };
 const THEME_COSTUME = { pottery: 'pattern', culture: 'garland', bike: 'helmet', photo: 'hat' };
