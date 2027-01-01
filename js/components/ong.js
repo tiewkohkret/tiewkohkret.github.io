@@ -49,15 +49,16 @@ const LOOK = `<g class="ong__eyes"><circle cx="38" cy="51" r="6" fill="#fff" str
 const liveFace = (on) => `<g class="ong__head"><g class="mood mood--normal"><g class="ong__eyes">${face(null, false).replace('<path', '</g><path')}</g>
   <g class="mood mood--look">${LOOK}</g><g class="mood mood--wow">${WOW}</g><g class="mood mood--yay">${face(null, true)}</g>${on}</g>`;
 
-// หน้าในฉากอนิเมชัน: ตากะพริบ มองซ้ายขวา สลับตายิ้ม และปากอ้า-หุบ ภาพนิ่งเห็นเป็นหน้ายิ้มปกติ
+// หน้าในฉากอนิเมชัน: ใช้ตาและปากแบบเดียวกับน้องบนเรือ ภาพนิ่งเห็นเป็นหน้ายิ้มปกติ
 const actFace = (need) => need === 'tired'
   ? `<g class="ac-peek" opacity="0"><circle cx="62" cy="52" r="4.6" fill="#fff" stroke="${INK}" stroke-width="1.6"/><circle cx="63" cy="51.4" r="2.5" fill="${INK}"/></g>
     <path class="ac-lid" d="M33 52 q5 4 10 0" stroke="${INK}" stroke-width="3" fill="none" stroke-linecap="round"/><path class="ac-lid ac-lid--r" d="M57 52 q5 4 10 0" stroke="${INK}" stroke-width="3" fill="none" stroke-linecap="round"/>
     <ellipse class="ac-snore" cx="50" cy="66" rx="4.5" ry="3.6" fill="${INK}"/>`
-  : `<g class="ac-open" opacity="0"><g class="ac-blink"><circle cx="38" cy="51" r="6.4" fill="#fff" stroke="${INK}" stroke-width="1.8"/><circle cx="62" cy="51" r="6.4" fill="#fff" stroke="${INK}" stroke-width="1.8"/>
-      <g class="ac-gaze"><circle cx="38" cy="51" r="3.6" fill="${INK}"/><circle cx="62" cy="51" r="3.6" fill="${INK}"/><circle cx="39.2" cy="49.7" r="1.2" fill="#fff"/><circle cx="63.2" cy="49.7" r="1.2" fill="#fff"/></g></g></g>
-    <g class="ac-smile"><path d="M33 52 q5 -6 10 0 M57 52 q5 -6 10 0" stroke="${INK}" stroke-width="3" fill="none" stroke-linecap="round"/></g>
-    <g class="ac-mouth"><path d="M40 62 q10 12 20 0 z" fill="${INK}"/><path d="M45 66 q5 3 10 0" fill="#E86F5C"/></g>`;
+  : `<g class="ac-open"><g class="ac-gaze"><g class="ac-blink"><circle cx="38" cy="52" r="4.2" fill="${INK}"/><circle cx="62" cy="52" r="4.2" fill="${INK}"/><circle cx="39.5" cy="50.5" r="1.4" fill="#fff"/><circle cx="63.5" cy="50.5" r="1.4" fill="#fff"/></g></g>
+      <path class="ac-curve" d="M42 63 q8 8 16 0" stroke="${INK}" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <path class="ac-talk" opacity="0" d="M43 63 q7 10 14 0 z" fill="${INK}" stroke="${INK}" stroke-width="1.8" stroke-linejoin="round"/></g>
+    <g class="ac-smile" opacity="0"><path d="M33 52 q5 -6 10 0 M57 52 q5 -6 10 0" stroke="${INK}" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <g class="ac-mouth"><path d="M40 62 q10 12 20 0 z" fill="${INK}"/><path d="M45 66 q5 3 10 0" fill="#E86F5C"/></g></g>`;
 
 export function ongSvg({ size = 96, need = null, yay = false, wear = [], cls = '', live = false, roomy = false, at = null, act = false } = {}) {
   const hurtFoot = need === 'crack';

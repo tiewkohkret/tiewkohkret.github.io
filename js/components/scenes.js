@@ -7,7 +7,7 @@ import { wearing } from '../lib/story.js';
 import { tripDone } from '../lib/trip.js';
 import { PARTS } from '../lib/parts.js';
 import { ongSvg } from './ong.js';
-import { engineSound } from '../lib/engine.js';
+import { playSound } from '../lib/engine.js';
 
 const T = (th, en, zh) => ({ th, en, zh });
 const sky = (c) => `<rect width="200" height="200" fill="${c}"/>`;
@@ -32,7 +32,7 @@ const SCENES = {
     <rect x="52" y="26" width="96" height="132" rx="46" fill="#BC5735"/><rect x="59" y="33" width="82" height="125" rx="39" fill="#CFE6EE"/>${framed('<rect x="59" y="33" width="82" height="125" rx="39"/>', air([[66, 62, .8], [112, 88, .6]], [[96, 50, .8], [72, 84, .6]], 20))}<path d="M76 118 L120 50 M92 128 L128 74" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".7"/>
     <g class="sc-bulbs" fill="#F6C667">${[[46, 62], [46, 90], [46, 118], [154, 62], [154, 90], [154, 118]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="4.5"/>`).join('')}</g>
     <path d="M0 0 H34 Q36 60 18 96 Q24 130 22 172 H0z M200 0 H166 Q164 60 182 96 Q176 130 178 172 H200z" fill="#C9683F"/><path d="M10 0 Q12 80 8 172 M24 0 Q24 60 12 98 M190 0 Q188 80 192 172 M176 0 Q176 60 188 98" stroke="#A94D2C" stroke-width="2.5" fill="none"/><path d="M12 94 h13 v6 h-13z M175 94 h13 v6 h-13z" fill="#F0B93A"/>
-    <ellipse cx="100" cy="178" rx="66" ry="12" fill="#F3BFAE"/><g class="sc-pose">${ong(44, 60, 112, { act: true })}</g>${spark(50, 50, 1)}${spark(150, 44, 2)}${spark(158, 142, 3)}` },
+    <ellipse cx="100" cy="178" rx="66" ry="12" fill="#F3BFAE"/><g class="sc-roam"><g class="sc-sway">${ong(53, 79, 94, { act: true })}</g></g>${spark(50, 50, 1)}${spark(150, 44, 2)}${spark(158, 142, 3)}` },
   harley: { name: T('ซ้อนฮาร์เลย์', 'Harley ride', '哈雷后座'), draw: (ong) => `${sky('#FFD9BF')}<circle cx="150" cy="52" r="24" fill="#F6B45A"/>${air([[14, 22, 1], [96, 14, .75]], [[28, 50, .9], [172, 26, .7]], 12)}<path d="M0 128 H200 V150 H0z" fill="#A9D2E4"/>
     <g class="sc-pass">${[0, 200].map((x) => `<g transform="translate(${x} 0)"><path d="M0 134 Q50 112 100 130 T200 134 V150 H0z" fill="#8FA982"/><g transform="rotate(7 44 128)"><path d="M30 130 h28 l-4 -12 h-20z M36 118 h16 l-4 -14 h-8z" fill="#FFFDFB"/><path d="M40 104 h8 l-4 -28z" fill="#E0A93A"/><path d="M36 118 h16 l-1 -4 h-14z" fill="#BC5735"/></g><path d="M112 132 v-14 l16 -12 l16 12 v14z" fill="#FFF3EA"/><path d="M106 120 l22 -18 l22 18z" fill="#BC5735"/></g>`).join('')}</g>
     <rect y="148" width="200" height="52" fill="#8C8079"/><path class="sc-dash sc-fast" d="M0 190 H400" stroke="#FFF6EE" stroke-width="4" stroke-dasharray="26 24"/>
@@ -67,7 +67,7 @@ const SCENES = {
     <path d="M137 162 h20 l6 24 h-32z" fill="#8A5A34"/><ellipse cx="147" cy="160" rx="42" ry="9" fill="#6F4526"/><ellipse cx="147" cy="157" rx="42" ry="9" fill="#A8703F"/><path class="sc-dash sc-fast" d="M108 158 q39 14 78 0" stroke="#C98B52" stroke-width="2.5" stroke-dasharray="12 10" fill="none"/>
     <g class="sc-throw"><path d="M129 156 q-14 -22 6 -40 q3 -4 0 -9 h24 q-3 5 0 9 q20 18 6 40z" fill="#C9683F"/><path d="M147 107 h12 q-3 5 0 9 q20 18 6 40 h-18z" fill="#A94D2C"/><path d="M123 136 q24 8 48 0" stroke="#F3C9A6" stroke-width="2.5" fill="none"/></g>` },
   dance: { name: T('รำมอญ', 'Mon dancer', '孟族舞者'), draw: (ong, side) => `${sky('#FDE0DA')}${air([[20, 48, 1], [140, 42, .8]], [[104, 46, .85], [60, 40, .65]])}<path d="M0 0H200V16Q183 34 166 16Q150 34 133 16Q117 34 100 16Q83 34 67 16Q50 34 34 16Q17 34 0 16z" fill="#BC5735"/><ellipse cx="100" cy="176" rx="82" ry="14" fill="#F3BFAE"/>
-    ${note(30, 96, 1)}${note(158, 88, 2)}${note(170, 134, 3)}<g class="sc-dance">${side ? '' : '<path d="M62 124 q-34 4 -38 -28" stroke="#F0B93A" stroke-width="7" fill="none" stroke-linecap="round"/>'}<path d="M138 124 q34 4 38 -28" stroke="#F0B93A" stroke-width="7" fill="none" stroke-linecap="round"/>${ong(46, 56, 108, { act: true })}</g>
+    ${note(30, 96, 1)}${note(158, 88, 2)}${note(170, 134, 3)}<g class="sc-stroll"><g class="sc-dance">${side ? '' : '<path d="M62 124 q-34 4 -38 -28" stroke="#F0B93A" stroke-width="7" fill="none" stroke-linecap="round"/>'}<path d="M138 124 q34 4 38 -28" stroke="#F0B93A" stroke-width="7" fill="none" stroke-linecap="round"/>${ong(50, 64, 100, { act: true })}</g></g>
     ${[[24, 1], [70, 3], [118, 2], [172, 4]].map(([x, n]) => `<path class="sc-fall sc-d${n}" d="M${x} 20 q7 4 0 12 q-7 -5 0 -12z" fill="#E8839B"/>`).join('')}` },
   bike: { name: T('นักปั่น', 'Cyclist', '骑行者'), draw: (ong) => `${sky('#CFE6EE')}${air([[16, 30, 1.05], [128, 18, .8]], [[150, 58, .9], [20, 62, .65]], 14)}<g class="sc-pass">${[20, 120, 220, 320].map((x) => bush(x, 1.5)).join('')}</g><rect y="166" width="200" height="34" fill="#CFE0C4"/><rect y="176" width="200" height="16" fill="#E3CDB9"/><path class="sc-dash sc-fast" d="M0 184 H400" stroke="#FFF6EE" stroke-width="3" stroke-dasharray="20 30"/>
     <path class="sc-wind" d="M4 70h26M0 92h20M8 114h22" stroke="#9CC6D6" stroke-width="4" stroke-linecap="round"/><g class="sc-bob sc-fast">${ong(36, 30, 100, { act: true })}${wheel(54)}${wheel(150)}<path d="M54 158 L82 126 H132 L102 158z M82 126 L102 158 M150 158 L130 112 H144" stroke="#D9413A" stroke-width="6" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M70 124 h24" stroke="#3B3030" stroke-width="7" stroke-linecap="round"/></g>` },
@@ -93,9 +93,14 @@ const POSE_KEY = 'kohkret.pose';
 export function myPose() { let p = null; try { p = localStorage.getItem(POSE_KEY); } catch { /* */ } return collection().includes(p) ? p : 'room'; }
 export function setPose(id) { try { localStorage.setItem(POSE_KEY, id); } catch { /* */ } }
 
-/** เล่นฉากซิ่ง: เสียงเครื่องยนต์หนึ่งรอบ พร้อมยกล้อตามจังหวะ */
+/** เล่นฉากพร้อมเสียงประกอบหนึ่งรอบ เริ่มภาพใหม่ให้ตรงจังหวะเสียง (ห้องแต่งตัวเริ่มตอนน้องออกเดิน) */
+export function playScene(svg, id) {
+  if (id === 'harley') { rideOn(svg); return; }
+  playSound(id, () => svg?.getAnimations?.({ subtree: true }).forEach((a) => { a.currentTime = id === 'room' ? 1250 : 0; }));
+}
+/** ฉากซ้อนฮาร์เลย์: เสียงเครื่องยนต์หนึ่งรอบ พร้อมยกล้อตามจังหวะ */
 export function rideOn(svg) {
-  engineSound();
+  playSound('harley');
   if (!svg) return;
   svg.classList.remove('is-ride'); void svg.getBoundingClientRect(); svg.classList.add('is-ride');
   setTimeout(() => svg.classList.remove('is-ride'), 4400);

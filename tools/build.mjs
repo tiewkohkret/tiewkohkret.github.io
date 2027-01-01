@@ -53,7 +53,7 @@ writeFileSync(join(OUT, '404.html'), html);
 // Service Worker สำหรับเว็บสาธารณะ (เปิดซ้ำได้แม้สัญญาณหาย)
 const sw = readFileSync(join(ROOT, 'sw.js'), 'utf8')
   .replace(/const VERSION = '[^']+';/, `const VERSION = 'kk-${ver}';`)
-  .replace(/const SHELL_FILES = \[[\s\S]*?\];/, `const SHELL_FILES = [\n  './', 'index.html', 'app.${ver}.js', 'app.${cssVer}.css', 'manifest.webmanifest',\n  'vendor/leaflet/leaflet.js', 'vendor/leaflet/leaflet.css',\n  'assets/icons/icon.svg', 'assets/icons/icon-192.png', 'assets/icons/icon-512.png', 'assets/data/paths.json', 'assets/snd/harley.mp3',\n];`);
+  .replace(/const SHELL_FILES = \[[\s\S]*?\];/, `const SHELL_FILES = [\n  './', 'index.html', 'app.${ver}.js', 'app.${cssVer}.css', 'manifest.webmanifest',\n  'vendor/leaflet/leaflet.js', 'vendor/leaflet/leaflet.css',\n  'assets/icons/icon.svg', 'assets/icons/icon-192.png', 'assets/icons/icon-512.png', 'assets/data/paths.json', 'assets/snd/harley.mp3', 'assets/snd/room.mp3', 'assets/snd/walk.mp3', 'assets/snd/potter.mp3', 'assets/snd/dance.mp3', 'assets/snd/bike.mp3', 'assets/snd/nap.mp3', 'assets/snd/row.mp3',\n];`);
 writeFileSync(join(OUT, 'sw.js'), sw);
 
 writeFileSync(join(OUT, 'robots.txt'), `User-agent: *\nAllow: /\n${SITE ? `Sitemap: ${SITE}/sitemap.xml\n` : ''}`);

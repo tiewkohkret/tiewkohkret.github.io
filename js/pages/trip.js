@@ -6,7 +6,7 @@ import { icon } from '../lib/icons.js';
 import { geoUri } from '../lib/geo.js';
 import { tracker, startTracking, stopTracking } from '../lib/tracker.js';
 import { getTrip, tripDone, tripGoing, startTrip, finishTrip, leftToGo } from '../lib/trip.js';
-import { loadEngine, stopEngine } from '../lib/engine.js';
+import { loadSound, stopSound } from '../lib/engine.js';
 import { sceneSvg, sceneName, setPose, rideOn } from '../components/scenes.js';
 import { pageHead } from '../components/ui.js';
 
@@ -49,11 +49,11 @@ export function render(root) {
   on(root, 'click', '[data-here]', () => finishTrip());
   on(root, 'click', '[data-use]', () => setPose('harley'));
   on(root, 'click', '.trip__scene', () => rideOn(root.querySelector('.scene')));
-  loadEngine();
+  loadSound('harley');
   const off = tracker.subscribe(tick);
   const arrived = () => { draw(); rideOn(root.querySelector('.scene')); };
   window.addEventListener('trip:done', arrived);
   draw();
   if (tripGoing()) locate(); // กดเริ่มไว้แล้ว เปิดหน้านี้อีกครั้งจึงตรวจตำแหน่งให้เลย
-  return () => { stopEngine(); off(); window.removeEventListener('trip:done', arrived); if (started && tripDone()) stopTracking(); };
+  return () => { stopSound(); off(); window.removeEventListener('trip:done', arrived); if (started && tripDone()) stopTracking(); };
 }

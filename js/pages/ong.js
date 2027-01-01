@@ -7,8 +7,8 @@ import { getQuest, questDone, startQuest, myRoute } from '../lib/quest.js';
 import { myParts, wearing, setWear, toggleWear, partName, starsFor } from '../lib/story.js';
 import { tripDone, tripGoing } from '../lib/trip.js';
 import { PARTS, PART_IDS, partSvg } from '../lib/parts.js';
-import { SCENE_IDS, sceneFor, sceneName, sceneSvg, collection, myPose, setPose, rideOn } from '../components/scenes.js';
-import { loadEngine, stopEngine } from '../lib/engine.js';
+import { SCENE_IDS, sceneFor, sceneName, sceneSvg, collection, myPose, setPose, playScene } from '../components/scenes.js';
+import { loadSound, stopSound } from '../lib/engine.js';
 import { toast } from '../lib/toast.js';
 import { routeStats } from '../lib/planner.js';
 import { plannerHtml, mountPlanner } from './explore.js';
@@ -83,8 +83,8 @@ export function render(root) {
   </div>`;
   on(root, 'click', '[data-start]', (e, b) => { startQuest(b.dataset.start); location.hash = `#/nav/${encodeURIComponent(b.dataset.first)}?quest=1`; });
   const dress = root.querySelector('#dress');
-  // ท่าซ้อนฮาร์เลย์มีเสียงเครื่องยนต์ แตะภาพใหญ่เพื่อฟังอีกครั้ง
-  const cheer = () => { const p = myPose(); if (p === 'harley') rideOn(dress.querySelector('.dress__stage .scene')); else stopEngine(); };
+  // ทุกฉากมีเสียงประกอบหนึ่งรอบ แตะภาพใหญ่เพื่อฟังอีกครั้ง
+  const cheer = () => playScene(dress.querySelector('.dress__stage .scene'), myPose());
   on(dress, 'click', '.dress__stage', cheer);
   on(dress, 'click', '[data-part], [data-dress], [data-scene]', (e, b) => {
     const { part, dress: act, scene } = b.dataset;
@@ -108,8 +108,8 @@ export function render(root) {
     dressBoat(root);
     (dress.querySelector(part ? `[data-part="${part}"]` : `[data-dress="${act}"]:not([disabled])`) || dress.querySelector('[data-dress]:not([disabled])'))?.focus({ preventScroll: true });
   });
-  if (collection().includes('harley')) loadEngine();
+  loadSound(myPose());
   const endScene = liveRiver(root, { lines: LINES, onFish: keys('fish', 3), onBird: keys('bird', 3), onShip: keys('ship', 3) });
   const endPlanner = mountPlanner(root);
-  return () => { stopEngine(); endScene(); endPlanner?.(); };
+  return () => { stopSound(); endScene(); endPlanner?.(); };
 }
