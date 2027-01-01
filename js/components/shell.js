@@ -7,8 +7,9 @@ import { mascotSvg } from './mascot.js';
 export const NAV = [
   { href: '#/', key: 'nav.home', short: 'nav.home', ic: 'house', match: (r) => r === '' },
   { href: '#/map', key: 'nav.mapFull', short: 'nav.map', ic: 'map', match: (r) => r === 'map' || r === 'place' },
+  { href: '#/ong', key: 'mascot.name', short: 'mascot.name', ong: true, match: (r) => r === 'ong' },
   { href: '#/explore', key: 'nav.explore', short: 'nav.exploreShort', ic: 'route', match: (r) => r === 'explore' || r === 'route' },
-  { href: '#/guide', key: 'nav.guide', short: 'nav.guideShort', ic: 'book-open', match: (r) => r === 'guide' },
+  { href: '#/guide', key: 'nav.guide', short: 'nav.guideShort', ic: 'book-open', match: (r) => r === 'guide', topOnly: true },
   { href: '#/report', key: 'nav.report', short: 'nav.reportShort', ic: 'megaphone', match: (r) => ['report', 'voice', 'edit', 'add', 'my', 'feedback'].includes(r) },
   { href: '#/about', key: 'nav.about', short: 'nav.aboutShort', ic: 'info', match: (r) => r === 'about' || r === 'admin', topOnly: true },
 ];
@@ -17,7 +18,7 @@ export function renderShell(route) {
   const top = document.getElementById('topbar');
   const langBtns = LANGS.map((l) => `<button type="button" class="lang-btn${l.code === getLang() ? ' is-on' : ''}" data-lang="${l.code}" lang="${l.html}" aria-pressed="${l.code === getLang()}" title="${esc(l.label)}">${esc(l.short)}</button>`).join('');
   top.innerHTML = `<div class="topbar__in">
-    <a class="brand" href="#/" aria-label="${esc(t('app.name'))}">${mascotSvg(34)}<span><b>${esc(t('app.name'))}</b><small>${esc(t('app.tagline'))}</small></span></a>
+    <a class="brand" href="#/" aria-label="${esc(t('app.name'))}">${mascotSvg(34)}<span><b>${esc(t('app.name'))}</b></span></a>
     <nav class="topnav" aria-label="${esc(t('nav.home'))}">
       ${NAV.map((n) => `<a href="${n.href}" class="${n.match(route) ? 'is-on' : ''}" ${n.match(route) ? 'aria-current="page"' : ''}>${esc(t(n.key))}</a>`).join('')}
     </nav>
@@ -29,7 +30,7 @@ export function renderShell(route) {
 
   const bottom = document.getElementById('bottom-nav');
   bottom.setAttribute('aria-label', t('nav.home'));
-  bottom.innerHTML = NAV.filter((n) => !n.topOnly).map((n) => `<a href="${n.href}" class="${n.match(route) ? 'is-on' : ''}" ${n.match(route) ? 'aria-current="page"' : ''}>${icon(n.ic, 22)}<span>${esc(t(n.short))}</span></a>`).join('');
+  bottom.innerHTML = NAV.filter((n) => !n.topOnly).map((n) => `<a href="${n.href}" class="${n.match(route) ? 'is-on' : ''}${n.ong ? ' nav-ong' : ''}" ${n.match(route) ? 'aria-current="page"' : ''}>${n.ong ? `<i>${mascotSvg(44)}</i>` : icon(n.ic, 22)}<span>${esc(t(n.short))}</span></a>`).join('');
   document.querySelector('.skip-link').textContent = t('nav.skip');
 }
 

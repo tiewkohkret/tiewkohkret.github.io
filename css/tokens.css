@@ -46,8 +46,12 @@
   --fs-2xs: .71rem;          /* เฉพาะเลขในวงกลมเล็ก ๆ และจอ ≤360px */
   --fs-xs: .78rem; --fs-sm: .86rem; --fs-md: .92rem; --fs-lg: 1.1rem; --fs-xl: 1.25rem; --fs-2xl: 1.5rem;
   --fs-base: 1rem;           /* 16px — อ่านง่ายสำหรับผู้สูงอายุ */
-  --radius: 20px;
-  --radius-sm: 14px;
+  --radius: 16px;
+  --radius-sm: 12px;
+  --btn-r: 12px;            /* ปุ่มทุกปุ่มใช้มุมนี้ */
+  --btn-h: 48px;            /* และสูงเท่ากันทุกปุ่ม */
+  --fold: #EBCFBD;          /* ด้านหลังกระดาษที่พับลงมา */
+  --water-1: #A9D3E4; --water-2: #6FB0CC; --water-3: #3F8BB0;
   --shadow: 0 1px 3px rgba(150, 90, 60, .06), 0 6px 18px rgba(150, 90, 60, .07);
   --shadow-lg: 0 10px 30px rgba(150, 90, 60, .16);
   --topbar-h: 56px;

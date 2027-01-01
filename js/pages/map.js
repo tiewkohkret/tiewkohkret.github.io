@@ -180,8 +180,8 @@ export function render(root, { query }) {
         <div class="action-row">
           <a class="btn btn--primary" href="#/nav/${esc(p.id)}">${icon('navigation', 18)}${esc(t('place.navigate'))}</a>
           <a class="btn btn--outline" href="#/place/${esc(p.id)}">${icon('file-text', 18)}${esc(t('c.details'))}</a>
-          <button type="button" class="btn btn--outline btn--icon" data-act="save" aria-pressed="${saved}" title="${esc(t(saved ? 'place.saved' : 'place.save'))}">${icon(saved ? 'bookmark-check' : 'bookmark', 18)}<span class="sr-only">${esc(t('place.save'))}</span></button>
-          <button type="button" class="btn btn--outline btn--icon" data-act="share" title="${esc(t('place.share'))}">${icon('share-2', 18)}<span class="sr-only">${esc(t('place.share'))}</span></button>
+          <button type="button" class="btn btn--outline" data-act="save" aria-pressed="${saved}" title="${esc(t(saved ? 'place.saved' : 'place.save'))}">${icon(saved ? 'bookmark-check' : 'bookmark', 18)}<span>${esc(t('place.save'))}</span></button>
+          <button type="button" class="btn btn--outline" data-act="share" title="${esc(t('place.share'))}">${icon('share-2', 18)}<span>${esc(t('place.share'))}</span></button>
         </div>
         <button type="button" class="btn btn--ghost btn--sm" data-act="line">${icon('route', 16)}${esc(t('place.showLine'))}</button>
         ${floods.length ? `<div class="stack">${floods.map(floodCard).join('')}</div>` : ''}

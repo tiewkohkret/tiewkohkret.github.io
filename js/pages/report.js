@@ -24,15 +24,15 @@ function renderHub(root, { query }) {
   const showExpired = query.expired === '1';
   const floods = visibleFloods({ includeExpired: showExpired });
   const waste = openWaste({ includeResolved: showExpired }).slice(0, 6);
-  const tile = (href, ic, title, sub, cls = '') => `<a class="big-tile ${cls}" href="${href}"><span class="big-tile__ic">${icon(ic, 28)}</span><span><strong>${esc(title)}</strong><small>${esc(sub)}</small></span>${icon('chevron-right', 20, 'muted')}</a>`;
+  const tile = (href, ic, title, cls = '') => `<a class="big-tile ${cls}" href="${href}"><span class="big-tile__ic">${icon(ic, 28)}</span><strong>${esc(title)}</strong></a>`;
   const news = notices();
   const showPast = query.past === '1';
   const evs = events({ includePast: showPast });
   root.innerHTML = `<div class="page">
-    ${pageHead(t('report.title'), t('report.sub'))}
+    ${pageHead(t('report.title'))}
     <div class="report-quick">
-        ${tile('#/report/flood', 'waves', t('report.flood'), t('report.floodSub'), 'big-tile--river')}
-        ${tile('#/report/waste', 'trash-2', t('report.waste'), t('report.wasteSub'), 'big-tile--green')}
+        ${tile('#/report/flood', 'waves', t('report.flood'), 'big-tile--river')}
+        ${tile('#/report/waste', 'trash-2', t('report.waste'), 'big-tile--green')}
     </div>
 
     <section class="anchor" id="news">
@@ -53,8 +53,7 @@ function renderHub(root, { query }) {
     <section class="anchor" id="flood">
       <div class="section-head"><h2>${icon('waves', 20)} ${esc(t('report.latestFlood'))}</h2>
         <a class="link-more" href="#/report${showExpired ? '' : '?expired=1'}">${esc(showExpired ? t('c.back') : t('report.showExpired'))}</a></div>
-      <p class="notice">${icon('info', 16)} ${esc(t('flood.safetyNote'))}</p>
-      ${floods.length ? `<div class="card-grid">${floods.map(floodCard).join('')}</div>` : `<p class="empty-soft">${icon('info', 18)} ${esc(t('flood.noneActive'))}</p>`}
+      ${floods.length ? `<p class="notice">${icon('info', 16)} ${esc(t('flood.safetyNote'))}</p><div class="card-grid">${floods.map(floodCard).join('')}</div>` : `<p class="empty-soft">${icon('info', 18)} ${esc(t('flood.noneActive'))}</p>`}
     </section>
     <section>
       <div class="section-head"><h2>${icon('trash-2', 20)} ${esc(t('report.latestWaste'))}</h2><a class="link-more" href="#/map?layers=waste,bins">${esc(t('c.viewOnMap'))}</a></div>
@@ -62,12 +61,12 @@ function renderHub(root, { query }) {
     </section>
 
     <section class="anchor" id="help">
-      <div class="section-head"><div><h2>${icon('hand-heart', 20)} ${esc(t('report.helpOut'))}</h2><p class="muted">${esc(t('report.helpOutSub'))}</p></div></div>
+      <div class="section-head"><h2>${esc(t('report.helpOut'))}</h2></div>
       <div class="tile-grid">
-        ${tile('#/voice', 'message-circle', t('nav.voice'), t('report.voiceSub'), 'big-tile--clay')}
-        ${tile('#/add', 'store', t('report.addPlace'), t('report.addPlaceSub'))}
-        ${tile('#/feedback?from=report', 'message-square-heart', t('nav.feedback'), t('fb.ctaSub'))}
-        ${tile('#/my', 'clipboard-list', t('report.track'), t('my.submissions'))}
+        ${tile('#/voice', 'message-circle', t('report.voice'))}
+        ${tile('#/add', 'store', t('report.addPlace'))}
+        ${tile('#/feedback?from=report', 'message-square-heart', t('nav.feedback'))}
+        ${tile('#/my', 'clipboard-list', t('report.track'))}
       </div>
     </section>
   </div>`;
@@ -78,7 +77,7 @@ function renderFlood(root, { query }) {
   const steps = ['flood.step1', 'flood.step2', 'flood.step3', 'flood.step4', 'flood.step5', 'flood.step6', 'flood.step7'];
   let step = 0;
   root.innerHTML = `<div class="page narrow">
-    ${pageHead(t('flood.title'), t('flood.lead'), '#/report')}
+    ${pageHead(t('flood.title'), '', '#/report')}
     <ol class="stepper" aria-label="steps">${steps.map((k, i) => `<li data-i="${i}"><span>${i + 1}</span><em>${esc(t(k))}</em></li>`).join('')}</ol>
     <form id="flood-form" novalidate>
       <fieldset class="step" data-step="0"><legend>1. ${esc(t('flood.step1'))} <span class="req">*</span></legend><div id="picker"></div></fieldset>
@@ -168,7 +167,7 @@ function renderFlood(root, { query }) {
 // ── รายงานขยะ ──
 function renderWaste(root, { query }) {
   root.innerHTML = `<div class="page narrow">
-    ${pageHead(t('waste.title'), t('waste.lead'), '#/report')}
+    ${pageHead(t('waste.title'), '', '#/report')}
     <form id="waste-form" class="form" novalidate>
       ${field(t('c.location'), '<div id="picker"></div>', { required: true })}
       <fieldset><legend>${esc(t('waste.type'))} <span class="req">*</span></legend>

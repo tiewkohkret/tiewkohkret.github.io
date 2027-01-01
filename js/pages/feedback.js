@@ -41,12 +41,12 @@ export function render(root, { query = {} } = {}) {
   const from = FB_PAGES.includes(query.from) ? query.from : ROUTE_TO_PAGE[query.from] || 'all';
   const type = FB_TYPES.includes(query.type) ? query.type : 'feature';
   root.innerHTML = `<div class="page narrow">
-    ${pageHead(t('fb.title'), t('fb.lead'))}
+    ${pageHead(t('fb.title'))}
     <p class="notice">${icon('shield-check', 16)} ${esc(t('fb.privacy'))}</p>
 
     <section class="card anchor" id="fb-form-wrap">
       <form id="fbf" class="form" novalidate>
-        ${field(t('fb.typeQ'), radioCards('type', FB_TYPES.map((v) => ({ value: v, label: t('fb.type.' + v), hint: t('fb.typeHint.' + v), lead: `<span class="rc-ic">${icon(FB_TYPE_IC[v], 20)}</span>` })), { checked: type }), { required: true })}
+        ${field(t('fb.typeQ'), radioCards('type', FB_TYPES.map((v) => ({ value: v, label: t('fb.type.' + v), lead: `<span class="rc-ic">${icon(FB_TYPE_IC[v], 20)}</span>` })), { checked: type }), { required: true })}
         <p class="small fb-info-hint" ${type === 'info' ? '' : 'hidden'}>${icon('info', 14)} ${esc(t('fb.infoHint'))} <a href="#/map">${esc(t('nav.map'))}</a></p>
         ${field(t('fb.textQ'), `<textarea id="fbt" name="text" rows="5" maxlength="1500" required placeholder="${esc(t('fb.ph.' + type))}"></textarea><small class="muted"><span id="fbn">0</span>/1500</small>`, { required: true, id: 'fbt' })}
         ${field(t('fb.pageQ'), `<select id="fbp" name="page">${FB_PAGES.map((p) => `<option value="${p}" ${p === from ? 'selected' : ''}>${esc(t('fb.page.' + p))}</option>`).join('')}</select>`, { id: 'fbp' })}
@@ -59,9 +59,8 @@ export function render(root, { query = {} } = {}) {
             ${field(t('c.name'), `<input id="fbnm" name="name" maxlength="60" autocomplete="name">`, { id: 'fbnm' })}
             ${field(t('fb.contact'), `<input id="fbc" name="contact" maxlength="80" placeholder="${esc(t('fb.contactPh'))}">`, { id: 'fbc' })}
           </div>
-          <p class="small muted">${icon('lock', 12)} ${esc(t('fb.contactPrivate'))}</p>
         </details>
-        <p class="small muted">${esc(t('fb.deviceNote'))} · ${esc(t(storageNoteKey()))}</p>
+        <p class="small muted">${esc(t('fb.deviceNote'))}</p>
         <div class="form-actions"><button type="submit" class="btn btn--primary btn--lg">${icon('send', 18)}${esc(t('fb.send'))}</button></div>
       </form>
     </section>

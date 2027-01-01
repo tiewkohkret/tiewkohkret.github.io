@@ -34,7 +34,7 @@ function voiceCard(v, agreed) {
 export function render(root) {
   root.innerHTML = `<div class="page">
     <header class="voice-hero">
-      <div><h1>${esc(t('voice.title'))}</h1><p class="lead">${esc(t('voice.lead'))}</p><p>${esc(t('mascot.voice'))}</p>
+      <div><h1>${esc(t('voice.title'))}</h1>
         <a class="btn btn--primary" href="#/voice#voice-form">${icon('message-circle', 18)}${esc(t('voice.formTitle'))}</a></div>
     </header>
 
@@ -49,8 +49,7 @@ export function render(root) {
           <button type="button" class="chip" data-vcat="" aria-pressed="${!boardState.cat}">${esc(t('c.all'))}</button>
           ${VOICE_CATEGORIES.map((c) => `<button type="button" class="chip" data-vcat="${c}" aria-pressed="${boardState.cat === c}">${icon(VOICE_IC[c], 14)}${esc(t('voice.cat.' + c))}</button>`).join('')}
         </div>
-        <p class="notice notice--demo">${icon('flag', 16)} ${esc(t('voice.demoNote'))}</p>
-        <p class="small muted">${esc(t('voice.statusNote'))}</p>
+        ${store.voices().some((v) => v.demo) ? `<p class="notice notice--demo">${icon('flag', 16)} ${esc(t('voice.demoNote'))}</p>` : ''}
         <div id="board" class="voice-grid"></div>
       </section>
 

@@ -218,7 +218,7 @@ export function render(root, { params, query }) {
           <p class="story-stars" aria-label="${stars}/3">${'★'.repeat(stars)}<span>${'★'.repeat(3 - stars)}</span></p>
           <p class="muted small">${esc(t('story.helped', { h: S.win.helped, t: S.win.total, m: mins }))}</p></div>
         <div class="nav-card__btns"><button type="button" class="btn btn--primary" data-act="q-card">${icon('download', 18)}${esc(t('story.card'))}</button>
-          <a class="btn btn--outline" href="#/my#closet">${esc(t('story.closet'))}</a></div>
+          <a class="btn btn--outline" href="#/ong#closet">${esc(t('story.closet'))}</a></div>
         <a class="nav-card__more" href="${back}">${esc(t('quest.backRoute'))} ${icon('chevron-right', 14)}</a>`;
       return;
     }

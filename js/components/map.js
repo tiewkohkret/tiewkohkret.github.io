@@ -115,6 +115,7 @@ export function createMap(container, { interactive = true, zoom = CONFIG.map.zoo
   };
   if (navigator.onLine !== false) useProvider();
   // ให้แผนที่คำนวณขนาดใหม่เมื่อ layout เปลี่ยน (หมุนจอ / เปิดแผงด้านข้าง)
+  map.on('unload', () => { map._animatingZoom = false; }); // ออกจากหน้ากลางคันตอนกำลังซูม: กัน Leaflet เรียกแผนที่ที่ปิดไปแล้ว
   const ro = new ResizeObserver(() => map.invalidateSize());
   ro.observe(container);
   map.on('unload', () => ro.disconnect());

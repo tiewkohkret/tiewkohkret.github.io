@@ -333,7 +333,7 @@ export const SEED_ROUTES = [
     summary: T('ปั่นตามทางรอบเกาะ ผ่านทุกหมู่บ้าน แวะวัดเก่าและจุดพักที่คนไปไม่มาก (ถ้าปั่นผ่านไม่แวะ ใช้เวลาราว 1 ชั่วโมง)', 'Ride the island loop through every village, stopping at old temples and quiet rest spots (about 1 hour if you just ride through)', '沿环岛道骑行经过每个村，途经古寺与安静的休息点（不停留约1小时）'),
     stops: ['p-pier-poramai', 'v-latkret', 'p-chimphli', 'v-salakun-nok', 'p-sala-rest', 'p-salakun', 'v-salakun-nai', 'v-khlongsa', 'v-thanam', 'p-chan', 'v-saothong', 'p-saothong', 'p-phailom', 'p-ongang', 'p-mutao'] },
   { id: 'r-quiet', theme: 'photo', duration: 120, mode: 'walk', published: true,
-    name: T('เส้นทางสายเงียบ (กระจายนักท่องเที่ยว)', 'Quiet Side Walk (spreading visitors)', '安静小路（分散游客）'),
+    name: T('เส้นทางสายเงียบ', 'Quiet Side Walk', '安静小路'),
     summary: T('เลี่ยงจุดที่คนแน่น ไปวัดและชุมชนที่นักท่องเที่ยวไปน้อย', 'Avoid the crowds — visit temples and communities that see fewer visitors', '避开人潮，前往游客较少的寺庙与社区'),
     stops: ['p-pier-saothong', 'p-saothong', 'v-thanam', 'p-chan', 'v-khlongsa', 'v-salakun-nai', 'p-salakun', 'p-sala-rest'] },
 ];

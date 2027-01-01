@@ -81,17 +81,16 @@ export function render(root) {
     <header class="guide-hero">
       ${ph ? `<figure class="photo-fig"><img src="${ph.src}" alt="${esc(t('guide.title'))}" loading="lazy"><figcaption>${photoCredit(ph)}</figcaption></figure>` : ''}
       <h1>${esc(t('guide.title'))}</h1>
-      <p class="lead">${esc(t('guide.sub'))}</p>
       <nav class="guide-toc" aria-label="${esc(t('guide.toc'))}">
-        ${[['go', 'guide.go'], ['history', 'guide.history'], ['villages', 'guide.villages'], ['food', 'guide.food'], ['manners', 'guide.manners']]
-          .map(([a, k]) => `<a class="chip" href="#/guide#${a}">${esc(t(k))}</a>`).join('')}
+        ${[['go', 'guide.go'], ['history', 'guide.history'], ['villages', 'guide.villages'], ['food', 'guide.food'], ['manners', 'guide.manners'], ['help', 'guide.help']]
+          .map(([a, k]) => `<a class="btn btn--outline" href="#/guide#${a}">${esc(t('toc.' + a))}</a>`).join('')}
       </nav>
     </header>
 
     ${block('go', 'route', t('guide.go'), `<ol class="steps">${STEPS.map((s) => `<li class="step-card"><span class="step-card__ic">${icon(s.ic, 26)}</span>
       <div><h3>${esc(tl(s.title))}</h3><p>${esc(tl(s.body))}</p><a class="link-more" href="${s.link}">${esc(t('guide.seeOnMap'))}${icon('chevron-right', 16)}</a></div></li>`).join('')}</ol>
-      <div class="action-row"><a class="btn btn--primary btn--lg" href="#/route/r-first">${icon('footprints', 20)}${esc(t('guide.startRoute'))}</a>
-      <a class="btn btn--outline btn--lg" href="#/map">${icon('map', 20)}${esc(t('home.openMap'))}</a></div>
+      <div class="action-row"><a class="btn btn--primary" href="#/route/r-first">${icon('footprints', 20)}${esc(t('guide.startRoute'))}</a>
+      <a class="btn btn--outline" href="#/map">${icon('map', 20)}${esc(t('home.openMap'))}</a></div>
       <h3 class="h-xs" id="ferries">${icon('ship', 18)} ${esc(t('guide.crossings'))}</h3>
       <p class="small muted">${esc(t('guide.crossingsSub'))}</p>
       <div class="ferry-list">${FERRIES.map(([a, b, main]) => { const A = store.place(a); const B = b && store.place(b); if (!A) return '';
@@ -106,8 +105,7 @@ export function render(root) {
       <p>${esc(t('guide.h3'))}</p>
       <p>${esc(t('guide.h4'))}</p>`)}
 
-    ${block('villages', 'house', t('guide.villages'), `<p class="muted">${esc(t('guide.villagesSub'))}</p>
-      <div class="village-list">${villages.map((v) => `<a class="village-card" href="#/place/${esc(v.id)}">
+    ${block('villages', 'house', t('guide.villages'), `<div class="village-list">${villages.map((v) => `<a class="village-card" href="#/place/${esc(v.id)}">
         <span class="village-card__no">${esc(String(v.villageNo))}</span>
         <span><b>${esc(tl(v.name).replace(/\s*[(（].*$/, ''))}</b><small>${esc(tl(v.summary))}</small></span>${icon('chevron-right', 18)}</a>`).join('')}</div>`)}
 

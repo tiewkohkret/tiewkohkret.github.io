@@ -6,6 +6,7 @@ import { esc } from '../lib/dom.js';
 import { icon } from '../lib/icons.js';
 import { PHOTOS } from '../data/photos.js';
 import { photoCredit } from './ui.js';
+import { wave } from './river.js';
 import { events, isEvent, fmtRange } from '../lib/events.js';
 
 const CURATED = [
@@ -62,13 +63,6 @@ export function heroSlider() {
   </div>`;
 }
 
-// คลื่นไซน์ที่วนต่อกันพอดี: ความกว้างครึ่งหนึ่งเป็นจำนวนเต็มรอบ เลื่อนไป 50% แล้วภาพเหมือนเดิมเป๊ะ
-function wave(w, period, amp, mid, cls) {
-  let d = `M0 ${mid}`;
-  for (let x = 8; x <= w; x += 8) d += ` L${x} ${(mid - amp * Math.sin((x / period) * Math.PI * 2)).toFixed(2)}`;
-  return `<svg class="${cls}" viewBox="0 0 ${w} 40" preserveAspectRatio="none"><path d="${d} V40 H0Z"/></svg>`;
-}
-
 const ease = (x) => x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
 
 export function mountHeroSlider(root) {
@@ -123,7 +117,9 @@ export function mountHeroSlider(root) {
   const next = (d = 1) => go((cur + d + items.length) % items.length, d);
   const still0 = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let paused = still0, held = false;      // paused = ผู้ใช้กดหยุดเอง, held = กำลังชี้เมาส์หรือโฟกัสอยู่
-  const play = () => { stop(); if (paused || held || items.length < 2) return; timer = setInterval(() => { if (!el.isConnected) return stop(); if (!document.hidden) next(1); }, 6000); };
+  let seen = true;                        // เลื่อนเฉพาะตอนที่เห็นอยู่บนจอ ประหยัดแบตมือถือ
+  new IntersectionObserver(([x]) => { seen = x.isIntersecting; }, { threshold: 0.3 }).observe(el);
+  const play = () => { stop(); if (paused || held || items.length < 2) return; timer = setInterval(() => { if (!el.isConnected) return stop(); if (!document.hidden && seen) next(1); }, 6000); };
   const stop = () => { clearInterval(timer); timer = null; };
 
   dots.forEach((d) => d.addEventListener('click', () => { const i = +d.dataset.go; go(i, i > cur ? 1 : -1); play(); }));

@@ -1,4 +1,6 @@
 // หน้ารายละเอียดสถานที่และร้านค้า
+import { ongSvg } from '../components/ong.js';
+import { costumeFor } from '../lib/story.js';
 import { t, tl, fmtDate, fmtDistance } from '../i18n/index.js';
 import { store, userPrefs } from '../data/store.js';
 import { getCategory } from '../data/categories.js';
@@ -21,6 +23,12 @@ export async function sharePlace(p) {
     if (e?.name === 'AbortError') return;
     prompt(t('place.share'), url);
   }
+}
+
+// เส้นทางของน้องโอ่งอ่างที่แวะที่นี่
+function ongInvite(p) {
+  const r = store.routes().find((x) => x.published !== false && x.stops.includes(p.id));
+  return r ? `<a class="ong-invite" href="#/route/${esc(r.id)}">${ongSvg({ size: 72, wear: [costumeFor(r)], cls: 'ong--idle' })}<span class="bubble"><b>${esc(t('ong.invite'))}</b>${esc(tl(r.name))}</span></a>` : '';
 }
 
 const section = (title, ic, body) => body ? `<section class="info-block"><h2 class="h-sm">${icon(ic, 18)}${esc(title)}</h2>${body}</section>` : '';
@@ -89,6 +97,7 @@ export function render(root, { params }) {
         </div>
 
         ${villageHtml}
+        ${ongInvite(p)}
         ${section(t('place.history'), 'scroll-text', `<div class="history-block"><p>${esc(tl(p.history) || t('place.noData'))}</p></div>`)}
         ${p.ferry ? section(t('ferry.title'), 'ship', ferryBox(p)) : ''}
         ${section(t('place.about'), 'info', `<p>${esc(tl(p.description))}</p>`)}
@@ -110,8 +119,8 @@ export function render(root, { params }) {
           <div class="mini-map" id="mini-map"></div>
           ${p.coordStatus !== 'verified' ? `<p class="small muted">${esc(t(p.coordStatus === 'osm' ? 'place.coordNoteOsm' : p.coordStatus === 'osm-approx' ? 'place.coordNoteOsmApprox' : 'place.coordNote'))}</p>` : ''}
           <div class="action-row">
-            <a class="btn btn--sm btn--outline" href="#/map?place=${esc(p.id)}">${icon('map', 16)}${esc(t('c.viewOnMap'))}</a>
-            <a class="btn btn--sm btn--outline" href="${geoUri(p)}" target="_blank" rel="noopener">${icon('external-link', 16)}Google Maps</a>
+            <a class="btn btn--outline" href="#/map?place=${esc(p.id)}">${icon('map', 16)}${esc(t('c.viewOnMap'))}</a>
+            <a class="btn btn--outline" href="${geoUri(p)}" target="_blank" rel="noopener">${icon('external-link', 16)}Google Maps</a>
           </div>
         </section>
         ${inVillage ? '' : section(t('place.nearby'), 'compass', `<div class="place-list">${near.map(({ item, d }) => placeRow(item, fmtDistance(d))).join('')}</div>`)}

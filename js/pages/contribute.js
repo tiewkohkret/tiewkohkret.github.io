@@ -73,14 +73,14 @@ export function renderEdit(root, { params }) {
 
 // เพิ่มสถานที่ใหม่: เฉพาะเจ้าของร้าน/สถานที่ (ผ่านการยืนยันจากผู้ดูแล) หรือผู้ดูแล (เพิ่มตรงในหน้าผู้ดูแล)
 function renderWho(root) {
-  const opt = (href, ic, title, sub, primary) => `<a class="who-opt${primary ? ' is-main' : ''}" href="${href}">
-    <span class="who-opt__ic">${icon(ic, 26)}</span><span><b>${esc(title)}</b><small>${esc(sub)}</small></span>${icon('chevron-right', 20)}</a>`;
+  const opt = (href, ic, title, primary) => `<a class="who-opt${primary ? ' is-main' : ''}" href="${href}">
+    <span class="who-opt__ic">${icon(ic, 26)}</span><span><b>${esc(title)}</b></span>${icon('chevron-right', 20)}</a>`;
   root.innerHTML = `<div class="page narrow">
-    ${pageHead(t('add.whoTitle'), t('add.whoLead'), '#/report')}
+    ${pageHead(t('add.whoTitle'), '', '#/report')}
     <div class="who-list">
-      ${opt('#/add?as=owner', 'store', t('add.iOwner'), t('add.iOwnerSub'), true)}
-      ${opt('#/admin/places', 'shield-check', t('add.iAdmin'), t('add.iAdminSub'))}
-      ${opt('#/voice', 'message-circle', t('add.iTourist'), t('add.iTouristSub'))}
+      ${opt('#/add?as=owner', 'store', t('add.iOwner'), true)}
+      ${opt('#/admin/places', 'shield-check', t('add.iAdmin'))}
+      ${opt('#/voice', 'message-circle', t('add.iTourist'))}
     </div></div>`;
 }
 

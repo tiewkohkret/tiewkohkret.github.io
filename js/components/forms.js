@@ -29,8 +29,7 @@ export function photoInput(container, name = 'photo') {
   container.innerHTML = `<div class="photo-in">
     <label class="btn btn--outline">${icon('camera', 18)}<span>${esc(t('c.attachPhoto'))}</span>
       <input type="file" accept="image/*" class="sr-only" data-photo="${name}"></label>
-    <div class="photo-in__preview" hidden><img alt=""><button type="button" class="btn btn--sm btn--ghost" data-remove>${icon('x', 16)}${esc(t('c.removePhoto'))}</button></div>
-    <p class="hint">${esc(t('c.photoHint'))}</p></div>`;
+    <div class="photo-in__preview" hidden><img alt=""><button type="button" class="btn btn--sm btn--ghost" data-remove>${icon('x', 16)}${esc(t('c.removePhoto'))}</button></div></div>`;
   let value = null;
   const input = container.querySelector('input');
   const prev = container.querySelector('.photo-in__preview');

@@ -11,7 +11,7 @@ import { ongSvg } from '../components/ong.js';
 import { placeCard, pageHead, sectionHead, catBadge, placeFlags } from '../components/ui.js';
 import { createMap, routeLayer, placeIcon, mapAvailable, L } from '../components/map.js';
 
-const THEME_ICON = { pottery: 'amphora', food: 'utensils', culture: 'church', bike: 'bike', photo: 'camera' };
+const LIKE_IC = { pottery: 'amphora', food: 'utensils', culture: 'church', photo: 'camera', community: 'store' };
 let plannerState = { minutes: 180, interests: ['pottery', 'community'], mode: 'walk', avoidFlood: true };
 
 export function routeCard(r) {
@@ -19,7 +19,7 @@ export function routeCard(r) {
   const st = routeStats(stops, r.mode);
   const floodHit = stops.some((p) => floodsNear(p).length);
   return `<a class="route-card" href="#/route/${esc(r.id)}">
-    <span class="route-card__ic">${icon(THEME_ICON[r.theme] || 'route', 26)}</span>
+    <span class="route-card__ong">${ongSvg({ size: 58, wear: [costumeFor(r)], yay: !!questDone(r.id) })}</span>
     <span class="route-card__body">
       <strong>${esc(tl(r.name))}</strong>
       <small>${esc(tl(r.summary))}</small>
@@ -33,33 +33,34 @@ export function routeCard(r) {
 }
 
 
-export function render(root) {
+export function render(root, { query = {} } = {}) {
   const routes = store.routes();
+  const asked = ['60', '180', '420'].includes(query.min);
+  if (asked) plannerState = { ...plannerState, minutes: +query.min, interests: LIKE_IC[query.like] ? [query.like] : plannerState.interests };
   const s = plannerState;
   root.innerHTML = `<div class="page">
-    ${pageHead(t('explore.title'), t('explore.sub'))}
+    ${pageHead(t('explore.title'))}
 
     <section id="routes" class="anchor">
-      ${sectionHead(t('explore.routes'))}
       <div class="route-list">${routes.map(routeCard).join('')}</div>
     </section>
 
 
     <section id="planner" class="planner anchor">
-      <div class="planner__head"><h2>${esc(t('explore.planner'))}</h2><p class="muted">${esc(t('explore.plannerSub'))}</p></div>
+      <div class="planner__head"><h2>${esc(t('explore.planner'))}</h2></div>
       <form class="planner__form" id="plan-form">
         <fieldset><legend>${esc(t('explore.duration'))}</legend><div class="seg">
           ${[60, 180, 420].map((m) => `<label><input type="radio" name="minutes" value="${m}" ${s.minutes === m ? 'checked' : ''}><span>${esc(t('explore.d' + m))}</span></label>`).join('')}
         </div></fieldset>
-        <fieldset><legend>${esc(t('explore.interest'))}</legend><div class="seg seg--wrap">
-          ${['pottery', 'food', 'culture', 'photo', 'community'].map((i) => `<label><input type="checkbox" name="interests" value="${i}" ${s.interests.includes(i) ? 'checked' : ''}><span>${esc(t('explore.i.' + i))}</span></label>`).join('')}
+        <fieldset><legend>${esc(t('explore.interest'))}</legend><div class="seg seg--tiles">
+          ${['pottery', 'food', 'culture', 'photo', 'community'].map((i) => `<label><input type="checkbox" name="interests" value="${i}" ${s.interests.includes(i) ? 'checked' : ''}><span>${icon(LIKE_IC[i], 20)}${esc(t('explore.i.' + i))}</span></label>`).join('')}
         </div></fieldset>
         <fieldset><legend>${esc(t('explore.mode'))}</legend><div class="seg">
           <label><input type="radio" name="mode" value="walk" ${s.mode === 'walk' ? 'checked' : ''}><span>${icon('footprints', 16)}${esc(t('explore.walk'))}</span></label>
           <label><input type="radio" name="mode" value="bike" ${s.mode === 'bike' ? 'checked' : ''}><span>${icon('bike', 16)}${esc(t('explore.bikeMode'))}</span></label>
         </div></fieldset>
         <label class="check"><input type="checkbox" name="avoidFlood" ${s.avoidFlood ? 'checked' : ''}><span>${esc(t('explore.avoidFlood'))}</span></label>
-        <button class="btn btn--primary btn--lg" type="submit">${icon('route', 20)}${esc(t('explore.generate'))}</button>
+        <button class="btn btn--primary" type="submit">${icon('route', 20)}${esc(t('explore.generate'))}</button>
       </form>
       <div id="plan-result" aria-live="polite"></div>
     </section>
@@ -77,8 +78,7 @@ export function render(root) {
     resultMap?.remove(); resultMap = null;
     if (!res.stops.length) { resultEl.innerHTML = `<p class="notice notice--warn">${esc(t('explore.noRoute'))}</p>`; return; }
     const ids = res.stops.map((s) => s.place.id);
-    const why = (r) => r.reasons.map((k) => t('explore.why.' + k)).join(' · ');
-    resultEl.innerHTML = `<div class="plan-result">
+      resultEl.innerHTML = `<div class="plan-result">
       <h3>${esc(t('explore.result'))}</h3>
       <p class="plan-total">${icon('clock', 18)} ${esc(t('explore.total', { t: fmtDuration(res.minutes), d: fmtDistance(res.meters) }))}</p>
       ${res.avoided ? `<p class="notice">${icon('waves', 16)} ${esc(t('explore.why.floodAvoided', { n: res.avoided }))}</p>` : ''}
@@ -86,12 +86,11 @@ export function render(root) {
         <li class="stop stop--start"><span class="stop__n">${icon('ship', 14)}</span><span><b>${esc(t('explore.start'))}:</b> ${esc(tl(res.start?.name))}</span></li>
         ${res.stops.map((s, i) => `<li class="stop"><span class="stop__n">${i + 1}</span>
           <a href="#/place/${esc(s.place.id)}"><strong>${esc(tl(s.place.name))}</strong>
-          <small>${esc(t('cat.' + s.place.category))} · ${esc(t('c.minutes', { n: Math.round(s.travel) }))} → ${esc(t('c.minutes', { n: s.visit }))}</small>
-          ${why(s) ? `<small class="why">${icon('lightbulb', 12)} ${esc(t('explore.why'))}: ${esc(why(s))}</small>` : ''}</a></li>`).join('')}
+          <small>${esc(t('cat.' + s.place.category))} · ${esc(t('c.minutes', { n: Math.round(s.travel) }))} → ${esc(t('c.minutes', { n: s.visit }))}</small></a></li>`).join('')}
       </ol>
       <div class="mini-map" id="plan-map"></div>
       <p class="small muted">${esc(t('explore.disclaimer'))}</p>
-      <a class="btn btn--primary" href="#/map?route=plan:${ids.map(encodeURIComponent).join(',')}">${icon('map', 18)}${esc(t('explore.showOnMap'))}</a>
+      <a class="btn btn--primary btn--block" href="#/map?route=plan:${ids.map(encodeURIComponent).join(',')}">${icon('map', 18)}${esc(t('explore.showOnMap'))}</a>
     </div>`;
     if (mapAvailable()) {
       const stops = [res.start, ...res.stops.map((s) => s.place)].filter(Boolean);
@@ -101,6 +100,7 @@ export function render(root) {
     }
   }
   form.addEventListener('submit', (e) => { e.preventDefault(); run(); resultEl.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+  if (asked) run();
   return () => resultMap?.remove();
 }
 
@@ -115,7 +115,7 @@ export function renderRoute(root, { params }) {
     <div class="route-page">
       <div>
         <div class="quest-box quest-box--story">
-          <div class="quest-box__hero">${ongSvg({ size: 64, need: done ? null : 'crack', yay: !!done, wear: done ? [costumeFor(r)] : [] })}
+          <div class="quest-box__hero">${ongSvg({ size: 104, yay: !!done, wear: [costumeFor(r)], cls: 'ong--idle' })}
             <div><b>${esc(t('story.title'))}</b>
             <small>${icon(COSTUMES[costumeFor(r)].ic, 15)} ${esc(t('story.rewardPreview', { c: tl(COSTUMES[costumeFor(r)].name) }))}</small>
             ${done ? `<span class="story-stars story-stars--sm">${'★'.repeat(starsFor(done.best ?? done.helped ?? 0, done.total))}<span>${'★'.repeat(3 - starsFor(done.best ?? done.helped ?? 0, done.total))}</span></span>` : ''}</div></div>
@@ -123,7 +123,7 @@ export function renderRoute(root, { params }) {
               <button type="button" class="btn btn--outline" data-act="q-start">${icon('refresh-cw', 18)}${esc(t('quest.restart'))}</button>`
             : `<button type="button" class="btn btn--primary btn--lg" data-act="q-start">${icon('flag', 20)}${esc(t('quest.start'))}</button>`}
           ${done ? `<span class="badge badge--v-verified">${icon('circle-check', 12)}${esc(t('quest.completed'))}</span>` : ''}
-          <p class="small muted">${esc(t('quest.how'))}</p>
+          <p class="small">${esc(t('quest.how'))}</p>
         </div>
         <p class="plan-total">${icon('clock', 18)} ${esc(t('explore.total', { t: fmtDuration(st.minutes), d: fmtDistance(st.meters) }))}
           · ${icon(r.mode === 'bike' ? 'bike' : 'footprints', 18)} ${esc(t(r.mode === 'bike' ? 'explore.bikeMode' : 'explore.walk'))}</p>
@@ -135,7 +135,7 @@ export function renderRoute(root, { params }) {
             <span class="badges">${catBadge(p.category)}${placeFlags(p)}${fl.length ? `<span class="badge badge--stale">${icon('waves', 12)}${esc(t('access.floodNearby'))}</span>` : ''}</span></a></li>`;
         }).join('')}</ol>
         <p class="small muted">${esc(t('explore.disclaimer'))}</p>
-        <a class="btn btn--outline" href="#/map?route=${esc(r.id)}">${icon('map', 18)}${esc(t('explore.showOnMap'))}</a>
+        <a class="btn btn--outline btn--block" href="#/map?route=${esc(r.id)}">${icon('map', 18)}${esc(t('explore.showOnMap'))}</a>
       </div>
       <div class="mini-map mini-map--tall" id="route-map"></div>
     </div>

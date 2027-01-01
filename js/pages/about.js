@@ -15,9 +15,9 @@ export function render(root) {
     <section class="card card--warn"><h2>${icon('flag', 20)} ${esc(t('about.status'))}</h2>${list(['about.s1', 'about.s2', 'about.s3', 'about.s4'], 'info')}</section>
     <section class="install-card"><h2>${icon('download', 20)} ${esc(t('c.install'))}</h2>
       <button type="button" class="btn btn--primary install-btn" data-install>${icon('download', 18)}${esc(t('c.install'))}</button>
-      <p class="small muted">iOS Safari: Share → Add to Home Screen · Android Chrome / Samsung Internet: ⋮ → Install app</p></section>
+      <p class="small muted">${esc(t('about.installHow'))}</p></section>
     <a class="fb-cta" href="#/feedback?from=about">${icon('message-square-heart', 26)}
-      <span><b>${esc(t('fb.ctaTitle'))}</b><small>${esc(t('fb.ctaSub'))}</small></span>${icon('chevron-right', 18)}</a>
+      <span><b>${esc(t('fb.ctaTitle'))}</b></span>${icon('chevron-right', 18)}</a>
     <section><h2>${esc(t('about.credits'))}</h2>
       <p>${esc(t('about.creditMap'))}</p><p>${esc(t('about.creditPhotos'))}</p><p>${esc(t('about.creditIcons'))}</p>
       <p class="small muted">v${esc(CONFIG.appVersion)}</p></section>
