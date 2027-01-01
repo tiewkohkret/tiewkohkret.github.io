@@ -11,7 +11,7 @@ import { distance, geoUri } from '../lib/geo.js';
 import { createMap, placeIcon, liveUserIcon, mapAvailable, L } from '../components/map.js';
 import { tracker, startTracking, stopTracking, enableCompass } from '../lib/tracker.js';
 import { loadPaths, findRoute, progressOn } from '../lib/router.js';
-import { getQuest, questStops, completeStop, saveQuest } from '../lib/quest.js';
+import { routeOf, getQuest, questStops, completeStop, saveQuest } from '../lib/quest.js';
 import { ITEMS, itemFor, needOf, problemText, choicesFor, COSTUMES, costumeFor, starsFor, closet } from '../lib/story.js';
 import { ongSvg } from '../components/ong.js';
 import { saveRewardCard } from '../lib/rewardCard.js';
@@ -66,7 +66,7 @@ export function render(root, { params, query }) {
   let quest = query.quest ? getQuest() : null;
   let qStops = questStops(quest);
   if (quest && qStops[quest.i]?.id !== dest.id) quest = null;
-  const qRoute = quest ? store.route(quest.routeId) : null;
+  const qRoute = quest ? routeOf(quest.routeId) : null;
   const back = quest ? `#/route/${encodeURIComponent(quest.routeId)}` : `#/place/${encodeURIComponent(dest.id)}`;
   const prevStop = quest && quest.i > 0 ? qStops[quest.i - 1] : null;
   if (quest) { quest.helped ||= []; quest.bag ||= []; }

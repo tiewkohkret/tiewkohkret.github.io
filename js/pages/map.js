@@ -1,6 +1,7 @@
 // หน้าแผนที่ท่องเที่ยว (ฟังก์ชันหลัก)
 // มือถือ: แผนที่เต็มจอ + ช่องค้นหาลอยด้านบน + Bottom Sheet
 // แท็บเล็ต/เดสก์ท็อป: แผงรายการ/รายละเอียดด้านซ้าย + แผนที่
+import { routeOf } from '../lib/quest.js';
 import { t, tl, fmtDistance, fmtDateTime, timeAgo } from '../i18n/index.js';
 import { store, userPrefs } from '../data/store.js';
 import { CATEGORIES, getCategory } from '../data/categories.js';
@@ -92,7 +93,7 @@ export function render(root, { query }) {
     if (state.routeId.startsWith('plan:')) {
       return { id: state.routeId, plan: true, name: { th: t('explore.result'), en: t('explore.result'), zh: t('explore.result') }, stops: state.routeId.slice(5).split(',') };
     }
-    return store.route(state.routeId);
+    return routeOf(state.routeId);
   }
 
   // ── ข้อมูลที่ผ่านตัวกรอง ──

@@ -27,7 +27,7 @@ const ROUTES = {
   '': home.render,
   map: mapPage.render,
   place: place.render,
-  explore: explore.render,
+  explore: ong.render,           // ลิงก์เดิมของหน้าเส้นทาง รวมอยู่ในหน้าน้องโอ่งอ่างแล้ว
   route: explore.renderRoute,
   report: report.render,
   voice: voice.render,

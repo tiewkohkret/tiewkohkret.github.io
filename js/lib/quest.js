@@ -2,18 +2,32 @@
 import { store } from '../data/store.js';
 
 const KEY = 'kohkret.quest';
+const MINE_KEY = 'kohkret.myRoute';
 const DONE_KEY = 'kohkret.questDone';
 const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
 const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* */ } };
 
+// เส้นทางที่ผู้ใช้จัดเอง เก็บในเครื่องนี้เส้นทางเดียว เล่นภารกิจได้เหมือนเส้นทางที่จัดไว้
+export const MINE = 'mine';
+const MINE_NAME = { th: 'เส้นทางที่จัดเอง', en: 'My own route', zh: '自定路线' };
+export function myRoute() {
+  const r = read(MINE_KEY, null);
+  if (!r || !Array.isArray(r.stops)) return null;
+  const stops = r.stops.filter((id) => store.place(id));
+  return stops.length ? { id: MINE, name: MINE_NAME, mode: r.mode === 'bike' ? 'bike' : 'walk', stops, stats: r.stats, at: r.at } : null;
+}
+export function saveMyRoute({ stops, mode, stats }) { write(MINE_KEY, { stops, mode, stats, at: Date.now() }); }
+/** เส้นทางตามรหัส: ที่จัดไว้ในเว็บ หรือที่ผู้ใช้จัดเอง */
+export const routeOf = (id) => (id === MINE ? myRoute() : store.route(id));
+
 /** ภารกิจที่กำลังเล่นอยู่ { routeId, i, done:[placeId], startedAt } หรือ null */
 export function getQuest(routeId) {
   const q = read(KEY, null);
-  if (!q || !store.route(q.routeId)) return null;
+  if (!q || !routeOf(q.routeId)) return null;
   return routeId && q.routeId !== routeId ? null : q;
 }
 export function questStops(q) {
-  const r = q && store.route(q.routeId);
+  const r = q && routeOf(q.routeId);
   return r ? r.stops.map((id) => store.place(id)).filter(Boolean) : [];
 }
 export function startQuest(routeId) {
@@ -39,4 +53,8 @@ export function completeStop(q, { skipped = false } = {}) {
 export function saveQuest(q) { write(KEY, q); }
 export const allDone = () => read(DONE_KEY, {});
 export function endQuest() { try { localStorage.removeItem(KEY); } catch { /* */ } }
-export const questDone = (routeId) => read(DONE_KEY, {})[routeId] || null;
+export function questDone(routeId) {
+  const d = read(DONE_KEY, {})[routeId] || null;
+  // จัดเส้นทางใหม่แล้ว ผลของเส้นทางเดิมไม่นับ (แต่ชุดที่ได้ยังอยู่)
+  return d && routeId === MINE && d.at < (myRoute()?.at || 0) ? null : d;
+}

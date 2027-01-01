@@ -66,6 +66,20 @@ export function planRoute(places, { minutes, interests = [], mode = 'walk', avoi
   return { start, stops: route, minutes: Math.round(used), meters, avoided };
 }
 
+/** สถานที่ที่นำมาจัดเส้นทางเองได้ */
+export const canVisit = (p) => VISITABLE.includes(p.category);
+
+/** เวลาและระยะของเส้นทางที่ผู้ใช้จัดเอง (คิดแบบเดียวกับ planRoute) */
+export function planStats(start, stops, mode) {
+  const speed = (CONFIG.speedKmh[mode] * 1000) / 60;
+  let meters = 0, minutes = 0;
+  stops.forEach((p, i) => {
+    const from = i ? stops[i - 1] : start, m = from ? distance(from, p) * CONFIG.pathFactor : 0, v = p.visitMinutes || 20;
+    meters += m; minutes += m / speed + (mode === 'bike' ? Math.min(v, 20) : v);
+  });
+  return { meters, minutes: Math.round(minutes) };
+}
+
 /** ประมาณเวลาและระยะของเส้นทางที่ผู้ดูแลกำหนดไว้ */
 export function routeStats(stops, mode = 'walk') {
   const speed = (CONFIG.speedKmh[mode] * 1000) / 60;

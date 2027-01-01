@@ -42,12 +42,13 @@ export const boat = ({ size = 128, href = '', need = null } = {}) => {
   return href ? `<a class="boat" href="${href}" aria-label="${esc(t('mascot.name'))}">${inner}</a>` : `<button type="button" class="boat" data-act="poke" aria-label="${esc(t('mascot.name'))}">${inner}</button>`;
 };
 
-export function river({ say, href = '', size, top = '' }) {
-  return `<section class="river">
+/** pic = สไลด์รูป: ใช้แทนฉากเกาะกระดาษ น้ำกับเรือของน้องลอยอยู่หน้ารูป */
+export function river({ say, href = '', size, top = '', pic = '' }) {
+  return `<section class="river${pic ? ' river--pic' : ''}">
     <div class="river__sky">${top}</div>
+    ${pic}
     <div class="river__water">
-      <i class="cloud cloud--a"></i><i class="cloud cloud--b"></i>
-      ${ISLAND}
+      ${pic ? '' : `<i class="cloud cloud--a"></i><i class="cloud cloud--b"></i>${ISLAND}`}
       ${wave(1200, 300, 9, 16, 'rv rv1')}${wave(1600, 400, 8, 16, 'rv rv2')}
       <div class="river__ong">${boat({ href, size })}<p class="say" aria-live="polite">${esc(say)}</p></div>
       ${wave(1200, 300, 8, 16, 'rv rv3')}${wave(1600, 400, 7, 18, 'rv rv4')}

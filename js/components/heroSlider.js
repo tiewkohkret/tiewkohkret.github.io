@@ -15,7 +15,7 @@ const CURATED = [
   { ph: 'pottery', tag: 'pottery', title: 'hero.s.pottery', href: '#/map?cat=pottery,workshop' },
   { ph: 'market', tag: 'food', title: 'hero.s.market', href: '#/map?cat=restaurant,cafe,shop' },
   { ph: 'poramai', tag: 'temple', place: 'p-poramai' },
-  { ph: 'riverside', tag: 'walk', title: 'hero.s.river', href: '#/explore' },
+  { ph: 'riverside', tag: 'walk', title: 'hero.s.river', href: '#/ong' },
 ];
 
 function slides() {
