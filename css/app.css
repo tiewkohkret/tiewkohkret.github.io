@@ -553,6 +553,9 @@ body.can-install .install-card .install-btn { display: inline-flex; }
   .lang-switch .lang-ic { display: block; }
   .toasts { bottom: 20px; }
   .sticky-actions { bottom: 0; }
+  .hero { display: grid; grid-template-columns: 1.1fr 1fr; align-items: center; background: var(--cream); max-width: 1200px; margin: 0 auto; padding: 1.5rem 1rem 0; gap: 2rem; }
+  .hero__art { order: 2; height: 380px; border-radius: 24px; }
+  .hero__content { margin: 0; padding: 0; background: none; }
   .place-page__grid { grid-template-columns: 1fr 360px; align-items: start; }
   .place-page__side { position: sticky; top: calc(var(--topbar-h) + 1rem); }
   .card-grid, .voice-grid { grid-template-columns: repeat(3, 1fr); }
@@ -577,7 +580,7 @@ body.can-install .install-card .install-btn { display: inline-flex; }
 /* ═══════════ จอใหญ่ (≥1600px) ═══════════ */
 @media (min-width: 1600px) {
   :root { --fs-base: 1.06rem; }
-  .page { max-width: 1400px; }
+  .page, .hero { max-width: 1400px; }
   .mapview { grid-template-columns: 440px 1fr; }
   .map-notes { left: calc(440px + .75rem); }
   .h-scroll { grid-template-columns: repeat(5, 1fr); }
@@ -949,19 +952,13 @@ body[data-route="nav"] .bottom-nav, body[data-route="nav"] .toasts { bottom: 0; 
 .hs__wave .wv2 { animation: hs-flow-back 16s linear infinite; }
 @keyframes hs-flow { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(-50%, 0, 0); } }
 @keyframes hs-flow-back { from { transform: translate3d(-50%, 0, 0); } to { transform: translate3d(0, 0, 0); } }
-.hero:has(.hs) { background: var(--cream); }
 .hero:has(.hs) .hero__content { margin-top: 0; border-radius: 0; padding-top: .6rem; }
 @media (min-width: 640px) { .hs { height: 320px; } }
 @media (min-width: 960px) {
-  /* จอใหญ่: รูปเต็มความกว้างเหมือนในโทรศัพท์ ข้อความอยู่แนวเดียวกับเนื้อหา */
-  .hs { --edge: max(1rem, calc(50% - 584px)); height: clamp(400px, 56vh, 620px); }
-  .hs__wave { height: 40px; }
-  .hs__cap { left: var(--edge); right: var(--edge); bottom: 4.1rem; } .hs__cap b { font-size: var(--fs-2xl); }
-  .hs__dots { left: var(--edge); bottom: 3.1rem; } .hs__credit { top: .8rem; right: var(--edge); }
-  .hero:has(.hs) .hero__content { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 2.5rem; align-items: center; padding-top: .9rem; }
-  .hero__content .hero__sub { grid-column: 1; margin-bottom: 0; } .hero__content .search-box { grid-column: 2; grid-row: 1 / span 2; margin: 0; } .hero__content .quick { grid-column: 1 / -1; margin-top: 1.3rem; }
+  .hs { order: 2; height: 400px; border-radius: 24px; }
+  .hs__wave { display: none; }
+  .hero:has(.hs) .hero__content { padding-top: 0; }
 }
-@media (min-width: 1600px) { .hs { --edge: max(1rem, calc(50% - 684px)); } .hero__content { max-width: 1400px; } }
 @media (max-width: 360px) { .hs__credit { font-size: var(--fs-2xs); padding-inline: .45rem; } }
 /* ปุ่มหยุด/เล่นสไลด์ (พื้นที่กด 44px) */
 .hs a:focus-visible, .hs__dots button:focus-visible { outline-color: #fff; border-radius: 999px; }

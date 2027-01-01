@@ -10,12 +10,12 @@ import { wave } from './river.js';
 import { events, isEvent, fmtRange } from '../lib/events.js';
 
 const CURATED = [
-  { ph: 'mutao', tag: 'see', place: 'p-mutao', y: 6 },
+  { ph: 'mutao', tag: 'see', place: 'p-mutao' },
   { ph: 'dessert', tag: 'food', title: 'hero.s.dessert', href: '#/map?cat=restaurant,cafe' },
   { ph: 'pottery', tag: 'pottery', title: 'hero.s.pottery', href: '#/map?cat=pottery,workshop' },
   { ph: 'market', tag: 'food', title: 'hero.s.market', href: '#/map?cat=restaurant,cafe,shop' },
-  { ph: 'poramai', tag: 'temple', place: 'p-poramai', y: 26 },
-  { ph: 'riverside', tag: 'walk', title: 'hero.s.river', href: '#/ong', y: 60 },
+  { ph: 'poramai', tag: 'temple', place: 'p-poramai' },
+  { ph: 'riverside', tag: 'walk', title: 'hero.s.river', href: '#/ong' },
 ];
 
 function slides() {
@@ -38,8 +38,7 @@ function slides() {
     const ph = PHOTOS[c.ph]; if (!ph) continue;
     const pl = c.place && store.place(c.place);
     out.push({ src: ph.src, tag: t('hero.tag.' + c.tag), title: pl ? tl(pl.name).replace(/\s*[(（].*$/, '') : t(c.title),
-      href: pl ? `#/place/${pl.id}` : c.href, credit: photoCredit(ph), y: c.y,
-      big: `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(ph.title)}?width=1920` });
+      href: pl ? `#/place/${pl.id}` : c.href, credit: photoCredit(ph) });
   }
   return out.slice(0, 10);
 }
@@ -50,7 +49,7 @@ export function heroSlider() {
   return `<div class="hs" id="hs" aria-roledescription="carousel" aria-label="${esc(t('hero.label'))}">
     <div class="hs__track">
       ${list.map((s, i) => `<a class="hs__slide${i ? '' : ' is-on'}" draggable="false" href="${esc(s.href)}" aria-hidden="${i ? 'true' : 'false'}" ${i ? 'tabindex="-1"' : ''} data-credit="${esc(s.credit)}">
-        <img src="${esc(s.src)}" alt="" ${s.y != null ? `style="object-position:50% ${s.y}%"` : ''} ${s.big ? `data-big="${esc(s.big)}"` : ''} ${i ? 'loading="lazy"' : 'fetchpriority="high"'} draggable="false">
+        <img src="${esc(s.src)}" alt="" ${i ? 'loading="lazy"' : 'fetchpriority="high"'} draggable="false">
         <span class="hs__cap"><span class="hs__tag${s.promo ? ' hs__tag--promo' : ''}">${esc(s.tag)}</span><b>${esc(s.title)}</b>${s.sub ? `<small>${esc(s.sub)}</small>` : ''}</span>
       </a>`).join('')}
     </div>
@@ -70,13 +69,6 @@ export function mountHeroSlider(root) {
   const items = [...el.querySelectorAll('.hs__slide')];
   const dots = [...el.querySelectorAll('[data-go]')];
   const credit = el.querySelector('.hs__credit');
-  // จอใหญ่ใช้รูปเดียวกันฉบับละเอียดจาก Wikimedia Commons โหลดไม่ได้ก็ใช้รูปที่ฝังมากับเว็บต่อไป
-  const sharpen = (i) => {
-    const im = items[i]?.querySelector('img[data-big]'); if (!im || innerWidth < 960 || navigator.connection?.saveData) return;
-    const src = im.dataset.big, big = new Image(); delete im.dataset.big;
-    big.referrerPolicy = 'no-referrer'; big.onload = () => { im.referrerPolicy = 'no-referrer'; im.src = big.src; }; big.src = src;
-  };
-  sharpen(0);
   const disp = el.querySelector('feDisplacementMap'), turb = el.querySelector('feTurbulence');
   if (items.length < 2) return;
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -87,13 +79,13 @@ export function mountHeroSlider(root) {
     const n = items[to]; n.classList.remove('is-in'); n.style.clipPath = ''; const im = n.querySelector('img'); im.style.transform = ''; im.style.filter = '';
     n.classList.add('is-on'); n.setAttribute('aria-hidden', 'false'); n.removeAttribute('tabindex');
     if (disp) disp.setAttribute('scale', '0');
-    cur = to; busy = false; sharpen((to + 1) % items.length);
+    cur = to; busy = false;
   };
 
   function go(to, dir = 1) {
     if (busy || to === cur) return;
     busy = true;
-    const from = cur, n = items[to]; sharpen(to);
+    const from = cur, n = items[to];
     dots.forEach((d, i) => d.setAttribute('aria-selected', String(i === to)));
     credit.innerHTML = n.dataset.credit || '';
     n.classList.add('is-in');
